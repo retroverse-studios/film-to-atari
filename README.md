@@ -2,9 +2,11 @@
 
 *A film as an ordinary Atari 2600 cartridge.*
 
+**[Watch it, or save the cartridge](https://film-to-atari.retroverse.studio/)**
+
 Each frame of the film becomes a picture of 40 blocks by 192 lines, with two colours of its own on every line, and the console's own processor draws all of them. The cartridge needs no extra chips. It uses 3E bank switching, a common way of fitting more than 4K on a cartridge.
 
-So far there is one film: Eadweard Muybridge's galloping horse, eleven photographs from 1878, on a loop at 12 pictures a second. It fits in 32K. Still to come: a command that turns a clip of up to about 30 seconds into a cartridge, and a web page that does the same in the browser.
+So far there is one film: Eadweard Muybridge's galloping horse, eleven photographs from 1878, on a loop at 12 pictures a second. It fits in 32K. Still to come: a command that turns a clip of up to about 30 seconds into a cartridge, and the same thing on the web page, in the browser.
 
 ## Building it
 
@@ -12,7 +14,9 @@ You need Node, ImageMagick, and [Picture Cart](https://github.com/retroverse-stu
 
 ```
 make          # build/horse.bin, and build/horse-still-grass.bin
-make test     # plays cartridges in an emulator and checks every pixel
+make page     # site/, the web page (also needs ../landing-kit and pandoc)
+make test     # checks every pixel in an emulator, then tries the page in Chrome
+make serve    # http://localhost:8604
 make player   # after a change to src/film.asm (needs dasm)
 ```
 
@@ -21,7 +25,8 @@ make player   # after a change to src/film.asm (needs dasm)
 | [`src/film.asm`](src/film.asm) | The program on the cartridge |
 | [`src/film.js`](src/film.js) | Joins converted pictures into a cartridge |
 | [`tools/horse.mjs`](tools/horse.mjs) | Cuts out, converts and colours the horse |
-| [`test/`](test/) | The checks |
+| [`site/`](site/), [`page/page.js`](page/page.js) | The web page, and the script that plays the cartridge on it |
+| [`test/`](test/), [`tools/`](tools/) | The checks, and the scripts that build things |
 | [`JOURNAL.md`](JOURNAL.md) | What was asked, tried and decided |
 
 ## How it fits
@@ -33,7 +38,7 @@ The last 2K of the cartridge holds the program and is always there. Every other 
 - [MovieCart](https://github.com/lodefmode/moviecart) by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a microSD card through a small processor in the cartridge. It came first and does far more. None of its code is used here.
 - [Bad Apple for the 2600](https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/) showed a film on an ordinary cartridge with 3E bank switching.
 - The horse is from Muybridge's *The Horse in Motion* (1878), in the public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg). The sunset colours are ours.
-- Picture Cart converts each picture, and its [credits](https://github.com/retroverse-studios/picture-cart#credits) name the people whose work it rests on. [6502.ts](https://github.com/6502ts/6502.ts) by Christian Speckner is the emulator in the tests, and [dasm](https://dasm-assembler.github.io/) assembles the program.
+- Picture Cart converts each picture, and its [credits](https://github.com/retroverse-studios/picture-cart#credits) name the people whose work it rests on. [6502.ts](https://github.com/6502ts/6502.ts) by Christian Speckner is the emulator on the page and in the tests, and [dasm](https://dasm-assembler.github.io/) assembles the program.
 
 ## Who made this, and how
 

@@ -26,4 +26,8 @@ Michael asked for the project to be set up and for the galloping horse to play o
 
 - The old plate has marks that came out as streaks in the sky and would have flashed. The model's first rule for removing them also removed the rider's head from the ninth picture, where it is not joined to the body. It showed when the pictures were looked at; the automatic checks compare the screen with the pictures and could not have caught it. The rule now takes only flat marks, five lines tall at most.
 
+- On the web page the horse first sat three lines too low, with black bars above and below. The emulator keeps its own shape of screen and the box around it was a different one. The page test and a screenshot both showed it.
+
+**The page.** Michael asked whether the project needed a landing page, and had already pointed film-to-atari.retroverse.studio at GitHub Pages. The model suggested a small one that plays the real cartridge, with room for the clip converter later. He said yes to the page, the public repo and a link from 2600 Goggles. The sky and grass on the page use the film's own colours on the film's own lines, so they carry on past the edges of the screen.
+
 **Next.** Find the biggest file the Harmony and the UnoCart take, then the command that turns a clip into a cartridge.

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film to Atari: a film on an ordinary Atari 2600 cartridge</title>
+<meta name="description" content="Muybridge's galloping horse, photographed in 1878, playing from a 32K Atari 2600 cartridge with no extra chip in it. Watch it here or save the file.">
+<meta property="og:title" content="Film to Atari">
+<meta property="og:description" content="A galloping horse from 1878, playing from an ordinary Atari 2600 cartridge.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://film-to-atari.retroverse.studio/">
+<meta property="og:image" content="https://film-to-atari.retroverse.studio/img/card.png">
+<link rel="canonical" href="https://film-to-atari.retroverse.studio/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><div class="in"><a class="home" href="index.html">Film to Atari</a><a href="#how">How it works</a><a href="#next">What's next</a><a href="https://2600-goggles.retroverse.studio/">2600 Goggles</a></div></header>
+<main>
+<div class="in top">
+  <h1>A film on an ordinary Atari&nbsp;2600 cartridge</h1>
+  <p>Eadweard Muybridge photographed this horse in 1878. Here it gallops from a 32K cartridge file, and the console's own processor draws every line.</p>
+</div>
+<div class="scene"><div class="screen">
+  <img src="img/first.png" width="160" height="192" alt="A horse and rider at full gallop, in black against a banded sunset">
+  <canvas id="live" hidden aria-hidden="true"></canvas>
+</div></div>
+<div class="in do">
+  <button type="button" id="hold" hidden>Pause</button>
+  <a class="btn" href="horse.bin" download="horse.bin">Save the cartridge</a>
+  <p id="msg" role="status">This is the cartridge itself, running in an emulator on the page.</p>
+</div>
+
+<section id="how"><div class="in">
+  <h2>How it works</h2>
+  <p>Each of the eleven photographs is turned into a picture the console can draw. The cartridge holds the pictures one after another, with a small program that shows them in turn and starts again.</p>
+  <div class="strip" tabindex="0" role="group" aria-label="All eleven pictures"><img src="img/horse.png" width="1760" height="192" alt="The eleven pictures side by side, one full stride"></div>
+  <dl class="facts">
+    <div><dt>40 × 192</dt><dd>blocks across and lines down, filling the screen</dd></div>
+    <div><dt>2 colours</dt><dd>on each line, which can change on the next</dd></div>
+    <div><dt>2K</dt><dd>of the cartridge for each picture, and 2K for the program</dd></div>
+    <div><dt>12 a second</dt><dd>pictures, each on screen for five TV frames</dd></div>
+  </dl>
+</div></section>
+
+<section id="play"><div class="in">
+  <h2>Playing the file</h2>
+  <p>Open <code>horse.bin</code> in <a href="https://stella-emu.github.io/">Stella</a>, the free Atari 2600 emulator. For a real console, copy it to a flash cartridge that takes 3E files. The horse starts by itself. There is no sound yet.</p>
+</div></section>
+
+<section id="next"><div class="in">
+  <h2>Your own clip, later</h2>
+  <p>The plan is for this page to take a clip of up to about 30 seconds, turn it into a cartridge and play it, all on your computer. That part is not built yet.</p>
+</div></section>
+
+<section id="before"><div class="in">
+  <h2>Who did it first</h2>
+  <p><a href="https://github.com/lodefmode/moviecart">MovieCart</a> by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a card in a cartridge with a small processor of its own. <a href="https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/">Bad Apple</a> showed a film on an ordinary cartridge. None of their code is used here.</p>
+  <p>The photographs are from <a href="https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg">The Horse in Motion</a>, which is in the public domain. The sunset colours are ours. <a href="https://picture-cart.retroverse.studio/">Picture Cart</a> converts each picture, and the emulator on this page is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner (<a href="licences.txt">licences</a>).</p>
+</div></section>
+
+<section id="made"><div class="in">
+  <h2>Who made this, and how</h2>
+  <p>I am Michael Borck. I have watched the Atari 2600 scene for years and I am not an expert on the machine. The people above are.</p>
+  <p>The cartridge, the code and this page were made with the help of generative AI models, under my direction. <a href="ai-use.html">How AI is used here</a> has the details, and the <a href="journal.html">journal</a> records what was asked, tried and decided.</p>
+</div></section>
+</main>
+<footer><div class="in">A <a href="https://retroverse.studio/">RetroVerse Studios</a> project. Not made or approved by Atari. <a href="https://github.com/retroverse-studios/film-to-atari">Source on GitHub</a>.</div></footer>
+<script src="page.js"></script>
+</body>
+</html>

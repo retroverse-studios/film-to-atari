@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal · Film to Atari</title>
+<meta name="description" content="What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. &quot;The model&quot; is the generative AI model in the session. This is the raw material for a…">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><div class="in"><a class="home" href="index.html">Film to Atari</a><a href="ai-use.html">How AI is used</a><a href="journal.html">Journal</a></div></header>
+<div class="ground" aria-hidden="true"></div>
+<main class="in doc"><h1>Journal</h1>
+<article>
+<p>What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. "The model" is the generative AI model in the session. This is the raw material for a <code>MAKING-OF.md</code> later.</p>
+<p>The full record of each session is kept on Michael's machine in <code>journal-raw/</code>, which is not in git.</p>
+<h2 id="before-this-repo-2026-12-22">Before this repo, 2026-12-22</h2>
+<p>The idea came up while making <a href="https://github.com/retroverse-studios/2600-goggles">2600 Goggles</a>, and its journal has the conversation. Michael first chose to build on MovieCart, then learned that it needs hardware of its own. The model should have said so before he chose. He settled on an ordinary cartridge, with the film converted one frame at a time by Picture Cart.</p>
+<h2 id="2026-12-22-session-1-the-horse">2026-12-22, session 1: the horse</h2>
+<p>Michael asked for the project to be set up and for the galloping horse to play on a loop as an ordinary cartridge, tested in the emulator.</p>
+<p><strong>What was made.</strong> One player program in the last 2K and one picture in each 2K slice, in Picture Cart's own table layout, so its packing code could be used as it is. Eleven pictures and the program need 24K; the file is 32K, the next standard size. The emulator checks passed the first time.</p>
+<p><strong>3E, not 3F.</strong> Neither the player nor the pictures need the extra RAM that 3E offers. But the emulator we use on web pages recognises 3E at 32K and takes 3F only at 8K, and other 3E games of ours are already in use. The program writes to the TV chip at its second address, so that a cartridge or emulator that treats 3E like 3F should not change slice by accident. That has not been tried.</p>
+<p><strong>Speed.</strong> Five TV frames a picture, 12 pictures a second, close to the speed on the 2600 Goggles page.</p>
+<p><strong>Steady colours.</strong> For the horse this was already solved: the sky and grass are painted in the same bands on every picture. A real film will still need it.</p>
+<p><strong>Still grass.</strong> Michael tried the horse: "That looks good." He asked for a version with the grass lines held still, to compare. In the third picture all four feet are off the ground, so its grass has no legs in it. Every picture gets that grass, with its own legs drawn on top. A few specks near the feet still change. He chose the moving grass: it feels like a shadow, and the still grass feels sharper. The still version stays in the build as a comparison.</p>
+<p><strong>The model's mistakes</strong></p>
+<ul>
+<li><p>The old plate has marks that came out as streaks in the sky and would have flashed. The model's first rule for removing them also removed the rider's head from the ninth picture, where it is not joined to the body. It showed when the pictures were looked at; the automatic checks compare the screen with the pictures and could not have caught it. The rule now takes only flat marks, five lines tall at most.</p></li>
+<li><p>On the web page the horse first sat three lines too low, with black bars above and below. The emulator keeps its own shape of screen and the box around it was a different one. The page test and a screenshot both showed it.</p></li>
+</ul>
+<p><strong>The page.</strong> Michael asked whether the project needed a landing page, and had already pointed film-to-atari.retroverse.studio at GitHub Pages. The model suggested a small one that plays the real cartridge, with room for the clip converter later. He said yes to the page, the public repo and a link from 2600 Goggles. The sky and grass on the page use the film's own colours on the film's own lines, so they carry on past the edges of the screen.</p>
+<p><strong>Next.</strong> Find the biggest file the Harmony and the UnoCart take, then the command that turns a clip into a cartridge.</p>
+
+</article></main>
+<footer><div class="in">Made from <code>JOURNAL.md</code> in the <a href="https://github.com/retroverse-studios/film-to-atari">repository</a>. A <a href="https://retroverse.studio/">RetroVerse Studios</a> project.</div></footer>
+</body>
+</html>

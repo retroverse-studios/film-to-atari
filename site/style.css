@@ -1,0 +1,56 @@
+/* Film to Atari. No outside fonts or scripts. The scene's bands are the film's own colours on
+   the film's own lines, so its sky and grass carry on past the edges of the screen. */
+:root {
+  --bg: #100d0c; --text: #f3eee4; --muted: #b9afa3; --line: #3a322d; --hot: #fcfc54; --link: #f0b070;
+  --head: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --tall: min(67.9vw, 64vh, 620px);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--body); }
+.in { max-width: 1000px; margin: 0 auto; padding: 0 22px; }
+a { color: var(--link); } a:hover { color: var(--hot); }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
+h1, h2 { font-family: var(--head); font-weight: 700; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(38px, 6vw, 68px); margin: 0 0 12px; }
+h2 { font-size: clamp(27px, 3.4vw, 36px); margin: 0 0 10px; }
+code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; }
+
+.bar .in { display: flex; flex-wrap: wrap; gap: 0 22px; align-items: center; padding-top: 8px; padding-bottom: 8px; }
+.bar a { color: var(--muted); text-decoration: none; padding: 8px 0; } .bar a:hover { color: var(--text); }
+.bar .home { font: 700 20px var(--head); color: var(--text); margin-right: auto; }
+
+.top { padding-top: 26px; padding-bottom: 28px; }
+.top p { font-size: 19px; max-width: 60ch; margin: 0; color: var(--muted); }
+
+.scene { height: var(--tall); background: linear-gradient(
+  #a71a1a 0 7.8125%, #b83232 0 15.625%, #c84848 0 23.4375%, #c66c3a 0 31.25%, #d5824a 0 39.0625%,
+  #c3903d 0 46.875%, #d2a44a 0 54.6875%, #d2d240 0 62.5%, #e8e84a 0 70.3125%, #fcfc54 0 78.125%,
+  #9ed065 0 83.8542%, #87b754 0 89.0625%, #6e9c42 0 94.7917%, #527e2d 0); }
+/* The emulator draws a 4:3 picture of 212 lines, 20 of them empty under the film's 192. The box
+   is the shape of the top 192, and cuts the rest off. */
+.screen { position: relative; height: 100%; aspect-ratio: 53 / 36; margin: 0 auto; overflow: hidden; }
+.screen img, .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.screen canvas { height: calc(100% * 212 / 192); }
+
+.do { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; padding-top: 22px; }
+.do p { margin: 0; color: var(--muted); flex: 1 1 300px; }
+button, .btn { font: 700 16px var(--body); min-height: 46px; padding: 10px 20px; border: 2px solid var(--hot); background: none; color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.btn { background: var(--hot); color: #111; } .btn:hover { background: #fff; border-color: #fff; color: #111; }
+button:hover { background: #2a2420; }
+button { min-width: 104px; justify-content: center; }
+
+section { padding: 46px 0 0; } section:last-of-type { padding-bottom: 56px; }
+section p, section ul { max-width: 66ch; margin: 0 0 14px; }
+.strip { overflow-x: auto; margin: 22px 0 24px; }
+.strip img { display: block; height: 132px; width: auto; image-rendering: pixelated; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; }
+.facts dt { font: 700 34px/1.1 var(--head); color: var(--hot); } .facts dd { margin: 6px 0 0; color: var(--muted); font-size: 16px; line-height: 1.45; }
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; padding: 24px 0 38px; }
+
+.ground { height: 12px; background: linear-gradient(#9ed065 0 25%, #87b754 0 50%, #6e9c42 0 75%, #527e2d 0); }
+.doc { padding-top: 34px; padding-bottom: 50px; } .doc h1 { font-size: clamp(32px, 4.6vw, 48px); }
+.doc article { max-width: 70ch; } .doc h2 { margin-top: 1.5em; } .doc h3 { margin: 1.4em 0 .3em; }
+
+@media (max-width: 760px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .top p { font-size: 17px; } }

@@ -9,5 +9,7 @@ journal-raw/
 build/
 *.bin
 *.a26
+# except the one the web page plays
+!site/horse.bin
 
 node_modules/
