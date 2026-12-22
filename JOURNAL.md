@@ -130,3 +130,7 @@ Michael asked why MovieCart's quality is out of reach on an ordinary cartridge. 
 **So the page has two choices.** The look, and what to make from it: one cartridge, a set of cartridges, or the whole film. A cartridge file stops at 512K, in Stella as well, so a whole film in any look is saved as a MovieCart file. The whole of *Big Buck Bunny*, nearly ten minutes, took two minutes to convert in the browser and came to 140 MB.
 
 **Two looks went.** He said one could go where two were alike. Edges replaced lines, and two-tone replaced colour.
+
+**The old films in the new looks.** Michael assumed the films on the front page had been made again with the new methods. Only the rabbit had. The six others now come in edges, two-tone and Mini MovieCart too, beside the versions set by hand. In two-tone the dancer he had found "just like a swirl" is a clear shape.
+
+**Credits for methods.** He asked whose edge detector it was. It is John Canny's. The names were in the README and not on the front page, and some were missing from both: Sobel and Feldman, Bayer, and Lloyd. They are in both places now.

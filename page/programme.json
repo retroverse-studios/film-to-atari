@@ -31,17 +31,36 @@
   "title": "Serpentine Dance",
   "year": "about 1899",
   "by": "the Lumière company",
+  "bare": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
   "versions": [
    {
     "id": "dance",
-    "name": "Sharp, flickers on a TV",
+    "name": "Our pick",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time, and these are the film’s own colours, as near as the console has them.",
     "kb": 512
    },
    {
     "id": "dance-steady",
-    "name": "Steady, fine lines",
+    "name": "Our pick, steady",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time, and these are the film’s own colours, as near as the console has them.",
+    "kb": 512
+   },
+   {
+    "id": "dance-edges",
+    "name": "Edges",
+    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
+    "kb": 512
+   },
+   {
+    "id": "dance-two-tone",
+    "name": "Two-tone",
+    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
+    "kb": 512
+   },
+   {
+    "id": "dance-mini",
+    "name": "Mini MovieCart",
+    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
     "kb": 512
    }
   ],
@@ -53,17 +72,36 @@
   "title": "A Trip to the Moon",
   "year": 1902,
   "by": "Georges Méliès",
+  "bare": "The Moon comes closer, and the rocket lands in its eye.",
   "versions": [
    {
     "id": "moon",
-    "name": "Sharp, flickers on a TV",
+    "name": "Our pick",
     "about": "The Moon comes closer, and the rocket lands in its eye. The film is black and white: the yellow is ours.",
     "kb": 512
    },
    {
     "id": "moon-steady",
-    "name": "Steady, fine lines",
+    "name": "Our pick, steady",
     "about": "The Moon comes closer, and the rocket lands in its eye. The film is black and white: the yellow is ours.",
+    "kb": 512
+   },
+   {
+    "id": "moon-edges",
+    "name": "Edges",
+    "about": "The Moon comes closer, and the rocket lands in its eye.",
+    "kb": 512
+   },
+   {
+    "id": "moon-two-tone",
+    "name": "Two-tone",
+    "about": "The Moon comes closer, and the rocket lands in its eye.",
+    "kb": 512
+   },
+   {
+    "id": "moon-mini",
+    "name": "Mini MovieCart",
+    "about": "The Moon comes closer, and the rocket lands in its eye.",
     "kb": 512
    }
   ],
@@ -75,17 +113,36 @@
   "title": "The Great Train Robbery",
   "year": 1903,
   "by": "Edwin S. Porter",
+  "bare": "The last shot, in which the outlaw fires at the audience. Shortened.",
   "versions": [
    {
     "id": "train",
-    "name": "Sharp, flickers on a TV",
+    "name": "Our pick",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened, and the colour is ours.",
     "kb": 256
    },
    {
     "id": "train-steady",
-    "name": "Steady, fine lines",
+    "name": "Our pick, steady",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened, and the colour is ours.",
+    "kb": 256
+   },
+   {
+    "id": "train-edges",
+    "name": "Edges",
+    "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
+    "kb": 256
+   },
+   {
+    "id": "train-two-tone",
+    "name": "Two-tone",
+    "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
+    "kb": 256
+   },
+   {
+    "id": "train-mini",
+    "name": "Mini MovieCart",
+    "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
     "kb": 256
    }
   ],
@@ -100,13 +157,31 @@
   "versions": [
    {
     "id": "fantasmagorie",
-    "name": "Sharp, flickers on a TV",
+    "name": "Our pick",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
     "kb": 512
    },
    {
     "id": "fantasmagorie-steady",
-    "name": "Steady, fine lines",
+    "name": "Our pick, steady",
+    "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
+    "kb": 512
+   },
+   {
+    "id": "fantasmagorie-edges",
+    "name": "Edges",
+    "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
+    "kb": 512
+   },
+   {
+    "id": "fantasmagorie-two-tone",
+    "name": "Two-tone",
+    "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
+    "kb": 512
+   },
+   {
+    "id": "fantasmagorie-mini",
+    "name": "Mini MovieCart",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
     "kb": 512
    }
@@ -119,17 +194,36 @@
   "title": "Gertie the Dinosaur",
   "year": 1914,
   "by": "Winsor McCay",
+  "bare": "Gertie dances, in McCay’s own drawings.",
   "versions": [
    {
     "id": "gertie",
-    "name": "Sharp, flickers on a TV",
+    "name": "Our pick",
     "about": "Gertie dances. These are McCay’s own lines, turned from black on white to green on black.",
     "kb": 512
    },
    {
     "id": "gertie-steady",
-    "name": "Steady, fine lines",
+    "name": "Our pick, steady",
     "about": "Gertie dances. These are McCay’s own lines, turned from black on white to green on black.",
+    "kb": 512
+   },
+   {
+    "id": "gertie-edges",
+    "name": "Edges",
+    "about": "Gertie dances, in McCay’s own drawings.",
+    "kb": 512
+   },
+   {
+    "id": "gertie-two-tone",
+    "name": "Two-tone",
+    "about": "Gertie dances, in McCay’s own drawings.",
+    "kb": 512
+   },
+   {
+    "id": "gertie-mini",
+    "name": "Mini MovieCart",
+    "about": "Gertie dances, in McCay’s own drawings.",
     "kb": 512
    }
   ],
@@ -144,13 +238,31 @@
   "versions": [
    {
     "id": "duck",
-    "name": "Sharp, flickers on a TV",
+    "name": "Our pick",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
     "kb": 512
    },
    {
     "id": "duck-steady",
-    "name": "Steady, fine lines",
+    "name": "Our pick, steady",
+    "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "kb": 512
+   },
+   {
+    "id": "duck-edges",
+    "name": "Edges",
+    "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "kb": 512
+   },
+   {
+    "id": "duck-two-tone",
+    "name": "Two-tone",
+    "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "kb": 512
+   },
+   {
+    "id": "duck-mini",
+    "name": "Mini MovieCart",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
     "kb": 512
    }
@@ -162,23 +274,29 @@
   "title": "Big Buck Bunny",
   "year": 2008,
   "by": "the Blender Foundation",
-  "mini": true,
+  "own": "two-tone",
   "versions": [
    {
     "id": "bunny",
-    "name": "Sharp, flickers on a TV",
+    "name": "Two-tone",
     "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
     "kb": 256
    },
    {
     "id": "bunny-steady",
-    "name": "Steady, fine lines",
+    "name": "Two-tone, steady",
+    "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "kb": 256
+   },
+   {
+    "id": "bunny-edges",
+    "name": "Edges",
     "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
     "kb": 256
    },
    {
     "id": "bunny-mini",
-    "name": "Mini MovieCart, a colour for every 8 dots",
+    "name": "Mini MovieCart",
     "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
     "kb": 256
    }

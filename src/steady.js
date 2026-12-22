@@ -27,6 +27,7 @@ const SEEN = GLOW.map((p) => GLOW.map((i) => lab((p[0] + i[0]) / 2, (p[1] + i[1]
 export const seen = (paper, ink) => GLOW[paper >> 1].map((v, c) => { const x = (v + GLOW[ink >> 1][c]) / 2; return Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055)); });
 const far = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 const clamp = (v) => Math.max(0, Math.min(1, v)), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+// Bryce Bayer's pattern (1973)
 const PATTERN = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].map((r) => r.map((v) => (v + 0.5) / 8 - 1));
 
 // look:
@@ -77,7 +78,7 @@ export function steadier({ ink, paper, black = 0.15, white = 0.9, colour = 1, ap
       const near = []; for (const [q, w] of [[r * 2 - 1, 1], [r * 2, 2], [r * 2 + 1, 2], [r * 2 + 2, 1]]) if (q >= 0 && q < LINES) for (let x = 0; x < WIDE; x++) near.push([px[q * WIDE + x], w]);
       const old = rows?.[r]; let lo = old?.lo, hi = old?.hi;
       if (!old || Math.abs(hi[0] - lo[0]) < 0.05) { const s = near.map((n) => n[0]).sort((a, b) => a[0] - b[0]); lo = s[Math.floor(s.length * 0.1)]; hi = s[Math.floor(s.length * 0.95)]; }
-      for (let k = 0; k < 5; k++) {
+      for (let k = 0; k < 5; k++) {                          // the two colours that fit best: Stuart Lloyd's method, k-means
         const a = [0, 0, 0, 0], b = [0, 0, 0, 0];
         for (const [p, w] of near) { const t = far(p, lo) <= far(p, hi) ? a : b; t[0] += p[0] * w; t[1] += p[1] * w; t[2] += p[2] * w; t[3] += w; }
         if (a[3]) lo = [a[0] / a[3], a[1] / a[3], a[2] / a[3]]; if (b[3]) hi = [b[0] / b[3], b[1] / b[3], b[2] / b[3]];

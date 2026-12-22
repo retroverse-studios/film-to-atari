@@ -9,7 +9,7 @@ import { PROGRAMME } from '../page/programme.mjs';
 const run = promisify(execFile);
 
 const ids = [...new Set([...PROGRAMME.flatMap((p) => (p.versions ?? [p]).map((v) => v.id)), ...FILMS.map((f) => f.id)])].filter((id) => id !== 'horse');
-test('whole cartridges', { concurrency: true }, async (t) => { await Promise.all(ids.map((id) => t.test(id, async () => { assert.match((await run(process.execPath, ['test/whole.mjs', id])).stdout, /right/); }))); });
+test('whole cartridges', { concurrency: 8 }, async (t) => { await Promise.all(ids.map((id) => t.test(id, async () => { assert.match((await run(process.execPath, ['test/whole.mjs', id])).stdout, /right/); }))); });
 
 test('every tune fills its bars, and the piano plays the notes', () => {
   for (const f of FILMS) if (f.tune) assert.ok(notes(f.tune).notes.length > 20, f.id);

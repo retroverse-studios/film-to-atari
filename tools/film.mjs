@@ -33,10 +33,12 @@ function frames(file, film, scale, format, size) {
     return Array.from({ length: Math.floor(all.length / size) }, (_, i) => new Uint8Array(all.subarray(i * size, (i + 1) * size)));
   });
 }
-// kind: 'wide', 'lines' (steady) or 'mini'. how: the look, one of those in src/looks.js that need nothing set by hand
-export async function pictures(film, kind = 'wide') {
+// The looks from src/looks.js that each film also comes in, with nothing set by hand but the colour of the edges
+export const ALSO = ['edges', 'two-tone', 'mini'];
+// kind: 'wide', 'lines' (steady) or 'mini'. how: one of those looks, in place of the film's own settings
+export async function pictures(film, kind = 'wide', how = film.how) {
   const file = await source(film), rows = kind === 'lines';
-  if (film.how) { const all = frames(file, film, `${WORK.wide}:${WORK.lines}:flags=area`, 'rgb24', WORK.wide * WORK.lines * 3); return all.map(maker(kind === 'mini' ? 'mini' : film.how, [0.1, 0.5, 0.9].map((p) => all[Math.floor(all.length * p)]), { rows })); }
+  if (how) { const all = frames(file, { cuts: film.cuts, crop: film.crop }, `${WORK.wide}:${WORK.lines}:flags=area`, 'rgb24', WORK.wide * WORK.lines * 3); return all.map(maker(how, [0.1, 0.5, 0.9].map((p) => all[Math.floor(all.length * p)]), { rows, ink: ['', 0, film.look?.dots?.[0] ?? 14] })); }
   return steady(frames(file, film, `${WIDE.wide}:${WIDE.lines}:flags=area`, 'rgb24', WIDE.wide * WIDE.lines * 3), { ...film.look, rows });
 }
 // The film's own sound, for one with speech or music: `length` samples from -1 to 1

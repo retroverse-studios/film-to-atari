@@ -94,3 +94,4 @@ select { font: 16px var(--body); min-height: 44px; padding: 8px 10px; background
 .maker .scene { height: auto; } .maker .screen { height: auto; width: min(100%, calc(var(--tall) * 1.472)); }
 .maker button.btn { color: #111; } progress { flex: 1 1 200px; height: 14px; accent-color: var(--hot); } #done { margin-top: 20px; } #done > p { margin: 14px 0 0; max-width: 66ch; }
 @media (max-width: 760px) { .looks { grid-template-columns: minmax(0, 1fr); } .row.wide { gap: 5px; } .knobs label { flex-basis: 100%; } }
+.methods { padding-left: 20px; max-width: 70ch; } .methods li { margin: 0 0 10px; }

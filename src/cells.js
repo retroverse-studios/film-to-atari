@@ -31,7 +31,7 @@ function shrink(f, W, H, w, h) {
 function range(g, ...parts) { const h = new Uint32Array(256); for (const v of g) h[cap(v) | 0]++; return parts.map((p) => { let s = 0, k = 0; while (k < 255 && (s += h[k]) <= g.length * p) k++; return k; }); }
 
 // Only the outlines, by John Canny's method (1986): where the light changes fastest, joined up from
-// the strong places through the weak ones. from: size in, W x H. to: size out. rows: make lines alike in pairs
+// the strong places through the weak ones. The change is measured with the Sobel operator (1968). from: size in, W x H. to: size out. rows: make lines alike in pairs
 export function edges({ from: [W, H], to: [w, h], detail = 0, round = false, rows = false, paper = 0, ink = 14 }) {
   const calm = still();
   return (f) => {
@@ -47,7 +47,7 @@ export function edges({ from: [W, H], to: [w, h], detail = 0, round = false, row
     return { ink: new Uint8Array(h / 2).fill(ink), paper: new Uint8Array(h / 2).fill(paper), bits };
   };
 }
-// Light or dark by what is around each pixel, with the film's own light and dark colour for each two lines
+// Light or dark by what is around each pixel, with the film's own light and dark colour for each two lines. This way of parting is known as adaptive thresholding
 export function twoTone({ from: [W, H], to: [w, h], detail = 0, round = false, rows = false }) {
   const calm = still(round), R = h / 2;
   return (f) => {
