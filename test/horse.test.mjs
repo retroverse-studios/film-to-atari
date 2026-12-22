@@ -3,11 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { horse, HOLD } from '../tools/horse.mjs';
+import { horse, stillGrass, HOLD } from '../tools/horse.mjs';
 import { watch, inOrder, SETTLE } from './watch.mjs';
 
-test('the horse: every pixel of every frame, three times round', async () => {
-  const pics = horse(), rom = new Uint8Array(fs.readFileSync('build/horse.bin'));
+const moving = horse();
+for (const [name, pics] of [['horse', moving], ['horse-still-grass', stillGrass(moving)]]) test(`${name}: every pixel of every frame, three times round`, async () => {
+  const rom = new Uint8Array(fs.readFileSync(`build/${name}.bin`));
   assert.equal(rom.length, 32768);
   const { seen, frames } = await watch(rom, pics, SETTLE + 3 * pics.length * HOLD + HOLD);
   assert.ok(inOrder(seen, pics.length, HOLD) > 3 * pics.length);

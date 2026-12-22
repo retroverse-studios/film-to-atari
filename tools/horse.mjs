@@ -53,13 +53,38 @@ export function horse() {
   }));
 }
 
+// The same film with the ground held still. In the third picture all four feet are off the ground,
+// so its grass has no legs in it: every picture gets that grass, with its own legs on top.
+// A leg is dark for at least three lines running; the lines in the grass are thinner. The
+// shadow is thick too, so nothing below SHADOW counts unless it hangs from a leg above.
+const SHADOW = 170;
+export function stillGrass(pics) {
+  const ground = pics[2];
+  return pics.map((pic) => {
+    const { wide } = pic, bits = pic.bits.slice();
+    for (let x = 0; x < wide; x++) {
+      const dark = (y) => y < 192 && pic.bits[y * wide + x], leg = new Set();
+      for (let y = HORIZON - 3; y < SHADOW; y++) {
+        if (!dark(y) || (y > HORIZON - 3 && dark(y - 1))) continue;
+        let end = y; while (dark(end)) end++;
+        if (end - y >= 3) for (let k = y; k < Math.min(end, SHADOW + 5); k++) leg.add(k);
+      }
+      for (let y = HORIZON; y < 192; y++) bits[y * wide + x] = leg.has(y) || ground.bits[y * wide + x] ? 1 : 0;
+    }
+    return { ...pic, bits };
+  });
+}
+
 if (import.meta.filename === process.argv[1]) {
-  const pics = horse(), rom = buildFilm(pics, { hold: HOLD });
+  const moving = horse();
   fs.mkdirSync('build', { recursive: true });
-  fs.writeFileSync('build/horse.bin', rom);
-  // Every picture in a row, to look at
-  const strip = Buffer.alloc(160 * pics.length * 192 * 4);
-  pics.forEach((p, k) => { const s = Buffer.from(screen(p)); for (let y = 0; y < 192; y++) s.copy(strip, (y * pics.length + k) * 640, y * 640, (y + 1) * 640); });
-  run('magick', ['-size', `${160 * pics.length}x192`, '-depth', '8', 'rgba:-', 'build/horse.png'], { input: strip });
-  console.log(`build/horse.bin: ${pics.length} pictures, ${rom.length / 1024}K`);
+  for (const [name, pics] of [['horse', moving], ['horse-still-grass', stillGrass(moving)]]) {
+    const rom = buildFilm(pics, { hold: HOLD });
+    fs.writeFileSync(`build/${name}.bin`, rom);
+    // Every picture in a row, to look at
+    const strip = Buffer.alloc(160 * pics.length * 192 * 4);
+    pics.forEach((p, k) => { const s = Buffer.from(screen(p)); for (let y = 0; y < 192; y++) s.copy(strip, (y * pics.length + k) * 640, y * 640, (y + 1) * 640); });
+    run('magick', ['-size', `${160 * pics.length}x192`, '-depth', '8', 'rgba:-', `build/${name}.png`], { input: strip });
+    console.log(`build/${name}.bin: ${pics.length} pictures, ${rom.length / 1024}K`);
+  }
 }

@@ -1,4 +1,4 @@
-#   make           the horse as a cartridge: build/horse.bin
+#   make           the horse as a cartridge: build/horse.bin, and with still grass: build/horse-still-grass.bin
 #   make test      plays cartridges in an emulator and checks every pixel
 #   make player    rebuilds the cartridge program after a change to src/film.asm (needs dasm)
 #

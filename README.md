@@ -11,7 +11,7 @@ So far there is one film: Eadweard Muybridge's galloping horse, eleven photograp
 You need Node, ImageMagick, and [Picture Cart](https://github.com/retroverse-studios/picture-cart) in a folder beside this one with its packages installed (`npm ci`).
 
 ```
-make          # build/horse.bin
+make          # build/horse.bin, and build/horse-still-grass.bin
 make test     # plays cartridges in an emulator and checks every pixel
 make player   # after a change to src/film.asm (needs dasm)
 ```

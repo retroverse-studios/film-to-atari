@@ -20,6 +20,8 @@ Michael asked for the project to be set up and for the galloping horse to play o
 
 **Steady colours.** For the horse this was already solved: the sky and grass are painted in the same bands on every picture. A real film will still need it.
 
+**Still grass.** Michael tried the horse: "That looks good." He asked for a version with the grass lines held still, to compare. In the third picture all four feet are off the ground, so its grass has no legs in it. Every picture gets that grass, with its own legs drawn on top. A few specks near the feet still change. Both versions are built; he has not chosen yet.
+
 **The model's mistakes**
 
 - The old plate has marks that came out as streaks in the sky and would have flashed. The model's first rule for removing them also removed the rider's head from the ninth picture, where it is not joined to the body. It showed when the pictures were looked at; the automatic checks compare the screen with the pictures and could not have caught it. The rule now takes only flat marks, five lines tall at most.
