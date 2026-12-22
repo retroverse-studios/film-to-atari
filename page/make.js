@@ -176,7 +176,7 @@ function project() {
   if (beside) requestAnimationFrame(project);
 }
 function pair() {
-  $('show').classList.toggle('side', beside); $('show').classList.toggle('film', !!shown?.whole); $('reelbox').hidden = !beside; $('beside').setAttribute('aria-pressed', beside);
+  $('show').classList.toggle('side', beside); $('show').classList.toggle('film', !!shown?.whole); $('reelbox').hidden = !beside; $('beside').textContent = beside ? 'Hide the clip' : 'Show the clip beside it';
   if (beside && shown && reel.getAttribute('src') !== address) { reel.src = address; reel.load(); } if (!beside) reel.pause(); if (!show) tv?.resize();
 }
 $('beside').onclick = () => { beside = !beside; pair(); if (beside) project(); };

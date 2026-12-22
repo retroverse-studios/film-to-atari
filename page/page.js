@@ -16,8 +16,6 @@ function show() {
   $('scene').classList.toggle('sharp', film.sharp);
   $('sound').hidden = version.id === 'horse';
   for (const b of $('list').children) b.setAttribute('aria-pressed', b.dataset.id === film.id);
-  $('was').src = `img/${film.id}-film.jpg`; $('is').src = `img/${film.sharp ? version.id.replace('-steady', '') : film.id}.png`;
-  $('wasnote').textContent = film.sharp ? 'A frame of the film' : 'One of Muybridge’s photographs'; $('isnote').textContent = film.sharp ? 'The same frame on the Atari' : 'The same photograph on the Atari';
   pair();
   $('which').hidden = film.versions.length < 2;
   $('which').replaceChildren(...film.versions.map((v) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v.name; b.dataset.id = v.id; b.setAttribute('aria-pressed', v === version); b.onclick = () => { version = v; start(); $('which').querySelector('[aria-pressed=true]').focus(); }; return b; }));
@@ -44,7 +42,7 @@ async function start() {
   } catch (e) { if (mine === turn) failed(e); }
 }
 // The film itself, beside the Atari's. It follows the cartridge
-let beside = false;
+let beside = true;
 function follow() {
   const reel = $('reel'); if (!beside || reel.readyState < 2) return;
   const long = Math.min(film.long, reel.duration); let off = ((movie ? movie.at() : spent()) % film.long) - reel.currentTime; off -= long * Math.round(off / long);
@@ -55,8 +53,8 @@ function follow() {
 setInterval(follow, 100);
 window.filmAt = () => (movie ? movie.at() : spent());                         // for tools/test-page.mjs
 function pair() {
-  const at = `film/${film.id}.mp4`; $('scene').classList.toggle('both', beside); $('reelbox').hidden = !beside; $('pair').hidden = beside;
-  $('beside').setAttribute('aria-pressed', beside); if (beside && $('reel').getAttribute('src') !== at) $('reel').src = at;
+  const at = `film/${film.id}.mp4`; $('scene').classList.toggle('both', beside); $('reelbox').hidden = !beside;
+  $('beside').textContent = beside ? 'Hide the film' : 'Show the film beside it'; if (beside && $('reel').getAttribute('src') !== at) { $('reel').poster = `img/${film.id}-film.jpg`; $('reel').src = at; }
 }
 $('beside').onclick = () => { beside = !beside; pair(); if (!beside) $('reel').pause(); tv?.resize(); follow(); };
 function set(yes) { follow(); going = yes; $('hold').textContent = yes ? 'Pause' : 'Play'; $('hold').disabled = false; }

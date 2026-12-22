@@ -70,7 +70,7 @@ async function movies(name, size, ids) {
       ok(await c.until(`document.getElementById("scene").dataset.playing === "${id}" && !document.getElementById("hold").disabled`, 15000), t + 'it starts'); await c.wait(600);
       const on = []; for (let i = 0; i < 6; i++) { on.push(pics.get(await grab()) ?? -1); await c.wait(120); } ok(!on.includes(-1) && new Set(on).size > 2, `${t}it shows its pictures (${on.join(' ')})`);
       const like = await listen(c, id); ok(like.mid > 0.8, `${t}the sound is right, and nothing else plays (${like.mid.toFixed(2)}, worst piece ${like.worst.toFixed(2)})`);
-      ok(await c.js(`document.getElementById("live").hidden && document.getElementById("save").getAttribute("href") === "carts/${id}.mvc" && document.getElementById("is").src.endsWith("${id}.png") && document.documentElement.scrollWidth <= innerWidth`), t + 'the file to save and the still are its own');
+      ok(await c.js(`document.getElementById("live").hidden && document.getElementById("save").getAttribute("href") === "carts/${id}.mvc" && document.documentElement.scrollWidth <= innerWidth`), t + 'the file to save is its own');
       await c.js('document.getElementById("hold").click()'); await c.wait(300); const a = await grab(); await c.wait(300); ok(a === (await grab()), t + 'Pause holds it'); await c.js('document.getElementById("hold").click()'); await c.wait(400); ok(a !== (await grab()), t + 'Play carries on');
       if (shots) await c.shot(path.join(shots, `${name}-${id}.png`));
       await c.js(`document.querySelector('#which [data-id="${film}-edges"]').click()`); ok(await c.until(`document.getElementById("scene").dataset.playing === "${film}-edges" && document.getElementById("stage").hidden && !document.getElementById("live").hidden`, 15000), t + 'back to a cartridge'); await c.wait(1200);
@@ -83,18 +83,18 @@ async function movies(name, size, ids) {
 async function beside(name, size, ids) {
   const c = await chrome(home, size); await c.send('Emulation.setScrollbarsHidden', { hidden: true });
   try {
-    await c.until('document.getElementById("scene")?.dataset.playing === "horse"', 15000); await c.js('document.getElementById("beside").click()');
+    await c.until('document.getElementById("scene")?.dataset.playing === "horse"', 15000); ok(await c.js('!document.getElementById("reelbox").hidden'), name + ': the film is beside it from the start');
     for (const id of ids) {
       const t = `${name}, the film beside ${id}: `, film = id.split('-')[0], movie = id.endsWith('-moviecart'), hold = film === 'horse' ? 5 : 4, second = 3579545 / 3 / 76 / 262; if (film !== 'horse') await c.js(`document.querySelector('#list [data-id="${film}"]').click()`); if (film !== id) await c.js(`document.querySelector('#which [data-id="${id}"]').click()`);
       ok(await c.until(`document.getElementById("scene").dataset.playing === "${id}" && document.getElementById("reel").currentTime > 1.5 && !document.getElementById("reel").paused`, 15000), t + 'it plays');
       const time = () => c.js('document.getElementById("reel").currentTime'), long = await c.js('document.getElementById("reel").duration'), rgb = movie ? null : fs.readFileSync(`build/${film === 'horse' ? 'horse-gallop' : id}.rgb`), offs = [];
       for (let i = 0; i < 9; i++) { const a = await time(), loop = film === 'horse' ? 11 * hold / second : long; let at; if (movie) at = await c.js('window.filmAt()'); else at = (await nearest(c, rgb, film !== 'horse'))[0] * hold / second + hold / second / 2; const b = await time(); let off = at - (a + b) / 2; off -= loop * Math.round(off / loop); offs.push(off); await c.wait(150); }
       offs.sort((a, b) => a - b); ok(Math.abs(offs[4]) < 0.2, `${t}in step (${offs.map((o) => o.toFixed(2)).join(' ')} seconds)`);
-      ok(await c.js('(()=>{const s=document.querySelector(".screen").getBoundingClientRect(),r=document.getElementById("reelbox").getBoundingClientRect();return Math.abs(s.width-r.width)<2&&Math.abs(s.height-r.height)<2&&(innerWidth>640?Math.abs(s.y-r.y)<2&&r.x>=s.right:r.y>=s.bottom)&&document.documentElement.scrollWidth<=innerWidth&&document.getElementById("pair").hidden})()'), t + 'the same size, side by side, or below on a phone');
+      ok(await c.js('(()=>{const s=document.querySelector(".screen").getBoundingClientRect(),r=document.getElementById("reelbox").getBoundingClientRect();return Math.abs(s.width-r.width)<2&&Math.abs(s.height-r.height)<2&&(innerWidth>640?Math.abs(s.y-r.y)<2&&r.x>=s.right:r.y>=s.bottom)&&document.documentElement.scrollWidth<=innerWidth})()'), t + 'the same size, side by side, or below on a phone');
       if (shots) await c.shot(path.join(shots, `${name}-beside-${id}.png`));
     }
     await c.js('document.getElementById("hold").click()'); await c.wait(400); const a = await c.js('document.getElementById("reel").currentTime'); await c.wait(400); ok(a === (await c.js('document.getElementById("reel").currentTime')), name + ': Pause holds the film beside it too'); await c.js('document.getElementById("hold").click()');
-    await c.js('document.getElementById("beside").click()'); ok(await c.js('document.getElementById("reelbox").hidden && !document.getElementById("pair").hidden'), name + ': and it goes away again'); ok(!c.errors.length, name + ', beside: no errors ' + c.errors.join(' '));
+    await c.js('document.getElementById("beside").click()'); ok(await c.js('document.getElementById("reelbox").hidden'), name + ': and it goes away again'); ok(!c.errors.length, name + ', beside: no errors ' + c.errors.join(' '));
   } finally { await c.close(); }
 }
 function match(x, w) {
@@ -109,6 +109,8 @@ async function listen(c, id) {
   const size = Math.round(rate / 8), pieces = Array.from({ length: Math.min(5, Math.floor(a.length / size)) }, (_, k) => Float32Array.from(a.slice(k * size, (k + 1) * size)));
   const own = pieces.map((x) => match(x, sounds[id].all)).sort((p, q) => p - q); return { mid: own[own.length >> 1], worst: own[0] };
 }
+// The Atari's picture alone, as large as it goes, to check its dots
+const alone = (c) => c.js('document.getElementById("reelbox").hidden || document.getElementById("beside").click()');
 async function others(name, size, ids) {
   const c = await chrome('about:blank', size); await c.send('Emulation.setScrollbarsHidden', { hidden: true }); /* or a screenshot shifts the page by its width */ await c.send('Page.addScriptToEvaluateOnNewDocument', { source: TAP }); await c.send('Page.navigate', { url: home });
   try {
@@ -116,12 +118,12 @@ async function others(name, size, ids) {
     for (const id of ids) {
       const t = `${name}, ${id}: `, film = id.startsWith('horse') ? 'horse' : id.replace(/-(steady|cells|edges|two-tone)$/, '');
       await c.js(`document.querySelector('#list [data-id="${film}"]').click()`); if (film !== id) await c.js(`document.querySelector('#which [data-id="${id}"]').click()`);
+      if (id === ids[0]) { ok(await c.js(`document.getElementById("reel").getAttribute("src") === "film/${film}.mp4"`), t + 'its film comes with it'); await alone(c); }
       ok(await c.until(`document.getElementById("scene").dataset.playing === "${id}" && !document.getElementById("hold").disabled`, 15000), t + 'it starts'); await c.wait(1200);
       const rgb = fs.readFileSync(`build/${id}.rgb`), seen = new Set(), offs = []; for (let i = 0; i < 7; i++) { const [k, off] = await nearest(c, rgb, film !== 'horse' && (id.endsWith('-cells') ? 'cells' : true)); seen.add(k); offs.push(off); await c.wait(90); }
       offs.sort((a, b) => a - b);                            // the middle one: a busy computer drops a frame now and then. On a phone thin lines are shrunk unevenly
       ok(seen.size > 2 && offs[3] < (size.mobile ? 0.1 : 0.02), `${t}it shows its pictures (${[...seen].join(' ')}; ${offs[3].toFixed(3)} unlike, at worst ${offs[6].toFixed(3)})`);
       const like = await listen(c, id); ok(like.mid > 0.8, `${t}the sound is right (${like.mid.toFixed(2)}, worst piece ${like.worst.toFixed(2)})`);
-      ok(await c.js(`!document.getElementById("pair").hidden && ["was", "is"].every((n) => { const i = document.getElementById(n); return i.complete && i.naturalWidth && i.src.includes("/${film}"); })`), t + 'the frame beside the original is its own');
       if (film !== 'horse') {
         await c.js('document.getElementById("hold").click()'); await c.wait(300); await c.js('dispatchEvent(new Event("resize"))'); await c.wait(300); const [k, off] = await nearest(c, rgb, id.endsWith('-cells') ? 'cells' : true);
         ok(off < (size.mobile ? 0.12 : 0.05), `${t}on Pause, after the window changes size, the picture is whole (${k}, ${off.toFixed(3)})`); await c.js('document.getElementById("hold").click()'); await c.wait(300);
@@ -137,7 +139,7 @@ async function visit(name, size) {
   const c = await chrome(home, size), press = () => c.js('document.getElementById("hold").click()');
   try {
     ok(await c.until('document.getElementById("hold").textContent === "Pause" && !document.getElementById("hold").disabled && !document.getElementById("live").hidden', 15000), name + ': it starts');
-    await c.wait(500);
+    await alone(c); await c.wait(500);
     const seen = new Set(); let worst = 0; for (let i = 0; i < 8; i++) { const [k, off] = await screen(c); seen.add(k); worst = Math.max(worst, off); await c.wait(70); }
     ok(seen.size > 2, `${name}: the horse moves (${[...seen].join(' ')})`); ok(worst < 0.04, `${name}: it shows the film's pictures (${(worst * 100).toFixed(1)}% of blocks off at worst)`);
     await press(); await c.wait(400); const a = await screen(c); await c.wait(400); const b = await screen(c); ok(a[0] === b[0], name + ': Pause holds it');

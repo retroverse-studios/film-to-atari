@@ -150,3 +150,5 @@ Michael asked why MovieCart's quality is out of reach on an ordinary cartridge. 
 An accessibility checker found one table that a keyboard could not scroll. Reading the code found more. A clip dropped outside the box made the browser leave the page. A long conversion was slowed down in a tab out of sight, gave no idea of the time left, and could be lost by closing the tab. A visitor with no clip had nothing to try, so there is now a button for Bert the Turtle.
 
 **A shorter front page.** Michael agreed to move what we learned and the list of methods to a page of their own, `METHODS.md`. The front page keeps a short credit and a link.
+
+**The stills go.** The model suggested a slider over the two still pictures on the front page. Michael asked whether the stills were needed at all, now that the film can play beside the Atari's. They were not. The film is now beside it from the start, with a button to hide it.

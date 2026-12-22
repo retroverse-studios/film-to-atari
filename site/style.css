@@ -43,9 +43,6 @@ code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; }
 .now { margin-top: 20px; min-height: 92px; } .now h2 { margin: 0 0 4px; } .now p { margin: 0; max-width: 66ch; color: var(--muted); }
 .which { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .which button[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #111; }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 330px)); gap: 18px; margin-top: 18px; } .pair[hidden] { display: none; }
-.pair figure { margin: 0; } .pair img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; } #is { image-rendering: pixelated; }
-.pair figcaption { padding-top: 6px; color: var(--muted); font-size: 15px; }
 .pick { margin-top: 34px; scroll-margin-top: 12px; }
 .films { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .films button { display: block; text-align: left; padding: 0; border: 3px solid var(--line); background: #1a1513; font-weight: 400; }
@@ -100,10 +97,9 @@ select { font: 16px var(--body); min-height: 44px; padding: 8px 10px; background
 .sharp .screen #stage { inset: 0; width: 100%; height: 100%; }
 /* The film beside the Atari's, or under it on a phone */
 .reel { overflow: hidden; } .reel video { display: block; width: 100%; height: 100%; object-fit: fill; }
-.scene.both { height: auto; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; padding: 14px; }
+.scene.both { background: #000; height: auto; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; padding: 14px; }
 .both .screen, .both .reel { height: auto; margin: 0; aspect-ratio: 53 / 36; width: min(calc(50% - 7px), calc(var(--tall) * 1.472)); }
 @media (max-width: 640px) { .scene.both { padding: 0; gap: 6px; } .both .screen, .both .reel { width: 100%; } }
-#beside[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #111; }
 /* The same on the page that makes a film. A MovieCart picture is tall, so two of them fit side by side on a phone */
 .show.side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .show .reel { background: #000; } .show .reel canvas { display: block; margin: auto; aspect-ratio: 53 / 36; width: min(100%, calc(var(--tall) * 1.472)); }
