@@ -42,8 +42,11 @@ code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; }
 .now { margin-top: 20px; min-height: 92px; } .now h2 { margin: 0 0 4px; } .now p { margin: 0; max-width: 66ch; color: var(--muted); }
 .which { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .which button[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #111; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 330px)); gap: 18px; margin-top: 18px; } .pair[hidden] { display: none; }
+.pair figure { margin: 0; } .pair img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; } #is { image-rendering: pixelated; }
+.pair figcaption { padding-top: 6px; color: var(--muted); font-size: 15px; }
 .pick { margin-top: 34px; scroll-margin-top: 12px; }
-.films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.films { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .films button { display: block; text-align: left; padding: 0; border: 3px solid var(--line); background: #1a1513; font-weight: 400; }
 .films button:hover { border-color: var(--muted); background: #1a1513; }
 .films button[aria-pressed=true] { border-color: var(--hot); background: #1a1513; color: var(--text); }

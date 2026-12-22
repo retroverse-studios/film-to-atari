@@ -13,6 +13,7 @@ Each frame of a film becomes a picture of 96 by 116 pixels, with two colours of 
 | *A Trip to the Moon*, Georges Méliès, 1902 | 512K, 15 seconds | *In the Good Old Summer Time* |
 | *The Great Train Robbery*, Edwin S. Porter, 1903 | 256K, 8 seconds | *When Johnny Comes Marching Home*, and gunshots |
 | *Fantasmagorie*, Émile Cohl, 1908 | 512K, 14 seconds | *Sur le Pont d'Avignon* |
+| *Duck and Cover*, for the US government, 1951 | 512K, 17 seconds | The narrator, from the film |
 | *Gertie the Dinosaur*, Winsor McCay, 1914 | 512K, 17 seconds | *It's a Long Way to Tipperary* |
 
 Still to come: a command that turns a clip of up to about 17 seconds into a cartridge, and the same thing on the web page, in the browser.
@@ -70,6 +71,7 @@ The biggest cartridge of this kind, 512K, holds 17 seconds at 15 pictures a seco
 - [MovieCart](https://github.com/lodefmode/moviecart) by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a microSD card through a small processor in the cartridge. It came first and does far more. It splits its columns between two frames, and seeing how sharp that looks is why the films here do too. None of its code is used here.
 - [Bad Apple for the 2600](https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/) showed a film on an ordinary cartridge with 3E bank switching.
 - The horse is from Muybridge's *The Horse in Motion* (1878), in the public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg). The sunset colours are ours.
+- *Duck and Cover* is from the [Internet Archive](https://archive.org/details/DuckandC1951), which marks it public domain.
 - The other five films are marked public domain on Wikimedia Commons, and [`films/films.json`](films/films.json) links to each one. Any sound added to those copies was left out.
 - The piano tunes are out of copyright, and the notes come from our [Two Voices](https://two-voices.retroverse.studio/) cartridges. *Pole Ten* is from [Third Voice](https://third-voice.retroverse.studio/).
 - Picture Cart converts each picture, and its [credits](https://github.com/retroverse-studios/picture-cart#credits) name the people whose work it rests on. [6502.ts](https://github.com/6502ts/6502.ts) by Christian Speckner is the emulator on the page and in the tests, and [dasm](https://dasm-assembler.github.io/) assembles the program.

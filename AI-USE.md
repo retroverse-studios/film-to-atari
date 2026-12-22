@@ -8,17 +8,17 @@ Some people in the Atari 2600 scene would rather not use or support things made 
 - **Cartridge program.** Wrote the 6502 assembly in [`src/film.asm`](src/film.asm). The part that draws a picture is from Picture Cart, which was also made with AI help. Wrote a second program, [`src/sound.asm`](src/sound.asm), that plays recorded sound as it draws, and a third, [`src/wide.asm`](src/wide.asm), that does so with a sharper picture.
 - **Code.** Wrote the program that joins pictures into a cartridge, the ones that prepare the films, the web page, and the tests.
 - **Films.** Looked for early films in the public domain, and chose the scenes and how to simplify them.
-- **Art.** Chose the sunset colours behind the horse, and the colours of the Moon, the outlaw and Gertie. The colours of the Serpentine Dance are the film's own. Designed the page and its icon.
+- **Art.** Chose the sunset colours behind the horse, and the colours of the Moon, the outlaw, Gertie and Bert. The colours of the Serpentine Dance are the film's own. Designed the page and its icon.
 - **Sound.** Wrote the program that makes the hoofbeats, the gunshots and the piano, and chose the tunes. The song behind one version of the horse, *Pole Ten*, was made with a generative AI music model for our game Last Spur.
 - **Text.** Wrote the page's words, the README, the journal and this file.
 
 ## What I did
 
-I wanted a film on the console without an extra processor in the cartridge. I chose an ordinary cartridge over MovieCart's hardware, and saw the simple way to make it: convert the film one frame at a time with Picture Cart, which I already had, and join the frames. When we came to sound, I suggested giving up some detail in each picture to make time for it, since the movement fills in the rest. I watched the horse with moving grass and with still grass, and picked the moving one. I asked for all of the films it found to be on the page, and for the horse three ways: silent, with hoofbeats and with a song. The first versions were 40 blocks wide. I said they were very poor beside MovieCart's and too abstract, and the films were made again in 96 pixels. [`JOURNAL.md`](JOURNAL.md) records the decisions as they happen.
+I wanted a film on the console without an extra processor in the cartridge. I chose an ordinary cartridge over MovieCart's hardware, and saw the simple way to make it: convert the film one frame at a time with Picture Cart, which I already had, and join the frames. When we came to sound, I suggested giving up some detail in each picture to make time for it, since the movement fills in the rest. I watched the horse with moving grass and with still grass, and picked the moving one. I asked for all of the films it found to be on the page, and for the horse three ways: silent, with hoofbeats and with a song. The first versions were 40 blocks wide. I said they were very poor beside MovieCart's and too abstract, and the films were made again in 96 pixels. Then I suggested preparing the films first: edges only, two colours only, less grain, and thinner lines for *Fantasmagorie*. [`JOURNAL.md`](JOURNAL.md) records the decisions as they happen.
 
 ## What AI did not make
 
-- The films. Eadweard Muybridge, the Lumière company, Georges Méliès, Edwin S. Porter, Émile Cohl and Winsor McCay made them between 1878 and 1914.
+- The films. Eadweard Muybridge, the Lumière company, Georges Méliès, Edwin S. Porter, Émile Cohl, Winsor McCay and Archer Productions made them between 1878 and 1951. The speech in *Duck and Cover* is the film's own.
 - The tunes the piano plays. They are old songs, out of copyright.
 - The techniques, the hardware knowledge and the tools this rests on. The [credits](https://film-to-atari.retroverse.studio/#before) name them. No code comes from MovieCart.
 

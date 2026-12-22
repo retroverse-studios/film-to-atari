@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Film to Atari: old films on ordinary Atari 2600 cartridges</title>
-<meta name="description" content="Six films from 1878 to 1914, playing from Atari 2600 cartridge files with a piano and no extra chip. Watch them here or save the files.">
+<meta name="description" content="Seven films from 1878 to 1951, playing from Atari 2600 cartridge files with sound and no extra chip. Watch them here or save the files.">
 <meta property="og:title" content="Film to Atari">
-<meta property="og:description" content="Six films from 1878 to 1914, playing from ordinary Atari 2600 cartridges, with a piano.">
+<meta property="og:description" content="Seven films from 1878 to 1951, playing from ordinary Atari 2600 cartridges, with sound.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://film-to-atari.retroverse.studio/">
 <meta property="og:image" content="https://film-to-atari.retroverse.studio/img/card.png">
@@ -19,7 +19,7 @@
 <main>
 <div class="in top">
   <h1>Old films on ordinary Atari&nbsp;2600 cartridges</h1>
-  <p>Six films from 1878 to 1914. The console's own processor draws every line and plays the piano, with no extra chip to help.</p>
+  <p>Seven films from 1878 to 1951. The console's own processor draws every line and plays the sound, with no extra chip to help.</p>
 </div>
 <div class="scene" id="scene"><div class="screen">
   <img id="first" src="img/first.png" width="160" height="192" alt="A horse and rider at full gallop, in black against a banded sunset">
@@ -33,6 +33,10 @@
   </div>
   <div class="now" role="status"><h2 id="title">The Horse in Motion, 1878</h2><p id="msg">Eadweard Muybridge. Eleven photographs, one full stride. No sound.</p></div>
   <div class="which" id="which" role="group" aria-label="Versions of the horse" hidden></div>
+  <div class="pair" id="pair" hidden>
+    <figure><img id="was" width="480" height="330" alt="The frame in the film"><figcaption>A frame of the film</figcaption></figure>
+    <figure><img id="is" width="384" height="264" alt="The same frame as the console draws it"><figcaption>The same frame on the Atari</figcaption></figure>
+  </div>
   <h2 class="pick" id="films">Choose a film</h2>
   <div class="films" id="list"></div>
 </div>
@@ -42,7 +46,7 @@
   <p>Each frame of a film becomes a picture the console can draw. The cartridge holds the pictures one after another, with a small program that shows them in turn and starts again.</p>
   <div class="strip" tabindex="0" role="group" aria-label="All eleven pictures of the horse"><img src="img/stride.png" width="1760" height="192" alt="The eleven pictures of the horse side by side, one full stride"></div>
   <dl class="facts">
-    <div><dt>96 × 116</dt><dd>pixels in a film with a piano. The horse has 40 × 192, and fills the screen</dd></div>
+    <div><dt>96 × 116</dt><dd>pixels in the films. The horse has 40 × 192, and fills the screen</dd></div>
     <div><dt>2 colours</dt><dd>on each pair of lines, which can change on the next</dd></div>
     <div><dt>15 a second</dt><dd>pictures. The horse has 12</dd></div>
     <div><dt>7,850</dt><dd>samples of sound a second, each one of 16 levels</dd></div>
@@ -55,7 +59,7 @@
 
 <section id="play"><div class="in">
   <h2>Playing the file</h2>
-  <p>Open a saved file in <a href="https://stella-emu.github.io/">Stella</a>, the free Atari 2600 emulator. The film starts by itself. For a real console you need a flash cartridge that takes 3E files, and one with room: the films with a piano are 256K or 512K.</p>
+  <p>Open a saved file in <a href="https://stella-emu.github.io/">Stella</a>, the free Atari 2600 emulator. The film starts by itself. For a real console you need a flash cartridge that takes 3E files, and one with room: the sharp films are 256K or 512K.</p>
 </div></section>
 
 <section id="next"><div class="in">
@@ -66,7 +70,7 @@
 <section id="before"><div class="in">
   <h2>Who did it first</h2>
   <p><a href="https://github.com/lodefmode/moviecart">MovieCart</a> by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a card in a cartridge with a small processor of its own. <a href="https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/">Bad Apple</a> showed a film on an ordinary cartridge. None of their code is used here.</p>
-  <p>The films, all marked public domain on Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg"><i>The Horse in Motion</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Loie_Fuller_-_Vue_Lumi%C3%A8re_No_76_-_Serpentine_Dance_-_1896.ogv"><i>Serpentine Dance</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Le_Voyage_dans_la_Lune_(Georges_M%C3%A9li%C3%A8s,_1902).ogv"><i>A Trip to the Moon</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Edwin_Stanton_Porter_The_Great_Train_Robbery_(1903)_-_Final_Scene.webm"><i>The Great Train Robbery</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Fantasmagorie1908FirstCartoonEver-swh448fld1g.ogv"><i>Fantasmagorie</i></a> and <a href="https://commons.wikimedia.org/wiki/File:Gertie_the_Dinosaur.ogv"><i>Gertie the Dinosaur</i></a>. Any sound added to those copies was left out.</p>
+  <p>The early films, all marked public domain on Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg"><i>The Horse in Motion</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Loie_Fuller_-_Vue_Lumi%C3%A8re_No_76_-_Serpentine_Dance_-_1896.ogv"><i>Serpentine Dance</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Le_Voyage_dans_la_Lune_(Georges_M%C3%A9li%C3%A8s,_1902).ogv"><i>A Trip to the Moon</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Edwin_Stanton_Porter_The_Great_Train_Robbery_(1903)_-_Final_Scene.webm"><i>The Great Train Robbery</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Fantasmagorie1908FirstCartoonEver-swh448fld1g.ogv"><i>Fantasmagorie</i></a> and <a href="https://commons.wikimedia.org/wiki/File:Gertie_the_Dinosaur.ogv"><i>Gertie the Dinosaur</i></a>. Any sound added to those copies was left out. <a href="https://archive.org/details/DuckandC1951"><i>Duck and Cover</i></a> is from the Internet Archive, which also marks it public domain.</p>
   <p>The piano plays <i>Daisy Bell</i>, <i>In the Good Old Summer Time</i>, <i>When Johnny Comes Marching Home</i>, <i>It's a Long Way to Tipperary</i> and <i>Sur le Pont d'Avignon</i>, all out of copyright, from the notes in our <a href="https://two-voices.retroverse.studio/">Two Voices</a> cartridges. <i>Pole Ten</i> is ours, from <a href="https://third-voice.retroverse.studio/">Third Voice</a>, and may be shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
   <p><a href="https://picture-cart.retroverse.studio/">Picture Cart</a> converted the horse, and its 96-pixel picture is how the other films are drawn. The emulator on this page is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner (<a href="licences.txt">licences</a>).</p>
 </div></section>

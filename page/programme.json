@@ -4,7 +4,6 @@
   "title": "The Horse in Motion",
   "year": 1878,
   "by": "Eadweard Muybridge",
-  "from": "https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg",
   "versions": [
    {
     "id": "horse",
@@ -32,11 +31,10 @@
   "title": "Serpentine Dance",
   "year": "about 1899",
   "by": "the Lumière company",
-  "from": "https://commons.wikimedia.org/wiki/File:Loie_Fuller_-_Vue_Lumi%C3%A8re_No_76_-_Serpentine_Dance_-_1896.ogv",
   "versions": [
    {
     "id": "dance",
-    "about": "The prints were coloured by hand, a frame at a time. These are the film’s own colours, as near as the console has them.",
+    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time, and these are the film’s own colours, as near as the console has them.",
     "kb": 512
    }
   ],
@@ -48,11 +46,10 @@
   "title": "A Trip to the Moon",
   "year": 1902,
   "by": "Georges Méliès",
-  "from": "https://commons.wikimedia.org/wiki/File:Le_Voyage_dans_la_Lune_(Georges_M%C3%A9li%C3%A8s,_1902).ogv",
   "versions": [
    {
     "id": "moon",
-    "about": "The Moon comes closer, and the rocket lands in its eye. The film is black and white: the blue and yellow are ours.",
+    "about": "The Moon comes closer, and the rocket lands in its eye. The film is black and white: the yellow is ours.",
     "kb": 512
    }
   ],
@@ -64,7 +61,6 @@
   "title": "The Great Train Robbery",
   "year": 1903,
   "by": "Edwin S. Porter",
-  "from": "https://commons.wikimedia.org/wiki/File:Edwin_Stanton_Porter_The_Great_Train_Robbery_(1903)_-_Final_Scene.webm",
   "versions": [
    {
     "id": "train",
@@ -80,7 +76,6 @@
   "title": "Fantasmagorie",
   "year": 1908,
   "by": "Émile Cohl",
-  "from": "https://commons.wikimedia.org/wiki/File:Fantasmagorie1908FirstCartoonEver-swh448fld1g.ogv",
   "versions": [
    {
     "id": "fantasmagorie",
@@ -96,15 +91,28 @@
   "title": "Gertie the Dinosaur",
   "year": 1914,
   "by": "Winsor McCay",
-  "from": "https://commons.wikimedia.org/wiki/File:Gertie_the_Dinosaur.ogv",
   "versions": [
    {
     "id": "gertie",
-    "about": "Gertie dances. These are McCay’s own lines. The film is black and white: the sky and sand are ours.",
+    "about": "Gertie dances. These are McCay’s own lines, turned from black on white to green on black.",
     "kb": 512
    }
   ],
   "sharp": true,
   "tune": "It's a Long Way to Tipperary, Jack Judge and Harry Williams, 1912"
+ },
+ {
+  "id": "duck",
+  "title": "Duck and Cover",
+  "year": 1951,
+  "by": "Archer Productions, for the US government",
+  "versions": [
+   {
+    "id": "duck",
+    "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "kb": 512
+   }
+  ],
+  "sharp": true
  }
 ]

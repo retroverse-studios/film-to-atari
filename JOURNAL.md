@@ -86,3 +86,5 @@ Michael had more ideas: show only the edges, make the picture two-tone, clean th
 **Bert needed Michael's preprocessing.** Converted as it was, the shell sank into a grey background. The film is now evened out first (slow changes of light are taken away) and then made two-tone at a fixed brightness. The model's first try at hiding stray marks also cut rows out of the shell.
 
 **Real consoles.** He has an original console, an Atari 2600+, a Flashback 2, a Harmony, a PlusCart and an UnoCart. `make sound` now writes the dancer in six sizes, to find the biggest file each cartridge takes.
+
+**What works.** Michael saw the trend: the outlaw, Gertie and Bert come out best, each a bold shape in few colours. So the Moon lost its grain and became yellow on black, Gertie became green lines on black, and *Fantasmagorie* got thinner lines. He found the Serpentine Dance hard to read, "just like a swirl". The original is a dancer hidden in whirling silk. It is shown closer now, and the page shows a frame of each film beside the same frame on the Atari. Bert is on the page.

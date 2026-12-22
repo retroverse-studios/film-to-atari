@@ -22,6 +22,8 @@ function show() {
   $('scene').classList.toggle('sharp', film.sharp);
   $('sound').hidden = version.id === 'horse';
   for (const b of $('list').children) b.setAttribute('aria-pressed', b.dataset.id === film.id);
+  $('pair').hidden = !film.sharp;
+  if (film.sharp) { $('was').src = `img/${film.id}-film.jpg`; $('is').src = `img/${film.id}.png`; }
   $('which').hidden = film.versions.length < 2;
   $('which').replaceChildren(...film.versions.map((v) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v.name; b.dataset.id = v.id; b.setAttribute('aria-pressed', v === version); b.onclick = () => { version = v; start(); $('which').querySelector('[aria-pressed=true]').focus(); }; return b; }));
 }

@@ -72,6 +72,7 @@ async function others(name, size, ids) {
       offs.sort((a, b) => a - b);                            // the middle one: a busy computer drops a frame now and then. On a phone thin lines are shrunk unevenly
       ok(seen.size > 2 && offs[3] < (size.mobile ? 0.1 : 0.02), `${t}it shows its pictures (${[...seen].join(' ')}; ${offs[3].toFixed(3)} unlike, at worst ${offs[6].toFixed(3)})`);
       const like = await listen(c, id); ok(like.mid > 0.8, `${t}the sound is right (${like.mid.toFixed(2)}, worst piece ${like.worst.toFixed(2)})`);
+      ok(await c.js(film === 'horse' ? 'document.getElementById("pair").hidden' : `!document.getElementById("pair").hidden && ["was", "is"].every((n) => { const i = document.getElementById(n); return i.complete && i.naturalWidth && i.src.includes("/${id}"); })`), t + 'the frame beside the original is its own');
       if (shots) await c.shot(path.join(shots, `${name}-${id}.png`));
     }
     await c.js('document.getElementById("sound").click(); window.keep=[]'); await c.wait(600); await c.js('window.keep=[]'); await c.wait(500);
@@ -89,12 +90,12 @@ async function visit(name, size) {
     await press(); await c.wait(400); const a = await screen(c); await c.wait(400); const b = await screen(c); ok(a[0] === b[0], name + ': Pause holds it');
     if (shots) await c.shot(path.join(shots, name + '.png'), true);
     await press(); await c.wait(300); const on = new Set(); for (let i = 0; i < 6; i++) { on.add((await screen(c))[0]); await c.wait(70); } ok(on.size > 1, name + ': Play carries on');
-    ok(await c.js('[...document.images].every((i) => i.complete && i.naturalWidth)'), name + ': every picture loads');
+    ok(await c.js('[...document.images].every((i) => i.closest("[hidden]") || (i.complete && i.naturalWidth))'), name + ': every picture loads');
     ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), name + ': no sideways scroll');
     for (const h of new Set(await c.js('[...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")).filter((h) => !/^https?:/.test(h))'))) ok(h[0] === '#' ? await c.js(`!!document.querySelector(${JSON.stringify(h)})`) : fs.existsSync(path.join('site', h)), `${name}: link ${h}`);
     ok(c.asked.every((u) => u.startsWith(home) || /^(data|blob):/.test(u)), name + ': nothing asked for outside'); ok(!c.errors.length, name + ': no errors ' + c.errors.join(' '));
   } finally { await c.close(); }
 }
-try { await Promise.all([visit('desk', { width: 1280, height: 900 }), visit('phone', { width: 390, height: 844, mobile: true }), others('desk', { width: 1280, height: 900 }, ['dance', 'moon', 'horse-gallop', 'horse-song']), others('phone', { width: 390, height: 844, mobile: true }, ['train', 'fantasmagorie', 'gertie'])]); } finally { server.close(); }
+try { await Promise.all([visit('desk', { width: 1280, height: 900 }), visit('phone', { width: 390, height: 844, mobile: true }), others('desk', { width: 1280, height: 900 }, ['dance', 'moon', 'horse-gallop', 'horse-song']), others('phone', { width: 390, height: 844, mobile: true }, ['train', 'fantasmagorie', 'gertie']), others('desk', { width: 1280, height: 900 }, ['duck'])]); } finally { server.close(); }
 for (const f of fs.readdirSync('site/carts').filter((n) => /^[^.].*\.bin$/.test(n))) ok(fs.readFileSync('site/carts/' + f).equals(fs.readFileSync('build/' + f)), f + ' on the page is the one tested');
 if (bad.length) process.exit(1);

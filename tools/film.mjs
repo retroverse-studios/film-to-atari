@@ -21,10 +21,12 @@ export async function source(film) {
 // One thread: with more, the decoder of .ogv files gives slightly different frames every time
 function frames(file, film, scale, format, size) {
   return film.cuts.flatMap(([from, long]) => {
+    // negate: turns dark lines on white into bright lines on black. clean: takes away grain and specks.
+    // thin: makes bright lines thinner.
     // even: takes away slow changes of light, wider than this many pixels, and brings out the rest
     const even = film.even ? `hqdn3d=6:4:8:6,format=gray,split[a][b];[b]gblur=sigma=${film.even}[c];[a][c]blend=all_expr='clip(128+(A-B)*3,0,255)',` : '';
-    const thick = even + (film.negate ? 'negate,' : '') + 'dilation,'.repeat(film.thicken ?? 0);
-    const all = run('ffmpeg', ['-v', 'error', '-threads', '1', '-ss', String(from), '-t', String(long), '-i', file, '-vf', `crop=${film.crop},${thick}fps=${PER_SECOND},scale=${scale}`, '-pix_fmt', format, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
+    const first = even + (film.negate ? 'negate,' : '') + (film.clean ? 'hqdn3d=8:6:10:8,median=radius=3,' : '') + 'erosion,'.repeat(film.thin ?? 0);
+    const all = run('ffmpeg', ['-v', 'error', '-threads', '1', '-ss', String(from), '-t', String(long), '-i', file, '-vf', `crop=${film.crop},${first}fps=${PER_SECOND},scale=${scale}`, '-pix_fmt', format, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
     return Array.from({ length: Math.floor(all.length / size) }, (_, i) => new Uint8Array(all.subarray(i * size, (i + 1) * size)));
   });
 }
@@ -44,4 +46,9 @@ export async function flashes(film) {
   const light = frames(await source(film), film, '1:1:flags=area', 'gray', 1).map((f) => f[0]), at = [];
   light.forEach((v, i) => { if (i && v - light[i - 1] > 25 && !(i - at.at(-1) < 4)) at.push(i); });
   return at.map((i) => i / PER_SECOND);
+}
+// One frame of the film as it was, the one that became picture `n`: a JPEG
+export async function original(film, n, to) {
+  let at = n / PER_SECOND; for (const [from, long] of film.cuts) { if (at < long) { at += from; break; } at -= long; }
+  run('ffmpeg', ['-v', 'error', '-y', '-threads', '1', '-ss', String(at), '-i', await source(film), '-frames:v', '1', '-vf', `crop=${film.crop},scale=480:330`, '-q:v', '4', to]);
 }
