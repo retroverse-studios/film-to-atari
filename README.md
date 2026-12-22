@@ -43,7 +43,7 @@ make player   # after a change to src/film.asm (needs dasm)
 | [`src/sound.asm`](src/sound.asm) | A second one, which also plays recorded sound: the horse with hoofbeats |
 | [`src/wide.asm`](src/wide.asm) | The sharp one, 96 pixels wide with sound: the other films |
 | [`src/lines.asm`](src/lines.asm) | The steady one, without flicker |
-| [`src/cells.asm`](src/cells.asm) | The one with a colour for every 8 dots |
+| [`src/cells.asm`](src/cells.asm) | Colour cells: the sharp one, with four colours on every two lines |
 | [`src/cells.js`](src/cells.js) | The looks edges, two-tone and colour cells, and the pictures in a MovieCart file |
 | [`src/moviecart.js`](src/moviecart.js) | Writes MovieCart files |
 | [`src/film.js`](src/film.js) | Joins converted pictures, and sound, into a cartridge |
@@ -74,13 +74,13 @@ One sample of recorded sound is written to the volume control on every second li
 | The horse | 40 × 192 | Fills it, in wide blocks. No flicker |
 | The other films, sharp | 96 × 116 | The middle 60% of the width. Flickers |
 | The other films, steady | 96 × 58 | The same size, with fine dark lines. No flicker |
-| Colour cells | 96 × 58, a colour for every 8 | The same size. Darker, and flickers more |
+| Colour cells | 96 × 108, four colours on every two lines | The same width. Flickers |
 
 The sharp kind is drawn with the console's two sprites, three copies of each. That is only half the picture's columns, so one TV frame shows half of them and the next frame the rest, and the eye joins them. A dot is therefore seen half way between its colour and the background, and the converter chooses colours with that in mind. The web page shows the average of each two frames.
 
 The steady kind puts half of the columns on one line and the rest on the line below. The sprites move 8 pixels to and fro on every line, once with a sideways move timed to the end of the line, a trick from Andrew Towers's notes on the hardware. Every TV frame is then the same. It needs half the dots, and a column has a dark line between each two lit ones.
 
-A MovieCart shows five cells of 8 dots on a line, each with a colour of its own, because the processor in the cartridge hands the console its numbers ready to use. Here the console has to look each one up. That leaves time for three cells on a line, with a sample of sound on every second one. Colour cells has twelve cells to a row, so they take turns: two lines, over two TV frames. A dot is lit a quarter of the time.
+A MovieCart shows five cells of 8 dots on a line, each with a colour of its own, because the processor in the cartridge hands the console its numbers ready to use. Here the console has to look each one up. Colour cells shares its colours to save time. Each of the two sprites has a colour and shows three cells, and the next TV frame has two more colours for the other six. So a line has four colours over black, and a dot is lit half of the time, as in the sharp kind.
 
 The biggest cartridge of this kind, 512K, holds 17 seconds at 15 pictures a second.
 

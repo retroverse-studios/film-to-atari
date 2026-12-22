@@ -5,7 +5,7 @@
 // buildSoundFilm()  the same detail, but colours change every second line, with recorded sound (src/sound.asm)
 // buildWideFilm()   96 pixels wide in the middle of the screen, flickering, with sound (src/wide.asm)
 // buildLinesFilm()  the same without the flicker, half the columns on each line (src/lines.asm)
-// buildCellsFilm()   a colour for every 8 dots, a quarter of the columns at a time (src/cells.asm)
+// buildCellsFilm()   four colours on every two lines, half the columns at a time (src/cells.asm)
 import { PACK } from '../../picture-cart/src/core/pack.js';
 import { settle } from '../../picture-cart/src/core/settle.js';
 import { PLAYERS } from './player.js';
@@ -113,21 +113,22 @@ export function buildLinesFilm(pics, sound, { hold = 4 } = {}) {
   }), hold, PLAYERS.lines);
 }
 
-// Pictures from cells.js: { ink: a colour for each of 12 cells in 58 rows, bits: 96 x 58 }
-export const CELLS = { wide: 96, rows: 58, duty: 0.25 };
-const CELLED = Object.fromEntries([...[0, 1, 2, 3].flatMap((p) => [0, 1].map((k) => p * 256 + LOT + k * 58)), ...[4, 5, 6, 7].flatMap((p) => [0, 1, 2, 3].map((k) => p * 256 + k * 58))].map((a, i) => [(i < 12 ? 'D' : 'K') + (i % 12), a]));
-// settle() knows a table of dots as C0, C1 ...
-const known = (n) => Object.fromEntries(Object.entries(CELLED).filter(([k]) => k[0] === n).map(([k, a]) => [n === 'D' ? 'C' + k.slice(1) : k, a]));
+// Pictures from sharedCells() in cells.js: { ink: 4 colours for each of 58 rows, bits: 96 x 116 }. There is room for
+// 54 rows, so the first two and the last two are not used and must be black
+export const CELLS = { rows: 54, blank: 4 };
+const CELLED = Object.fromEntries([...[0, 1, 2, 3].map((c) => 'K' + c), ...['U', 'L'].flatMap((h) => Array.from({ length: 12 }, (_, c) => h + c))].map((n, i) => [n, 0x20c + i * CELLS.rows]));
+// settle() knows four tables of colours by these names
+const SETTLED = Object.fromEntries(Object.entries(CELLED).map(([n, at]) => [{ K0: 'PAPER', K1: 'INK', K2: 'UPAPER', K3: 'UINK' }[n] ?? n, at]));
 export function buildCellsFilm(pics, sound, { hold = 4 } = {}) {
   checkWide(pics, sound, hold);
   return join(pics.map((pic, k) => {
-    const rom = new Uint8Array(SLICE), { rows, wide } = CELLS;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < 12; c++) {
-      let b = 0; for (let x = 0; x < 8; x++) b = (b << 1) | pic.bits[r * wide + c * 8 + x];
-      rom[CELLED['D' + c] + rows - 1 - r] = b; rom[CELLED['K' + c] + rows - 1 - r] = pic.ink[r * 12 + c];
+    const rom = new Uint8Array(SLICE), { rows, blank } = CELLS;
+    for (let r = 0; r < rows; r++) {
+      const i = rows - 1 - r, at = r + blank / 2; for (let c = 0; c < 4; c++) rom[CELLED['K' + c] + i] = pic.ink[at * 4 + c];
+      for (const [half, h] of [['U', 0], ['L', 1]]) for (let c = 0; c < 12; c++) rom[CELLED[half + c] + i] = byte(pic, at * 2 + h, c);
     }
-    settle(rom, known('D'), rows);
-    for (let f = 0; f < hold; f++) for (let i = 0; i < LOT; i++) rom[f * 256 + (i < rows ? rows - 1 - i : LOT - 1 - (i - rows))] = level(sound[(k * hold + f) * LOT + i]);
+    settle(rom, SETTLED, rows);
+    for (let f = 0; f < hold; f++) for (let i = 0; i < LOT; i++) rom[f * LOT + (i < rows ? rows - 1 - i : LOT - 1 - (i - rows))] = level(sound[(k * hold + f) * LOT + i]);
     return rom;
   }), hold, PLAYERS.cells);
 }

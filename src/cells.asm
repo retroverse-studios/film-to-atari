@@ -1,17 +1,17 @@
-; Film to Atari, colour cells: the program that plays a film with a colour of its own for every 8 dots, and
-; recorded sound. One copy, in the last 2K. Each other 2K slice holds a picture and its sound.
+; Film to Atari, colour cells: the program that plays a film with four colours on every pair of lines,
+; on black, and recorded sound. One copy, in the last 2K. Each other 2K slice holds a picture and its sound.
 ;
 ; Inspired by MovieCart, by Lodef Mode, whose cells of 8 dots by a line each have a colour. Its
-; cartridge has a processor to feed the console. Here the console fetches everything itself, and
-; there is time for three cells on a line: 12 columns take four goes. One TV frame shows columns
-; 0, 4 and 8 on one line and 1, 5 and 9 on the next. The other shows 2, 6 and 10, then 3, 7 and 11.
-; So a cell is lit a quarter of the time. The picture is darker than the others, and it flickers.
+; cartridge has a processor to feed the console. Here the console fetches everything itself. A first
+; version gave all twelve cells of a row their own colour too. That left time for only three of them on a
+; line, so each was lit a quarter of the time.
 ;
-; It is 96 dots by 58 rows of two lines, on black. The first sprite, in two copies 64 pixels
-; apart, is the first and third cell of a line and the second sprite is the one between. They
-; move 8 pixels to and fro on every line, as in lines.asm, which has the story of the two HMOVEs.
+; This one is wide.asm with a colour for each sprite and none behind them. Six cells fit on a
+; line, and each is lit half the time. The three copies of a sprite share its colour, and the other TV
+; frame has two more. So columns 0, 4 and 8 share one, and so do 1, 5 and 9, then 2, 6 and 10, then 3, 7 and 11.
+; The colours change every second line.
 ;
-; The loop counts every cycle. Nothing it reads crosses a page.
+; It is 96 dots by 108 lines: 28 tables of 54 bytes and four lots of 131 samples just fit in 2K.
 
         processor 6502
 
@@ -35,58 +35,106 @@ GRP1    = $5C
 HMP0    = $60
 HMP1    = $61
 HMOVE   = $6A
-HMCLR   = $6B
 RAMBANK = $3E
 SLICE   = $3F
 
 picture = $80           ; the slice showing, from 0
 left    = $81           ; TV frames until the next one
 sound   = $82           ; where this TV frame's sound is (2 bytes)
-next    = $84           ; the high half of where the next one's is
-frame   = $85           ; counts TV frames
+next    = $84           ; and the next one's
+frame   = $86           ; counts TV frames: odd ones show the odd columns
 
-ROWS    = 58            ; pairs of lines
+ROWS    = 54            ; pairs of lines
 LOT     = 131
 
-; The first four pages start with a TV frame's sound each. After that, and in the last four, are tables
-; of 58 bytes, bottom row first. D: the dots of each column. K: their colours.
+; The sound, then tables of 54 bytes, bottom row first. K: the colours of columns 0, 1, 2 and 3. U: the first
+; line of each two. L: the second. Where a table crosses a page a load is a cycle late, and the timing
+; has room for it.
 SOUND   = $F000
-D0      = $F083
-D1      = $F0BD
-D2      = $F183
-D3      = $F1BD
-D4      = $F283
-D5      = $F2BD
-D6      = $F383
-D7      = $F3BD
-D8      = $F400
-D9      = $F43A
-D10     = $F474
-D11     = $F4AE
-K0      = $F500
-K1      = $F53A
-K2      = $F574
-K3      = $F5AE
-K4      = $F600
-K5      = $F63A
-K6      = $F674
-K7      = $F6AE
-K8      = $F700
-K9      = $F73A
-K10     = $F774
-K11     = $F7AE
+K0      = $F20C
+K1      = $F242
+K2      = $F278
+K3      = $F2AE
+U0      = $F2E4
+U1      = $F31A
+U2      = $F350
+U3      = $F386
+U4      = $F3BC
+U5      = $F3F2
+U6      = $F428
+U7      = $F45E
+U8      = $F494
+U9      = $F4CA
+U10     = $F500
+U11     = $F536
+L0      = $F56C
+L1      = $F5A2
+L2      = $F5D8
+L3      = $F60E
+L4      = $F644
+L5      = $F67A
+L6      = $F6B0
+L7      = $F6E6
+L8      = $F71C
+L9      = $F752
+L10     = $F788
+L11     = $F7BE
 
-; A sample, at the same cycle as in the picture. Leaves off at cycle 13.
-        MAC SAMPLE
-        bit picture     ; 3: only passes the time
-        lda (sound),y   ; 8
-        sta AUDV0       ; 11
-        dey             ; 13
-        ENDM
+; Two lines, with a sample at the start of the second. Leaves off at cycle 10 of that line.
         MAC PAIR
         sta WSYNC
         sta WSYNC
-        SAMPLE
+        lda (sound),y   ; 5
+        sta AUDV0       ; 8
+        dey             ; 10
+        ENDM
+
+; Two lines of picture. The arguments are the six columns of each line, how many NOPs, and the two colours. The
+; numbers are the cycle each instruction ends at, before the NOPs.
+        MAC LINES
+.row    sta WSYNC
+        sta COLUP0      ; 3
+        lda {15},y
+        sta COLUP1      ; 10
+        bit picture     ; 13: only passes the time
+        lda {1},y
+        sta GRP0        ; 20
+        lda {2},y
+        sta GRP1        ; 27
+        ldx {5},y       ; 31
+        REPEAT {13}
+        nop
+        REPEND
+        lda {3},y
+        sta GRP0        ; 38
+        lda {4},y
+        sta GRP1        ; 45
+        stx GRP0        ; 48
+        lda {6},y
+        sta GRP1        ; 55
+        sta WSYNC
+        lda (sound),y   ; 5
+        sta AUDV0       ; 8
+        lda {7},y
+        sta GRP0        ; 15
+        lda {8},y
+        sta GRP1        ; 22
+        ldx {11},y      ; 26
+        lda picture     ; 29: these two only pass the time
+        nop             ; 31
+        REPEAT {13}
+        nop
+        REPEND
+        lda {9},y
+        sta GRP0        ; 38
+        lda {10},y
+        sta GRP1        ; 45
+        stx GRP0        ; 48
+        lda {12},y
+        sta GRP1        ; 55
+        lda {14}-1,y    ; 59: for the next row
+        dey             ; 61
+        bpl .row        ; 64
         ENDM
 
         SEG CODE
@@ -106,11 +154,12 @@ Start
         sta SLICE       ; AUDC0 is 0, so the volume is all there is to the sound
         lda Hold
         sta left
-        lda #>SOUND     ; the low half is 0
+        lda #<SOUND
+        sta sound
+        lda #>SOUND
         sta sound+1
-        lda #4          ; two copies of the first sprite, 64 pixels apart, and one of the second
+        lda #6          ; three copies of each sprite, 32 pixels apart
         sta NUSIZ0
-        lda #0
         sta NUSIZ1
         lda #1
         sta CTRLPF      ; mirror the playfield, which is black from the edges in to the picture
@@ -120,224 +169,141 @@ Start
         lda #2
         sta VBLANK
 
-; The 146 lines with no picture, as in wide.asm
+; The 154 lines with no picture: 72 under it, 3 of sync and 79 above the next. They play 77
+; samples, at the start of every second line, as the picture does.
 Blank   ldy #LOT-1
         sta WSYNC
-        SAMPLE
-        ldx #33
+        lda (sound),y
+        sta AUDV0
+        dey
+        ldx #35
 .under  PAIR
         dex
         bne .under
-        sta WSYNC       ; the sync starts and ends at cycle 16, so it is three lines exactly
-        bit picture
+        sta WSYNC       ; the sync starts and ends at cycle 13, so it is three lines exactly
         nop
         nop
         nop
         nop
         lda #2
-        sta VSYNC       ; 16
+        sta VSYNC       ; 13
         sta WSYNC
-        SAMPLE
-        sta WSYNC
-        sta WSYNC
-        bit picture
         lda (sound),y
-        sta AUDV0       ; 11
+        sta AUDV0
+        dey
+        sta WSYNC
+        sta WSYNC
+        lda (sound),y
+        sta AUDV0       ; 8
         lda #0
-        sta VSYNC       ; 16
+        sta VSYNC       ; 13
         dey
 
         ; Which sound and which picture come next. All of it fits in one line.
         sta WSYNC
         dec left
         beq .turn
-        ldx sound+1     ; the same picture: on to its next lot
-        inx
-        stx next
+        lda sound       ; the same picture: on to its next lot
+        clc
+        adc #LOT
+        sta next
+        lda sound+1
+        adc #0
+        sta next+1
         jmp .set
 .turn   lda Hold
         sta left
-        lda #>SOUND
+        lda #<SOUND
         sta next
+        lda #>SOUND
+        sta next+1
         ldx picture
         inx
         cpx Count
         bcc .to
         ldx #0          ; after the last picture, the first
-.to     stx picture
+.to     stx picture     ; 45
 .set    sta WSYNC
-        SAMPLE
+        lda (sound),y
+        sta AUDV0
+        dey
 
-        ; Player 0 to position 40 and player 1 to 72
+        ; Player 0 to position 32 and player 1 to 48, or 8 further right in the odd frames
         sta WSYNC
-        lda #$20        ; 2 to the left
-        sta HMP0
-        lda #0
-        sta HMP1
-        sta WSYNC
-        SAMPLE          ; 13
-        ldx #3          ; 15
-.across dex
-        bne .across     ; 29
-        bit picture     ; 32
-        sta RESP0       ; 35
-        nop
-        nop
-        bit picture     ; 42
-        sta RESP1       ; 45
-        sta WSYNC
-        sta HMOVE
-        sta WSYNC
-        SAMPLE
-        inc frame       ; 18: every other frame both go 16 further right, 8 at a time
+        inc frame
         lda frame
         and #1
         tax
-        lda Shift,x
+        lda Fine0,x
         sta HMP0
-        sta HMP1        ; 35
+        lda Fine1,x
+        sta HMP1
+        sta WSYNC
+        lda (sound),y
+        sta AUDV0       ; 8
+        dey
+        ldx #3          ; 12
+.across dex
+        bne .across     ; 26
+        lda frame       ; 29
+        sta RESP0       ; 32
+        nop
+        sta RESP1       ; 37
         sta WSYNC
         sta HMOVE
         sta WSYNC
-        SAMPLE
-        sta WSYNC
-        sta HMOVE
-        sta WSYNC
-        SAMPLE
-        ldx #13
+        lda (sound),y
+        sta AUDV0
+        dey
+        ldx #15
 .top    PAIR
         dex
         bne .top
-        lda #0          ; the beam on, 38 black lines before the picture, where a TV expects it
+        lda #0          ; the beam on, 42 black lines before the picture, where a TV expects it
         sta VBLANK
-        ldx #19
+        ldx #21
 .above  PAIR
         dex
         bne .above
 
-        lda picture     ; 20 of the last line before the picture
+        lda picture     ; at 14 in the last line before the picture
         sta SLICE
         lda next
+        sta sound
+        lda next+1
         sta sound+1
-        sta HMCLR
-        ldy #ROWS-1     ; 34
+        lda #0
+        sta VBLANK      ; 37
+        ldy #ROWS-1
         lda frame
         lsr
-        bcs .odd        ; 41, or 42 if it goes
-        ldx #4
-.wait0  dex
-        bne .wait0      ; 62
-        nop
-        nop
-        nop
-        jmp Even        ; 71
-.odd    ldx #4
-.wait1  dex
-        bne .wait1      ; 63
-        nop
-        bit picture
-        jmp Odd         ; 71
+        bcs .odd
+        lda K0+ROWS-1
+        jmp Even
+.odd    lda K1+ROWS-1
+        jmp Odd
 
 Black   lda #0
+        sta WSYNC
         sta GRP0
         sta GRP1
         lda #2
         sta VBLANK
         jmp Blank
 
-Shift   .byte 0, $80
+Fine0   .byte $10, $90  ; 1 to the left, or 7 to the right
+Fine1   .byte $00, $80  ; none, or 8 to the right
 
         align 256
-Even    sta HMOVE       ; 74 of the line before: 8 to the left
-        lda D0,y
-        sta GRP0        ; 5
-        lda K0,y
-        sta COLUP0      ; 12
-        lda D4,y
-        sta GRP1        ; 19
-        lda K4,y
-        sta COLUP1      ; 26
-        lda #$80
-        sta HMP0
-        sta HMP1        ; 34
-        lda D8,y
-        ldx K8,y    ; 42
-        nop
-        sta GRP0        ; 47: between the two copies of the first sprite
-        stx COLUP0      ; 50
-        sta WSYNC
-        sta HMOVE       ; 3: 8 to the right
-        lda (sound),y
-        sta AUDV0       ; 11
-        lda D1,y
-        sta GRP0        ; 18
-        lda K1,y
-        sta COLUP0      ; 25
-        lda D5,y
-        sta GRP1        ; 32
-        lda K5,y
-        sta COLUP1      ; 39
-        sta HMCLR       ; 42
-        lda D9,y
-        ldx K9,y    ; 50
-        sta GRP0        ; 53
-        stx COLUP0      ; 56
-        nop
-        nop
-        nop
-        nop             ; 64
-        dey
-        nop             ; 68
-        bpl Even        ; 71
+Even    LINES U0,U2,U4,U6,U8,U10,L0,L2,L4,L6,L8,L10,1,K0,K2
         jmp Black
-
         align 256
-Odd     sta HMOVE       ; 74 of the line before: 8 to the left
-        lda D2,y
-        sta GRP0        ; 5
-        lda K2,y
-        sta COLUP0      ; 12
-        lda D6,y
-        sta GRP1        ; 19
-        lda K6,y
-        sta COLUP1      ; 26
-        lda #$80
-        sta HMP0
-        sta HMP1        ; 34
-        lda D10,y
-        ldx K10,y    ; 42
-        nop
-        sta GRP0        ; 47: between the two copies of the first sprite
-        stx COLUP0      ; 50
-        sta WSYNC
-        sta HMOVE       ; 3: 8 to the right
-        lda (sound),y
-        sta AUDV0       ; 11
-        lda D3,y
-        sta GRP0        ; 18
-        lda K3,y
-        sta COLUP0      ; 25
-        lda D7,y
-        sta GRP1        ; 32
-        lda K7,y
-        sta COLUP1      ; 39
-        sta HMCLR       ; 42
-        lda D11,y
-        ldx K11,y    ; 50
-        sta GRP0        ; 53
-        stx COLUP0      ; 56
-        nop
-        nop
-        nop
-        nop             ; 64
-        dey
-        nop             ; 68
-        bpl Odd         ; 71
+Odd     LINES U1,U3,U5,U7,U9,U11,L1,L3,L5,L7,L9,L11,2,K1,K3
         jmp Black
 
 ; Written in by src/film.js
 Count   .byte 1         ; how many pictures
-Hold    .byte 4         ; how many TV frames each one stays
+Hold    .byte 5         ; how many TV frames each one stays
 
         ORG $FFFA
         .word Start, Start, Start

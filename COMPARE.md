@@ -21,8 +21,8 @@ A sprite is 8 dots wide and has one colour at a time. All the films here but the
 | ![The rabbit in light and dark bands of colour](site/img/bunny.png) | **Two-tone, sharp.** One light and one dark colour on each pair of lines |
 | ![The same with fine dark lines](site/img/bunny-steady.png) | **Two-tone, steady.** The same colours, with no flicker |
 | ![Only the outlines of the rabbit](site/img/bunny-edges.png) | **Edges, sharp.** Only the outlines |
-| ![The rabbit in dim dots of many colours](site/img/bunny-cells.png) | **Colour cells.** A colour for every 8 dots |
-| ![The rabbit in finer, brighter dots of many colours](site/img/bunny-moviecart-tall.png) | **MovieCart.** A colour for every 8 dots, with far more lines |
+| ![The rabbit in dots of a few colours](site/img/bunny-cells.png) | **Colour cells.** Four colours on each pair of lines, shared among blocks of 8 dots |
+| ![The rabbit in finer, brighter dots of many colours](site/img/bunny-moviecart-tall.png) | **MovieCart.** A colour for every 8 dots, with more lines |
 
 ## A look and a player are two things
 
@@ -34,11 +34,11 @@ A **look** is how a frame is turned into dots and colours: bold, edges, two-tone
 | --- | --- | --- | --- | --- |
 | Extra chip in the cartridge | No | No | No | Yes |
 | Who fetches the numbers | The 6507 | The 6507 | The 6507 | The cartridge's processor |
-| Dots | 96 × 116 | 96 × 58 | 96 × 58 | 80 × 192 |
-| Colours | Two on each pair of lines | Two on each pair of lines | One for every 8 dots of a row, on black | One for every 8 dots of a line |
-| Blocks of 8 dots drawn on a line | 6 of 12 | 6 of 12 | 3 of 12 | 5 of 10 |
-| Each dot is lit | In every other TV frame | In every frame, on one line of two | In every other frame, on one line of two | In every other frame |
-| Flicker | Some | None | The most | Some |
+| Dots | 96 × 116 | 96 × 58 | 96 × 108 | 80 × 192 |
+| Colours | Two on each pair of lines | Two on each pair of lines | Four on each pair of lines, on black | One for every 8 dots of a line |
+| Blocks of 8 dots drawn on a line | 6 of 12 | 6 of 12 | 6 of 12 | 5 of 10 |
+| Each dot is lit | In every other TV frame | In every frame, on one line of two | In every other TV frame | In every other frame |
+| Flicker | Some | None | Some | Some |
 | New pictures a second | 15 | 15 | 15 | Up to 30 in our files |
 | Sound samples a second | About 7,850 | About 7,850 | About 7,850 | About 15,700 |
 | Longest | 17 seconds in 512K | 17 seconds | 17 seconds | A full-length film |
@@ -50,7 +50,7 @@ The horse has a player of its own, with 40 × 192 wide blocks that fill the scre
 
 ## What they share
 
-- They draw half or a quarter of the picture at a time and leave your eye to join the parts.
+- They draw half of the picture at a time and leave your eye to join the parts.
 - They play a recording by setting the TIA's volume thousands of times a second. It has 16 levels.
 - They can carry a clip's own sound, speech included.
 
@@ -64,20 +64,15 @@ The card also has room for them. MovieCart uses about 150K a second. That would 
 
 MovieCart inspired it. A colour for every 8 dots is Lodef Mode's idea, and this is a smaller version that an ordinary cartridge can manage, with fewer lines so that it needs less data. The program is our own. We first called it Mini MovieCart, and changed the name because it is not a MovieCart product.
 
-The 6507 has time for three coloured blocks on a line, and the picture is 12 blocks wide. So the blocks take turns, over two lines and two TV frames. That is why it is darker and flickers more.
+The 6507 has no time to fetch a dot pattern and a colour for all 12 blocks on every line. It can draw 6 blocks on a line, and the other 6 in the next TV frame. So blocks share. The TIA's two sprites have a colour each, and a sprite shows three blocks on a line. Two sprites and two TV frames make four colours. Blocks 1, 5 and 9 share the first, blocks 2, 6 and 10 the next, and so on. The colours change on every second line.
 
-### One method, two sizes
+### The first version
 
-Colour cells and the MovieCart look are made by the same routine, `cells()` in [`src/cells.js`](src/cells.js). It picks a colour for every 8 dots of a row, then shares each dot's error among its neighbours, over black. What differs is the size, and what plays it:
+At first every block had a colour of its own. The 6507 could then draw only three blocks on a line, so each was lit a quarter of the time. The picture was dark, with stripes, and flickered more. Sharing the colours made it twice as bright, with nearly twice the lines, in the same space on the cartridge. The cost is that a small patch of colour can be lost if the blocks that share with it need another.
 
-| Look | Size | Played by |
-| --- | --- | --- |
-| Colour cells | 96 dots × 58 rows | The 6507 alone, from an ordinary cartridge |
-| MovieCart | 80 dots × 96 or 192 lines | A MovieCart, or Stella |
+### Where the method came from
 
-The routine began in a web page demo from another session with a generative AI model. The demo had two versions. "Colour cells" had 96 lines and one dark colour behind each. "Fine colour cells" had 192 lines over black. It was a simulation, with no program for the console. We took the fine version and adjusted its contrast and detail, so there is no separate Fine colour cells look here. MovieCart's own encoder is not used.
-
-The 6507 might manage about twice the rows. Each picture would need twice the space, so a cartridge would last about 8 seconds, and each dot would flicker at a slower rate that is easier to see. We have not tried it.
+The routine began in a web page demo from another session with a generative AI model. The demo had two versions of one method, "Colour cells" and "Fine colour cells". It was a simulation, with no program for the console. Our MovieCart look is the fine version with its contrast and detail adjusted: `cells()` in [`src/cells.js`](src/cells.js). For the cartridge, `sharedCells()` in the same file prepares the light and shade the same way and then chooses the four colours. MovieCart's own encoder is not used.
 
 ## Flicker or no flicker
 

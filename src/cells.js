@@ -83,3 +83,34 @@ export function cells({ from: [W, H], to: [w, h], detail = 0, round = false }) {
     return { ink, bits };
   };
 }
+// The same for a cartridge with no chip to help. The console has two sprites, so a TV frame has two colours a
+// line and a picture has four: see cells.asm. Columns k, k + 4 and k + 8 of cells share one.
+// blank: lines left black at the top and the bottom. Returns { ink: 4 for each two lines, bits: w x h }
+export function sharedCells({ from: [W, H], to: [w, h], blank = 0, detail = 0, round = false }) {
+  const calm = still(round), R = h / 2, first = blank / 2, C = w / 8;
+  return (f) => {
+    const s = shrink(calm(f), W, H, w, h), g = s[3], soft = blur(g, w, h, 1), [lo, hi] = range(g, 0.005, 0.995), gain = Math.min(2.2, 245 / Math.max(30, hi - lo)), down = lo * 0.9;
+    const ink = new Uint8Array(R * 4), bits = new Uint8Array(w * h), light = g.map((v, i) => cap((v + (v - soft[i]) * (1.1 + detail * 0.5) - down) * gain));
+    // Each cell of two lines: its colour, how much light it has, and its brightest dot
+    const cell = Array.from({ length: R * C }, (_, i) => { const r = Math.floor(i / C), c = [0, 0, 0]; let sum = 0, top = 0; for (const y of [r * 2, r * 2 + 1]) for (let x = (i % C) * 8, e = x + 8; x < e; x++) { const q = y * w + x; for (let k = 0; k < 3; k++) c[k] += s[k][q] / 16; sum += light[q] / 16; top = Math.max(top, light[q]); } return { c, sum, top, grey: Math.max(8, lum(...c)) }; });
+    for (let r = first; r < R - first; r++) for (let k = 0; k < 4; k++) {
+      // The rows above and below have a say, so that the colour does not jump from line to line
+      const near = []; let top = 40; for (let v = Math.max(0, r - 1); v <= Math.min(R - 1, r + 1); v++) for (let c = k; c < C; c += 4) { const one = cell[v * C + c]; near.push([one, (one.sum + 2) * (v === r ? 1 : 0.4)]); if (v === r) top = Math.max(top, one.top); }
+      // As bright as the brightest cell needs. The error is not squared: two grey cells then outvote a bright
+      // yellow one, where an average would turn all three a little yellow
+      const m = Math.min(240, top), want = near.map(([o, n]) => [...o.c.map((v) => cap((v * m) / o.grey)), n]); let best = Infinity, at = 0;
+      for (const i of new Set(want.map((o) => pick(o[0], o[1], o[2])))) { let d = 0; for (const [a, b, c, n] of want) d += n * Math.sqrt((PALETTE[i][0] - a) ** 2 * 0.3 + (PALETTE[i][1] - b) ** 2 * 0.59 + (PALETTE[i][2] - c) ** 2 * 0.11); if (d < best) { best = d; at = i; } }
+      ink[r * 4 + k] = at * 2;
+    }
+    let err = new Float32Array(w + 2), next = new Float32Array(w + 2);
+    for (let y = blank; y < h - blank; y++) {
+      const o = y * w, way = y & 1 ? -1 : 1; let carry = 0; next.fill(0);
+      for (let i = 0, x = way > 0 ? 0 : w - 1; i < w; i++, x += way) {
+        const up = LIGHT[GREY[ink[(y >> 1) * 4 + ((x >> 3) & 3)] >> 1] | 0], v = LIGHT[light[o + x] | 0] + err[x + 1] + carry, lit = v > up / 2 && up > 0, e = Math.max(-0.35, Math.min(0.35, v - (lit ? up : 0))) * 0.9;
+        bits[o + x] = lit ? 1 : 0; carry = (e * 7) / 16; next[x + 1 - way] += (e * 3) / 16; next[x + 1] += (e * 5) / 16; next[x + 1 + way] += e / 16;
+      }
+      [err, next] = [next, err];
+    }
+    return { ink, bits };
+  };
+}

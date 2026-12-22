@@ -42,12 +42,12 @@
 <td><strong>Edges, sharp.</strong> Only the outlines</td>
 </tr>
 <tr>
-<td><img src="img/bunny-cells.png" alt="The rabbit in dim dots of many colours" /></td>
-<td><strong>Colour cells.</strong> A colour for every 8 dots</td>
+<td><img src="img/bunny-cells.png" alt="The rabbit in dots of a few colours" /></td>
+<td><strong>Colour cells.</strong> Four colours on each pair of lines, shared among blocks of 8 dots</td>
 </tr>
 <tr>
 <td><img src="img/bunny-moviecart-tall.png" alt="The rabbit in finer, brighter dots of many colours" /></td>
-<td><strong>MovieCart.</strong> A colour for every 8 dots, with far more lines</td>
+<td><strong>MovieCart.</strong> A colour for every 8 dots, with more lines</td>
 </tr>
 </tbody>
 </table>
@@ -84,35 +84,35 @@
 <td>Dots</td>
 <td>96 × 116</td>
 <td>96 × 58</td>
-<td>96 × 58</td>
+<td>96 × 108</td>
 <td>80 × 192</td>
 </tr>
 <tr>
 <td>Colours</td>
 <td>Two on each pair of lines</td>
 <td>Two on each pair of lines</td>
-<td>One for every 8 dots of a row, on black</td>
+<td>Four on each pair of lines, on black</td>
 <td>One for every 8 dots of a line</td>
 </tr>
 <tr>
 <td>Blocks of 8 dots drawn on a line</td>
 <td>6 of 12</td>
 <td>6 of 12</td>
-<td>3 of 12</td>
+<td>6 of 12</td>
 <td>5 of 10</td>
 </tr>
 <tr>
 <td>Each dot is lit</td>
 <td>In every other TV frame</td>
 <td>In every frame, on one line of two</td>
-<td>In every other frame, on one line of two</td>
+<td>In every other TV frame</td>
 <td>In every other frame</td>
 </tr>
 <tr>
 <td>Flicker</td>
 <td>Some</td>
 <td>None</td>
-<td>The most</td>
+<td>Some</td>
 <td>Some</td>
 </tr>
 <tr>
@@ -150,7 +150,7 @@
 <p>The horse has a player of its own, with 40 × 192 wide blocks that fill the screen.</p>
 <h2 id="what-they-share">What they share</h2>
 <ul>
-<li>They draw half or a quarter of the picture at a time and leave your eye to join the parts.</li>
+<li>They draw half of the picture at a time and leave your eye to join the parts.</li>
 <li>They play a recording by setting the TIA's volume thousands of times a second. It has 16 levels.</li>
 <li>They can carry a clip's own sound, speech included.</li>
 </ul>
@@ -159,32 +159,11 @@
 <p>The card also has room for them. MovieCart uses about 150K a second. That would fill our biggest cartridge in about three and a half seconds.</p>
 <h2 id="where-colour-cells-came-from">Where colour cells came from</h2>
 <p>MovieCart inspired it. A colour for every 8 dots is Lodef Mode's idea, and this is a smaller version that an ordinary cartridge can manage, with fewer lines so that it needs less data. The program is our own. We first called it Mini MovieCart, and changed the name because it is not a MovieCart product.</p>
-<p>The 6507 has time for three coloured blocks on a line, and the picture is 12 blocks wide. So the blocks take turns, over two lines and two TV frames. That is why it is darker and flickers more.</p>
-<h3 id="one-method-two-sizes">One method, two sizes</h3>
-<p>Colour cells and the MovieCart look are made by the same routine, <code>cells()</code> in <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/cells.js"><code>src/cells.js</code></a>. It picks a colour for every 8 dots of a row, then shares each dot's error among its neighbours, over black. What differs is the size, and what plays it:</p>
-<table>
-<thead>
-<tr>
-<th>Look</th>
-<th>Size</th>
-<th>Played by</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Colour cells</td>
-<td>96 dots × 58 rows</td>
-<td>The 6507 alone, from an ordinary cartridge</td>
-</tr>
-<tr>
-<td>MovieCart</td>
-<td>80 dots × 96 or 192 lines</td>
-<td>A MovieCart, or Stella</td>
-</tr>
-</tbody>
-</table>
-<p>The routine began in a web page demo from another session with a generative AI model. The demo had two versions. "Colour cells" had 96 lines and one dark colour behind each. "Fine colour cells" had 192 lines over black. It was a simulation, with no program for the console. We took the fine version and adjusted its contrast and detail, so there is no separate Fine colour cells look here. MovieCart's own encoder is not used.</p>
-<p>The 6507 might manage about twice the rows. Each picture would need twice the space, so a cartridge would last about 8 seconds, and each dot would flicker at a slower rate that is easier to see. We have not tried it.</p>
+<p>The 6507 has no time to fetch a dot pattern and a colour for all 12 blocks on every line. It can draw 6 blocks on a line, and the other 6 in the next TV frame. So blocks share. The TIA's two sprites have a colour each, and a sprite shows three blocks on a line. Two sprites and two TV frames make four colours. Blocks 1, 5 and 9 share the first, blocks 2, 6 and 10 the next, and so on. The colours change on every second line.</p>
+<h3 id="the-first-version">The first version</h3>
+<p>At first every block had a colour of its own. The 6507 could then draw only three blocks on a line, so each was lit a quarter of the time. The picture was dark, with stripes, and flickered more. Sharing the colours made it twice as bright, with nearly twice the lines, in the same space on the cartridge. The cost is that a small patch of colour can be lost if the blocks that share with it need another.</p>
+<h3 id="where-the-method-came-from">Where the method came from</h3>
+<p>The routine began in a web page demo from another session with a generative AI model. The demo had two versions of one method, "Colour cells" and "Fine colour cells". It was a simulation, with no program for the console. Our MovieCart look is the fine version with its contrast and detail adjusted: <code>cells()</code> in <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/cells.js"><code>src/cells.js</code></a>. For the cartridge, <code>sharedCells()</code> in the same file prepares the light and shade the same way and then chooses the four colours. MovieCart's own encoder is not used.</p>
 <h2 id="flicker-or-no-flicker">Flicker or no flicker</h2>
 <table>
 <thead>

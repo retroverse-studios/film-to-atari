@@ -66,7 +66,7 @@
     "id": "dance-cells",
     "name": "Colour cells",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
-    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
+    "what": "Four colours on each pair of lines, shared out among blocks of 8 dots. The idea is from MovieCart, but this runs on an ordinary cartridge.",
     "kb": 512
    },
    {
@@ -121,7 +121,7 @@
     "id": "moon-cells",
     "name": "Colour cells",
     "about": "The Moon comes closer, and the rocket lands in its eye.",
-    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
+    "what": "Four colours on each pair of lines, shared out among blocks of 8 dots. The idea is from MovieCart, but this runs on an ordinary cartridge.",
     "kb": 512
    },
    {
@@ -176,7 +176,7 @@
     "id": "train-cells",
     "name": "Colour cells",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
-    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
+    "what": "Four colours on each pair of lines, shared out among blocks of 8 dots. The idea is from MovieCart, but this runs on an ordinary cartridge.",
     "kb": 256
    },
    {
@@ -230,7 +230,7 @@
     "id": "fantasmagorie-cells",
     "name": "Colour cells",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
-    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
+    "what": "Four colours on each pair of lines, shared out among blocks of 8 dots. The idea is from MovieCart, but this runs on an ordinary cartridge.",
     "kb": 512
    },
    {
@@ -285,7 +285,7 @@
     "id": "gertie-cells",
     "name": "Colour cells",
     "about": "Gertie dances, in McCay’s own drawings.",
-    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
+    "what": "Four colours on each pair of lines, shared out among blocks of 8 dots. The idea is from MovieCart, but this runs on an ordinary cartridge.",
     "kb": 512
    },
    {
@@ -339,7 +339,7 @@
     "id": "duck-cells",
     "name": "Colour cells",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
-    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
+    "what": "Four colours on each pair of lines, shared out among blocks of 8 dots. The idea is from MovieCart, but this runs on an ordinary cartridge.",
     "kb": 512
    },
    {
@@ -386,7 +386,7 @@
     "id": "bunny-cells",
     "name": "Colour cells",
     "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
-    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
+    "what": "Four colours on each pair of lines, shared out among blocks of 8 dots. The idea is from MovieCart, but this runs on an ordinary cartridge.",
     "kb": 256
    },
    {

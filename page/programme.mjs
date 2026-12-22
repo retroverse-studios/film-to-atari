@@ -28,6 +28,6 @@ const TWO = 'The film’s own light and dark colour on each pair of lines.', STE
 for (const p of PROGRAMME) p.versions ??= [
   { id: p.id, name: p.own ? 'Two-tone' : 'Tuned for this film', about: p.about, what: p.own ? TWO : TUNED[p.id] },
   { id: p.id + '-steady', name: p.own ? 'Two-tone, steady' : 'Tuned, steady', about: p.about, what: (p.own ? TWO : TUNED[p.id]) + STEADY },
-  ...[['edges', 'Edges', 'Only the outlines.'], ['two-tone', 'Two-tone', TWO], ['cells', 'Colour cells', 'A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.']].filter(([k]) => k !== p.own).map(([k, name, what]) => ({ id: `${p.id}-${k}`, name, about: p.bare ?? p.about, what })),
+  ...[['edges', 'Edges', 'Only the outlines.'], ['two-tone', 'Two-tone', TWO], ['cells', 'Colour cells', 'Four colours on each pair of lines, shared out among blocks of 8 dots. The idea is from MovieCart, but this runs on an ordinary cartridge.']].filter(([k]) => k !== p.own).map(([k, name, what]) => ({ id: `${p.id}-${k}`, name, about: p.bare ?? p.about, what })),
   { id: p.id + '-moviecart', name: 'MovieCart', movie: true, about: p.bare ?? p.about, what: 'A colour for every 8 dots, 96 lines and 30 pictures a second. This file plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.' },
 ];

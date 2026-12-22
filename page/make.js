@@ -49,14 +49,14 @@ async function frame(t, id) {
   await go(t); draw(pen, wide, tall, id); const d = pen.getImageData(0, 0, wide, tall).data, f = new Uint8Array(wide * tall * 3); for (let i = 0, j = 0; j < f.length; i += 4) { f[j++] = d[i]; f[j++] = d[i + 1]; f[j++] = d[i + 2]; } return f;
 }
 const how = () => ({ detail: num('detail'), round: $('round').checked });
-const looker = (id) => (id === 'movie' ? cells({ from: [MOVIE.wide * 2, lines()], to: [MOVIE.wide, lines()], ...how() }) : maker(id, samples.map((s) => s.plain), { ...how(), ink: INKS[num('ink')], rows: steady() }));
+const looker = (id) => (id === 'movie' ? cells({ from: [MOVIE.wide * 2, lines()], to: [MOVIE.wide, lines()], ...how() }) : maker(id, samples.map((s) => s.plain), { ...how(), ink: INKS[num('ink')], rows: steady(), film: film() }));
 const plain = (id) => id !== 'cells' && id !== 'movie', steady = () => !film() && kind() === 'lines';
 const kind = () => document.querySelector('[name=kind]:checked').value;
-// Half of a MovieCart's cells are lit in each TV frame, and a quarter of those of Colour cells
+// Half of the cells are lit in each TV frame
 function paint(canvas, pic, id) {
   const w = WIDE.wide;
   if (film() || id === 'movie') { const p = id === 'movie' ? pic : spread(pic), h = p.bits.length / MOVIE.wide; dots(canvas, MOVIE.wide, h, (x, y) => seen(0, p.bits[y * MOVIE.wide + x] ? p.ink[y * MOVIE.cells + (x >> 3)] : (p.paper?.[y] ?? 0))); }
-  else if (id === 'cells') dots(canvas, w, WIDE.lines, (x, y) => seen(0, ((x >> 3) & 1) === (y & 1) && pic.bits[(y >> 1) * w + x] ? pic.ink[(y >> 1) * 12 + (x >> 3)] : 0));
+  else if (id === 'cells') dots(canvas, w, WIDE.lines, (x, y) => seen(0, pic.bits[y * w + x] ? pic.ink[(y >> 1) * 4 + ((x >> 3) & 3)] : 0));
   else dots(canvas, w, WIDE.lines, (x, y) => { const r = y >> 1, on = pic.bits[y * w + x]; return steady() ? PALETTE[(on && ((x >> 3) & 1) === (y & 1) ? pic.ink[r] : pic.paper[r]) >> 1] : seen(pic.paper[r], on ? pic.ink[r] : pic.paper[r]); });
   const s = id === 'movie' ? movieShape() : film() ? SHAPE / 1.2 : SHAPE; canvas.style.aspectRatio = s; canvas.style.width = `${100 * Math.min(1, s / SHAPE)}%`;
 }

@@ -25,9 +25,9 @@ test('steady: every TV frame is the same, and one wrong dot is noticed', async (
 });
 for (const [count, hold, seed] of [[2, 1, 3], [5, 4, 8], [15, 3, 21]]) test(`cells: random cells and sound, ${count} held for ${hold}`, async () => {
   let s = seed; const roll = (n) => { s = (s * 1103515245 + 12345) & 0x7fffffff; return (s >> 8) % n; };
-  const pics = Array.from({ length: count }, () => ({ ink: Array.from({ length: CELLS.rows * 12 }, () => roll(128) * 2), bits: Array.from({ length: CELLS.wide * CELLS.rows }, () => roll(2)) })), sound = Uint8Array.from({ length: count * hold * LOT }, () => roll(16));
+  const pics = Array.from({ length: count }, () => ({ ink: Array.from({ length: WIDE.rows * 4 }, () => roll(128) * 2), bits: Array.from({ length: WIDE.wide * WIDE.lines }, (_, i) => (i < CELLS.blank * 96 || i >= (WIDE.lines - CELLS.blank) * 96 ? 0 : roll(2))) })), sound = Uint8Array.from({ length: count * hold * LOT }, () => roll(16));
   await watchWide(buildCellsFilm(pics, sound, { hold }), pics, sound, hold, 4, 'cells');
-  if (count === 5) { const other = pics.map((p) => ({ ...p, ink: p.ink.map((c, i) => (i === 40 ? c ^ 8 : c)), bits: p.bits.map((b, i) => (Math.floor(i / 96) === 3 ? 1 : b)) })); await assert.rejects(watchWide(buildCellsFilm(pics, sound, { hold }), other, sound, hold, 4, 'cells')); }
+  if (count === 5) { const other = pics.map((p) => ({ ...p, ink: p.ink.map((c, i) => (i === 40 ? c ^ 8 : c)), bits: p.bits.map((b, i) => (Math.floor(i / 96) === 9 ? 1 : b)) })); await assert.rejects(watchWide(buildCellsFilm(pics, sound, { hold }), other, sound, hold, 4, 'cells')); }
 });
 test('a picture of any look fits a MovieCart field', () => {
   const pic = { ink: Uint8Array.from({ length: 58 }, (_, r) => 130 + r), paper: Uint8Array.from({ length: 58 }, (_, r) => r * 2), bits: Uint8Array.from({ length: 96 * 116 }, (_, i) => (i * 7) % 3 === 0) }, p = spread(pic), sound = Uint8Array.from({ length: 524 }, (_, i) => i % 16);

@@ -4,7 +4,7 @@
 // build/<name>.json, the pictures themselves, for the test.
 import fs from 'node:fs';
 import { PALETTE } from '../../picture-cart/src/core/palette.js';
-import { buildLinesFilm, buildCellsFilm, buildSoundFilm, CELLS, buildWideFilm, WIDE, RATE } from '../src/film.js';
+import { buildLinesFilm, buildCellsFilm, buildSoundFilm, buildWideFilm, WIDE, RATE } from '../src/film.js';
 import { seen } from '../src/steady.js';
 import { HOLD } from './film.mjs';
 import { HOLD as HORSE } from './horse.mjs';
@@ -22,8 +22,8 @@ const dots = (p) => Buffer.from(Array.from(p.bits, (b, i) => { const r = Math.fl
 // The steady kind is shown as it is on the screen, with a line on and a line off in every column
 const lined = (p) => Buffer.from(Array.from(p.bits, (b, i) => { const y = Math.floor(i / WIDE.wide), r = y >> 1, own = (((i % WIDE.wide) >> 3) & 1) === (y & 1); return PALETTE[(b && own ? p.ink[r] : p.paper[r]) >> 1]; }).flat());
 
-// Colour cells: a cell is lit on one of the two lines of its row, in every other TV frame
-const celled = (p) => Buffer.from(Array.from({ length: WIDE.wide * WIDE.lines }, (_, i) => { const x = i % CELLS.wide, y = Math.floor(i / CELLS.wide), r = y >> 1; return seen(0, ((x >> 3) & 1) === (y & 1) && p.bits[r * CELLS.wide + x] ? p.ink[r * 12 + (x >> 3)] : 0); }).flat());
+// Colour cells: black behind, and a colour shared by every fourth column
+const celled = (p) => Buffer.from(Array.from(p.bits, (b, i) => seen(0, b ? p.ink[Math.floor(i / 192) * 4 + (((i % WIDE.wide) >> 3) & 3)] : 0)).flat());
 
 export function save(name, pics, levels, kind = 'wide') {
   const sharp = pics[0].kind !== 'full', rom = kind === 'lines' ? buildLinesFilm(pics, levels, { hold: HOLD }) : kind === 'cells' ? buildCellsFilm(pics, levels, { hold: HOLD }) : sharp ? buildWideFilm(pics, levels, { hold: HOLD }) : buildSoundFilm(pics, levels, { hold: HORSE });
