@@ -66,6 +66,19 @@ MovieCart inspired it. A colour for every 8 dots is Lodef Mode's idea, and this 
 
 The 6507 has time for three coloured blocks on a line, and the picture is 12 blocks wide. So the blocks take turns, over two lines and two TV frames. That is why it is darker and flickers more.
 
+### One method, two sizes
+
+Colour cells and the MovieCart look are made by the same routine, `cells()` in [`src/cells.js`](src/cells.js). It picks a colour for every 8 dots of a row, then shares each dot's error among its neighbours, over black. What differs is the size, and what plays it:
+
+| Look | Size | Played by |
+| --- | --- | --- |
+| Colour cells | 96 dots × 58 rows | The 6507 alone, from an ordinary cartridge |
+| MovieCart | 80 dots × 96 or 192 lines | A MovieCart, or Stella |
+
+The routine began in a web page demo from another session with a generative AI model. The demo had two versions. "Colour cells" had 96 lines and one dark colour behind each. "Fine colour cells" had 192 lines over black. It was a simulation, with no program for the console. We took the fine version and adjusted its contrast and detail, so there is no separate Fine colour cells look here. MovieCart's own encoder is not used.
+
+The 6507 might manage about twice the rows. Each picture would need twice the space, so a cartridge would last about 8 seconds, and each dot would flicker at a slower rate that is easier to see. We have not tried it.
+
 ## Flicker or no flicker
 
 | Look | Sharp, flickers | Steady, no flicker |

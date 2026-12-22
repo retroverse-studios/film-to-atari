@@ -152,3 +152,5 @@ An accessibility checker found one table that a keyboard could not scroll. Readi
 **A shorter front page.** Michael agreed to move what we learned and the list of methods to a page of their own, `METHODS.md`. The front page keeps a short credit and a link.
 
 **The stills go.** The model suggested a slider over the two still pictures on the front page. Michael asked whether the stills were needed at all, now that the film can play beside the Atari's. They were not. The film is now beside it from the start, with a button to hide it.
+
+**Fine colour cells, settled.** Michael wanted to be sure that the cartridge uses the best method the 6507 can run, whatever it is called. The model compared the demo's code with ours. Both of the demo's versions were one routine with two settings, and ours is the fine one, over black. It makes Colour cells and the MovieCart look alike, at different sizes. `COMPARE.md` now says so.

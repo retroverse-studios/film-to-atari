@@ -160,6 +160,31 @@
 <h2 id="where-colour-cells-came-from">Where colour cells came from</h2>
 <p>MovieCart inspired it. A colour for every 8 dots is Lodef Mode's idea, and this is a smaller version that an ordinary cartridge can manage, with fewer lines so that it needs less data. The program is our own. We first called it Mini MovieCart, and changed the name because it is not a MovieCart product.</p>
 <p>The 6507 has time for three coloured blocks on a line, and the picture is 12 blocks wide. So the blocks take turns, over two lines and two TV frames. That is why it is darker and flickers more.</p>
+<h3 id="one-method-two-sizes">One method, two sizes</h3>
+<p>Colour cells and the MovieCart look are made by the same routine, <code>cells()</code> in <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/cells.js"><code>src/cells.js</code></a>. It picks a colour for every 8 dots of a row, then shares each dot's error among its neighbours, over black. What differs is the size, and what plays it:</p>
+<table>
+<thead>
+<tr>
+<th>Look</th>
+<th>Size</th>
+<th>Played by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Colour cells</td>
+<td>96 dots × 58 rows</td>
+<td>The 6507 alone, from an ordinary cartridge</td>
+</tr>
+<tr>
+<td>MovieCart</td>
+<td>80 dots × 96 or 192 lines</td>
+<td>A MovieCart, or Stella</td>
+</tr>
+</tbody>
+</table>
+<p>The routine began in a web page demo from another session with a generative AI model. The demo had two versions. "Colour cells" had 96 lines and one dark colour behind each. "Fine colour cells" had 192 lines over black. It was a simulation, with no program for the console. We took the fine version and adjusted its contrast and detail, so there is no separate Fine colour cells look here. MovieCart's own encoder is not used.</p>
+<p>The 6507 might manage about twice the rows. Each picture would need twice the space, so a cartridge would last about 8 seconds, and each dot would flicker at a slower rate that is easier to see. We have not tried it.</p>
 <h2 id="flicker-or-no-flicker">Flicker or no flicker</h2>
 <table>
 <thead>
