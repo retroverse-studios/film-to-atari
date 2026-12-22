@@ -1,7 +1,7 @@
 // The picture house on the front page. The real cartridges, played by 6502.ts's Stellerator (MIT,
 // Christian Speckner and contributors). Until it runs, and if it cannot, a still picture stays up.
 import FILMS from './programme.json';
-import { LOUD, mount, run } from './tv.js';
+import { LOUD, mount, run, spent } from './tv.js';
 import { theatre } from './theatre.js';
 import { MOVIE } from '../src/moviecart.js';
 
@@ -27,7 +27,7 @@ function failed(e) {
   $('msg').textContent = 'The emulator could not play it here: ' + (e.message ?? e) + '. You can still save the file and play it in Stella.';
 }
 async function start() {
-  const mine = ++turn, id = version.id; show(); $('hold').disabled = true; movie?.stop(); movie = null;
+  const mine = ++turn, id = version.id; show(); $('hold').disabled = true; $('hold').textContent = 'Loading…'; movie?.stop(); movie = null;
   if (!tv || $('live').hidden) { $('first').src = film.id === 'horse' ? 'img/first.png' : `img/${film.id}.png`; $('first').alt = `A scene from ${film.title}`; }
   try {
     if (version.movie && tv && !$('live').hidden) await tv.pause();
@@ -38,15 +38,13 @@ async function start() {
       $('live').hidden = true; $('stage').hidden = false; movie = theatre($('stage'), fields, levels, () => (sound ? LOUD / 2 : 0), 96);
       $('hold').hidden = false; set(true); $('scene').dataset.playing = id; return;
     }
-    $('stage').hidden = true; $('live').hidden = false; tv ||= mount($('live')); if (going && !movie) await tv.pause(); first = window.tvFrames ?? 0; await run(tv, rom, film.sharp && !id.endsWith('-steady'));
+    $('stage').hidden = true; $('live').hidden = false; tv ||= mount($('live')); if (going && !movie) await tv.pause(); await run(tv, rom, film.sharp && !id.endsWith('-steady'));
     if (mine !== turn) { if (version.movie) await tv.pause(); return; }
     tv.resize(); $('hold').hidden = false; set(true); $('scene').dataset.playing = id;
   } catch (e) { if (mine === turn) failed(e); }
 }
-// The film itself, beside the Atari's. It follows the cartridge by the TV frames the emulator has made, which
-// it counts in window.tvFrames (see tools/build-page.mjs): a busy computer makes them late
-let beside = false, first = 0;
-const SECOND = 3579545 / 3 / 76 / 262, spent = () => Math.max(0, (window.tvFrames ?? 0) - first) / SECOND;
+// The film itself, beside the Atari's. It follows the cartridge
+let beside = false;
 function follow() {
   const reel = $('reel'); if (!beside || reel.readyState < 2) return;
   const long = Math.min(film.long, reel.duration); let off = ((movie ? movie.at() : spent()) % film.long) - reel.currentTime; off -= long * Math.round(off / long);

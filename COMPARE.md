@@ -28,7 +28,9 @@ A sprite is 8 dots wide and has one colour at a time. All the films here but the
 
 A **look** is how a frame is turned into dots and colours: bold, edges, two-tone or shaded. A **player** is the program that puts them on the screen. The first three players below run on an ordinary cartridge. MovieCart brings its own hardware.
 
-| | Sharp | Steady | Colour cells | MovieCart |
+<div class="across" tabindex="0" role="region" aria-label="The four ways compared">
+
+| What | Sharp | Steady | Colour cells | MovieCart |
 | --- | --- | --- | --- | --- |
 | Extra chip in the cartridge | No | No | No | Yes |
 | Who fetches the numbers | The 6507 | The 6507 | The 6507 | The cartridge's processor |
@@ -41,6 +43,8 @@ A **look** is how a frame is turned into dots and colours: bold, edges, two-tone
 | Sound samples a second | About 7,850 | About 7,850 | About 7,850 | About 15,700 |
 | Longest | 17 seconds in 512K | 17 seconds | 17 seconds | A full-length film |
 | File | `.bin` | `.bin` | `.bin` | `.mvc` |
+
+</div>
 
 The horse has a player of its own, with 40 × 192 wide blocks that fill the screen.
 

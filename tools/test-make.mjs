@@ -13,7 +13,7 @@ import { RATE } from '../src/film.js';
 import { MOVIE, readField } from '../src/moviecart.js';
 import { watchWide } from '../test/watch.mjs';
 
-const TYPES = { html: 'text/html', css: 'text/css', svg: 'image/svg+xml', js: 'text/javascript' }, [given, shots] = process.argv.slice(2);
+const TYPES = { html: 'text/html', css: 'text/css', svg: 'image/svg+xml', js: 'text/javascript', mp4: 'video/mp4' }, [given, shots] = process.argv.slice(2);
 const server = http.createServer((q, a) => { const f = path.join('site', q.url.split('?')[0]); if (!fs.existsSync(f)) { a.writeHead(404); return a.end(); } a.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] ?? 'application/octet-stream' }); a.end(fs.readFileSync(f)); });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const home = `http://127.0.0.1:${server.address().port}/`, bad = [], ok = (yes, what) => { console.log(yes ? 'ok  ' : 'FAIL', what); if (!yes) bad.push(what); };
@@ -25,6 +25,18 @@ const settle = async (c) => { await c.wait(300); await ready(c); };
 // A white ball crossing a dark hall with a 440 Hz tone, then with the tone gone
 function clip(name, ...codec) { return ball(3, name, ...codec); }
 function ball(long, name, ...codec) { const to = path.join(tmp, name); run('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `color=0x202428:s=640x360:r=25:d=${long},geq=lum='if(lt(hypot(X-100-140*mod(T,3),Y-180),70),235,lum(X,Y))':cb=128:cr=128`, '-f', 'lavfi', '-i', `sine=440:r=44100:d=${long}`, '-shortest', ...codec, to]); return to; }
+// The clip beside what was made: the ball must be at the same place in both, by a picture of the page.
+// speed: how much of the picture's width it crosses in a second
+async function beside(c, t, made, speed) {
+  const rect = (id) => c.js(`(()=>{const r=document.getElementById("${id}").getBoundingClientRect();return {x:Math.round(r.x+scrollX),y:Math.round(r.y+scrollY),w:Math.floor(r.width),h:Math.floor(r.height)}})()`);
+  await c.js('document.getElementById("beside").click()'); await c.wait(2500); const [a, b] = [await rect(made), await rect('reel')], offs = [], f = path.join(tmp, t.replace(/\W/g, '') + '.png');
+  const box = made === 'live' ? await c.js('(()=>{const r=document.querySelector("#screen .screen").getBoundingClientRect();return {x:Math.round(r.x+scrollX),y:Math.round(r.y+scrollY),w:Math.floor(r.width),h:Math.floor(r.height)}})()') : a;
+  ok(Math.abs(box.w - b.w) < 3 && Math.abs(box.h - b.h) < 3 && (Math.abs(box.y - b.y) < 3 ? b.x >= box.x + box.w : b.y >= box.y + box.h), t + 'the clip beside it is the same size');
+  const ball = ({ x, y, w, h }) => { const d = run('magick', [f, '-crop', `${w}x${h}+${x}+${y}`, '+repage', '-colorspace', 'gray', '-depth', '8', 'gray:-'], { maxBuffer: 1 << 26 }), top = d.reduce((m, v) => Math.max(m, v), 0); let s = 0, n = 0; if (top > 90) d.forEach((v, i) => { if (v > top * 0.6) { s += i % w; n++; } }); return n > w * h * 0.01 && n < w * h * 0.4 ? s / n / w : null; };
+  for (let i = 0; i < 12; i++) { await c.shot(f, true); const p = ball(box), q = ball(b); if (p !== null && q !== null) offs.push((p - q) / speed); await c.wait(170); }
+  offs.sort((p, q) => p - q); ok(offs.length > 3 && Math.abs(offs[offs.length >> 1]) < 0.2, `${t}and in step (${offs.map((o) => o.toFixed(2)).join(' ')} seconds)`);
+}
+const still = async (c, t) => { const now = () => c.js('document.getElementById("reel").toDataURL()'); await c.js('document.getElementById("hold").click()'); await c.wait(500); const a = await now(); await c.wait(400); ok(a === await now(), t + 'Pause holds the clip too'); await c.js('document.getElementById("beside").click()'); ok(await c.js('document.getElementById("reelbox").hidden'), t + 'and it goes away again'); };
 async function make(name, size, file, how) {
   const c = await chrome(home + 'make.html', size), t = name + ': ';
   try {
@@ -41,7 +53,7 @@ async function make(name, size, file, how) {
     }
     how.after?.(made, pics, t); if (all) { await c.js('document.querySelector("#parts button:last-child").click()'); ok(await c.until(`document.getElementById("save").download === ${JSON.stringify(made.names.at(-1))} && document.querySelector("#parts button:last-child").getAttribute("aria-pressed") === "true" && !document.getElementById("hold").disabled`, 15000), t + 'another part can be chosen'); }
     ok(await c.until('document.getElementById("hold").textContent === "Pause" && !document.getElementById("hold").hidden', 15000), t + 'and on the page');
-    ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll');
+    await beside(c, t, 'live', 140 / (360 * 1.462)); ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll'); await still(c, t);
     ok(c.asked.every((u) => u.startsWith(home) || /^(data|blob):/.test(u)), t + 'nothing asked for outside'); ok(!c.errors.length, t + 'no errors ' + c.errors.join(' '));
   } finally { await c.close(); }
 }
@@ -64,6 +76,7 @@ async function movie(name, size, file, look, shape) {
     }
     ok(!wrong && lit > 1000, `${t}${made.name}, ${made.bits.length} pictures, every dot and sample is in the file (${wrong} wrong)`);
     const now = () => c.js('document.getElementById("stage").toDataURL()'), a = await now(); await c.wait(700); ok(a !== await now(), t + 'it plays on the page');
+    await beside(c, t, 'stage', 140 / (360 * (look !== 'movie' ? 1.218 : shape === 'wide' ? 1.473 : 0.736))); ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll with it');
     await c.js('document.getElementById("hold").click()'); await c.wait(300); const h = await now(); await c.wait(400); ok(h === await now(), t + 'Pause holds it');
     ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll'); ok(!c.errors.length, t + 'no errors ' + c.errors.join(' ')); return made;
   } finally { await c.close(); }
@@ -72,6 +85,8 @@ async function wrong() {
   const c = await chrome(home + 'make.html', DESK), f = path.join(tmp, 'notes.mp4'); fs.writeFileSync(f, 'not a film');
   try { await c.choose(f); ok(await c.until('/cannot open notes.mp4/.test(document.getElementById("say").textContent)', 10000), 'a file that is not a film: it says so'); ok(await c.js('document.getElementById("work").hidden'), 'and offers nothing to make');
     const slow = path.join(tmp, 'long.mp4'); run('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=gray:s=64x48:r=1:d=1260', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', slow]); await c.choose(slow); ok(await c.until('/over 20 minutes/.test(document.getElementById("say").textContent) && !document.getElementById("make").disabled', 20000), 'a clip of 21 minutes: it says there will be no sound');
+    await c.js('document.getElementById("ours").click()'); ok(await c.until('/^Piano/.test(document.getElementById("sound").selectedOptions[0].text) && !document.getElementById("work").hidden && !document.getElementById("make").disabled', 20000), 'a visitor with no clip can try ours, with the piano');
+    ok(await c.js('(()=>{const e=new Event("drop",{bubbles:true,cancelable:true});e.dataTransfer={files:[]};document.body.dispatchEvent(e);return e.defaultPrevented})()'), 'a clip dropped beside the box does not leave the page');
     // Stopping half way, then making it after all
     await c.choose(clip('again.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an')); await ready(c); await c.js('document.getElementById("make").click()'); await c.until('document.getElementById("bar").value > 3', 10000); await c.js('document.getElementById("make").click()');
     ok(await c.until('document.getElementById("say").textContent === "Stopped." && document.getElementById("done").hidden', 10000), 'Stop stops it'); await set(c, 'long', '2'); await settle(c); await c.js('document.getElementById("make").click()');

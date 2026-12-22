@@ -10,16 +10,18 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://film-to-atari.retroverse.studio/make.html">
 <meta property="og:image" content="https://film-to-atari.retroverse.studio/img/card.png">
+<meta property="og:image:alt" content="A horse and rider at full gallop, in black against a banded sunset">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://film-to-atari.retroverse.studio/make.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="bar"><div class="in"><a class="home" href="index.html">Film to Atari</a><a href="index.html#films">Films</a><a href="make.html" aria-current="page">Make a film</a><a href="index.html#how">How it works</a><a href="https://2600-goggles.retroverse.studio/">2600 Goggles</a></div></header>
+<header class="bar"><div class="in"><a class="home" href="index.html">Film to Atari</a><a href="index.html#films">Films</a><a href="make.html" aria-current="page">Make a film</a><a href="index.html#how">How it works</a><a href="compare.html">Compare</a><a href="https://2600-goggles.retroverse.studio/">2600 Goggles</a></div></header>
 <main class="in maker">
   <h1>Your own clip on an Atari&nbsp;2600</h1>
   <p class="lead">Pick a look, then make a cartridge, a set of them, or a whole film, with the clip’s own sound. The clip stays on your computer.</p>
-  <div class="drop" id="drop"><label class="btn" for="file">Choose a clip</label><input type="file" id="file" accept="video/*,.mp4,.webm,.mov,.m4v,.ogv"><span>or drop one here. MP4 and WebM usually work. Keep it under 20 minutes and 600 MB, or the film will be silent. Nothing is uploaded: your browser does the work.</span></div>
+  <div class="drop" id="drop"><label class="btn" for="file">Choose a clip</label><input type="file" id="file" accept="video/*,.mp4,.webm,.mov,.m4v,.ogv"><button type="button" id="ours">Try ours: Bert the Turtle</button><span>Or drop a clip anywhere on the page. MP4 and WebM usually work. Keep it under 20 minutes and 600 MB, or the film will be silent. Nothing is uploaded: your browser does the work.</span></div>
   <p id="say" role="status"></p>
 
   <div id="work" hidden>
@@ -58,15 +60,18 @@
     <div class="knobs"><label>Sound<select id="sound"><option value="own">The clip’s own</option><option value="none">Silent</option></select></label></div>
   </fieldset>
   <p id="size" role="status"></p>
-  <div class="do"><button type="button" id="make" class="btn">Make the cartridge</button><progress id="bar" hidden></progress></div>
+  <div class="do"><button type="button" id="make" class="btn">Make the cartridge</button><progress id="bar" aria-label="Pictures made" hidden></progress><span id="count"></span></div>
   </div>
 
   <div id="done" hidden>
     <h2 id="yourfilm">Your cartridge</h2>
+    <div class="show" id="show">
     <div class="scene sharp" id="screen"><div class="screen"><canvas id="live" aria-label="The cartridge playing"></canvas></div></div>
     <div class="theatre" id="theatre" hidden><canvas id="stage" role="img" aria-label="The MovieCart film playing"></canvas></div>
+    <div class="reel" id="reelbox" hidden><canvas id="reel" role="img" aria-label="The clip itself"></canvas></div>
+    </div>
     <div class="which" id="parts" role="group" aria-label="Parts" hidden></div>
-    <div class="do"><button type="button" id="hold">Pause</button><button type="button" id="mute" aria-pressed="true">Sound: on</button><a class="btn" id="save" href="#">Save</a><button type="button" id="all" hidden>Save all</button></div>
+    <div class="do"><button type="button" id="hold">Pause</button><button type="button" id="mute" aria-pressed="true">Sound: on</button><button type="button" id="beside" aria-pressed="false">Show the clip beside it</button><a class="btn" id="save" href="#">Save</a><button type="button" id="all" hidden>Save all</button></div>
     <p id="result"></p>
     <p id="plays-movie" hidden>This page draws the film from the file. To see it on a console, open the file in <a href="https://stella-emu.github.io/">Stella</a>, or copy it to a MovieCart. An ordinary cartridge cannot hold it. If you share it, use a clip that is yours or out of copyright.</p>
     <p id="plays">Open the file in <a href="https://stella-emu.github.io/">Stella</a>, or put it on a flash cartridge that takes 3E files of that size. If you share it, use a clip that is yours or out of copyright.</p>

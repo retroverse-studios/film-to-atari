@@ -11,7 +11,7 @@ import { toLevels } from '../src/sound.js';
 import { clipSound } from '../src/clip-sound.js';
 import { play } from '../src/piano.js';
 import { PALETTE } from '../../picture-cart/src/core/palette.js';
-import { LOUD, mount, run } from './tv.js';
+import { LOUD, mount, run, spent } from './tv.js';
 import FILMS from '../films/films.json';
 
 const $ = (id) => document.getElementById(id), HOLD = 4, SPEED = RATE / LOT / HOLD, SHAPE = 1.462;   // pictures a second; how wide a picture is for its height
@@ -42,7 +42,7 @@ function part(id) {
   const w = video.videoWidth, h = video.videoHeight, z = num('zoom'), s = shape(id), fill = Math.min(w / s, h), all = Math.max(w / s, h), tall = z < 1 ? all + (fill - all) * z : fill / z, wide = tall * s;
   return [(w - wide) * num('across'), (h - tall) * num('down'), wide, tall];
 }
-function draw(to, w, h, id = look) { to.fillStyle = '#000'; to.fillRect(0, 0, w, h); to.imageSmoothingQuality = 'high'; const [x, y, a, b] = part(id), k = w / a, m = h / b; to.drawImage(video, 0, 0, video.videoWidth, video.videoHeight, -x * k, -y * m, video.videoWidth * k, video.videoHeight * m); }
+function draw(to, w, h, id = look, from = video, box = part(id)) { to.fillStyle = '#000'; to.fillRect(0, 0, w, h); to.imageSmoothingQuality = 'high'; const [x, y, a, b] = box, k = w / a, m = h / b, W = from.videoWidth, H = from.videoHeight; to.drawImage(from, 0, 0, W, H, -x * k, -y * m, W * k, H * m); }
 // A moment of the clip, of the size and shape that a look needs
 async function frame(t, id) {
   const [wide, tall] = id === 'movie' ? [MOVIE.wide * 2, lines()] : [WORK.wide, WORK.lines]; if (work.width !== wide || work.height !== tall) { work.width = wide; work.height = tall; }
@@ -105,8 +105,8 @@ for (const id of ['from', 'long', 'shape', 'zoom', 'across', 'down']) $(id).addE
 for (const id of ['detail', 'ink', 'round', 'flick', 'fine']) $(id).addEventListener('input', later(() => samples.length && looks()));
 $('ink').append(...INKS.map(([n], i) => new Option(n, i))); $('sound').append(...TUNES.map((t, i) => new Option(`Piano: ${t.name}`, i)));
 
-async function open(file) {
-  if (!file || busy) return; $('make').disabled = true; say(`Opening ${file.name}…`); clip = null; samples = []; turn++; $('work').hidden = $('done').hidden = true; tv?.pause?.(); show?.stop(); show = null; if (address) URL.revokeObjectURL(address);
+async function open(file, sound = 'own') {
+  if (!file || busy) return; reel.pause(); reel.removeAttribute('src'); shown = null; $('sound').value = sound; $('make').disabled = true; say(`Opening ${file.name}…`); clip = null; samples = []; turn++; $('work').hidden = $('done').hidden = true; tv?.pause?.(); show?.stop(); show = null; if (address) URL.revokeObjectURL(address);
   address = URL.createObjectURL(file);
   try {
     await new Promise((yes, no) => { video.onloadeddata = yes; video.onerror = () => no(new Error('')); video.src = address; video.load(); });
@@ -119,7 +119,14 @@ async function open(file) {
   say(''); await refresh(); if (tooLong()) say('This clip is over 20 minutes or 600 MB, too big for this page to read its sound. The film will be silent unless you cut the clip down first, or choose a piano tune.');
 }
 $('file').onchange = () => open($('file').files[0]);
-for (const n of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(n, (e) => { e.preventDefault(); $('drop').classList.toggle('over', n === 'dragover'); if (n === 'drop') open(e.dataTransfer.files[0]); });
+// A clip dropped anywhere on the page counts: a browser would leave the page to show it
+for (const n of ['dragover', 'dragleave', 'drop']) addEventListener(n, (e) => { e.preventDefault(); $('drop').classList.toggle('over', n === 'dragover'); if (n === 'drop') open(e.dataTransfer.files[0]); });
+
+// For a visitor with no clip at hand: Bert the Turtle, to a piano tune, as that copy has no sound
+$('ours').onclick = async () => {
+  if (busy) return; say('Fetching Bert…');
+  try { const got = await fetch('film/duck.mp4'); if (!got.ok) throw 0; await open(new File([await got.blob()], 'bert-the-turtle.mp4', { type: 'video/mp4' }), String(TUNES.indexOf(FILMS.find((f) => f.id === 'moon').tune))); } catch { say('The film did not arrive.', true); }
+};
 
 // The clip's own sound. Returns null, and says why, if there is none to be had
 const tooLong = () => clip.long > 1200 || clip.file.size > 6e8;
@@ -136,25 +143,59 @@ async function ownSound(from, length, to = RATE) {
 let files = [];
 function offer(i) { const f = files[i]; $('save').href = f.at; $('save').download = f.name; $('save').textContent = `Save ${f.name} (${f.rom ? `${f.blob.size / 1024}K` : mega(f.blob.size)})`; $('done').hidden = false; [...$('parts').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
 async function choose(i) {
-  offer(i); $('hold').hidden = false; $('hold').disabled = true;
-  try { tv ||= mount($('live')); await run(tv, files[i].rom, files[i].flickers); tv.resize(); going = true; $('hold').textContent = 'Pause'; $('hold').disabled = false; return true; } catch { $('hold').hidden = true; return false; }
+  offer(i); shown = { ...cast, from: cast.from + i * FULL / cast.every, long: Math.min(FULL, cast.n - i * FULL) / cast.every }; $('hold').hidden = false; $('hold').disabled = true;
+  try { tv ||= mount($('live')); if (going) await tv.pause(); await run(tv, files[i].rom, files[i].flickers); tv.resize(); going = true; $('hold').textContent = 'Pause'; $('hold').disabled = false; return true; } catch { $('hold').hidden = true; return false; }
 }
 $('all').onclick = async () => { for (const f of files) { Object.assign(document.createElement('a'), { href: f.at, download: f.name }).click(); await new Promise((r) => setTimeout(r, 400)); } };
-const breathe = () => new Promise((r) => setTimeout(r));
+// Lets the page answer for a moment. Not by setTimeout, which a browser holds back to one a second in a tab
+// that is out of sight
+const door = new MessageChannel(), waiting = []; door.port1.onmessage = () => waiting.shift()?.();
+const breathe = () => new Promise((r) => { waiting.push(r); door.port2.postMessage(0); });
+const left = (s) => (s < 50 ? 'under a minute left' : `about ${Math.round(s / 60) || 1} minute${s >= 90 ? 's' : ''} left`);
+
+// The clip beside what was made from it: the same part of it, cut and zoomed the same way whatever the
+// sliders say now, and in step. shown: what is playing. cast: how all of it was made
+const reel = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto' });
+let beside = false, shown = null, cast = null, sought = 0, lead = 0;
+const played = () => (show ? show.at() : spent()) % shown.long;
+reel.addEventListener('seeked', () => { lead = Math.min(2, (performance.now() - sought) / 1000); });
+function follow() {
+  if (!beside || !shown || $('done').hidden || reel.readyState < 1 || reel.seeking) return;
+  const off = shown.from + played() - reel.currentTime, since = performance.now() - sought;
+  // A big clip can take a while to find its place, so it aims ahead by what the last time took
+  if (Math.abs(off) > 1 || (Math.abs(off) > 0.2 && since > 1500)) { sought = performance.now(); reel.currentTime = Math.min(clip.long - 0.02, reel.currentTime + off + (going ? lead : 0)); return; }
+  reel.playbackRate = Math.max(0.8, Math.min(1.25, 1 + off)); if (going && reel.paused && !reel.ended) reel.play().catch(() => {}); if (!going && !reel.paused) reel.pause();
+}
+setInterval(follow, 100);
+// On a MovieCart the picture is a band across a tall screen, and any look but its own loses 8 dots of 96 at each side
+function project() {
+  if (beside && shown && !$('done').hidden) {
+    const c = $('reel'), [w, h] = shown.whole ? [424, 576] : [636, 432], to = c.getContext('2d'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    if (reel.readyState >= 2) { const tall = shown.whole ? Math.round((h * shown.lines) / MOVIE.lines) : h, wide = w * shown.cut; to.setTransform(1, 0, 0, 1, 0, 0); to.fillStyle = '#000'; to.fillRect(0, 0, w, h); to.setTransform(1, 0, 0, 1, (w - wide) / 2, (h - tall) / 2); draw(to, wide, tall, null, reel, shown.box); }
+  }
+  if (beside) requestAnimationFrame(project);
+}
+function pair() {
+  $('show').classList.toggle('side', beside); $('show').classList.toggle('film', !!shown?.whole); $('reelbox').hidden = !beside; $('beside').setAttribute('aria-pressed', beside);
+  if (beside && shown && reel.getAttribute('src') !== address) { reel.src = address; reel.load(); } if (!beside) reel.pause(); if (!show) tv?.resize();
+}
+$('beside').onclick = () => { beside = !beside; pair(); if (beside) project(); };
+addEventListener('beforeunload', (e) => { if (busy) e.preventDefault(); });
 async function make() {
   if (busy) { stop = true; return; }
-  busy = true; stop = false; $('make').textContent = 'Stop'; $('set').disabled = true; $('bar').hidden = false; $('done').hidden = true; for (const f of files) URL.revokeObjectURL(f.at); let note = '';
+  busy = true; stop = false; $('make').textContent = 'Stop'; $('set').disabled = $('file').disabled = $('ours').disabled = true; reel.pause(); shown = null; $('bar').hidden = false; $('done').hidden = true; for (const f of files) URL.revokeObjectURL(f.at); let note = '';
   try {
     const n = count(), from = num('from'), every = pace(), whole = film(), kept = look, next = looker(look), kindOf = look === 'cells' ? 'cells' : steady() ? 'lines' : 'wide'; $('bar').max = n;
     if (tv && going && !show) await tv.pause(); show?.stop(); show = null; going = false;
+    cast = { from, every, n, whole, box: part(kept), cut: whole && kept !== 'movie' ? 1.2 : 1 };
     const each = MOVIE.fields / every, length = n * (whole ? MOVIE.samples * each : HOLD * LOT), rate = whole ? MOVIE.rate : RATE, want = $('sound').value; let wave = null;
     say('Making the sound…'); await breathe();
     if (want === 'own') [wave, note = ''] = await ownSound(from, length, rate); else if (want !== 'none') wave = play(TUNES[want], length, rate);
-    const levels = wave ? toLevels(wave) : new Uint8Array(length), pics = [], fields = []; wave = null;
+    const levels = wave ? toLevels(wave) : new Uint8Array(length), pics = [], fields = [], began = performance.now(); wave = null; say('Making the pictures…');
     for (let i = 0; i < n; i++) {
-      if (stop) throw 0; const pic = next(await frame(from + i / every + 0.001, kept)), p = whole && kept !== 'movie' ? spread(pic) : pic;
+      if (stop) throw 0; const pic = next(await frame(from + i / every + 0.001, kept)), p = whole && kept !== 'movie' ? spread(pic) : pic; cast.lines ??= p.bits.length / MOVIE.wide;
       if (whole) for (let k = i * each; k < (i + 1) * each; k++) fields.push(movieField(p, levels.subarray(k * MOVIE.samples), k)); if (!whole || n < 400) pics.push(p);
-      $('bar').value = i + 1; if (i % 5 === 0) { say(`Picture ${i + 1} of ${n}`); await breathe(); }
+      $('bar').value = i + 1; if (i % 5 === 0) { const s = (performance.now() - began) / 1000; $('count').textContent = `Picture ${i + 1} of ${n}${s > 3 ? `, ${left((s / (i + 1)) * (n - i - 1))}` : ''}`; await breathe(); }
     }
     files = []; $('screen').hidden = whole; $('theatre').hidden = !whole; $('plays').hidden = whole; $('plays-movie').hidden = !whole;
     if (whole) files.push({ name: `${clip.name}-${kept}.mvc`, blob: new Blob(fields, { type: 'application/octet-stream' }) });
@@ -166,11 +207,11 @@ async function make() {
     $('yourfilm').textContent = whole ? 'Your film' : files.length > 1 ? 'Your cartridges' : 'Your cartridge'; $('parts').hidden = $('all').hidden = files.length < 2; $('all').textContent = `Save all ${files.length}`;
     $('parts').replaceChildren(...files.map((f, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `Part ${i + 1}`; b.onclick = () => choose(i); return b; }));
     window.made = { pics, levels, kind: whole ? 'film' : kindOf, names: files.map((f) => f.name), each };   // for tools/test-make.mjs
-    if (whole) { offer(0); show = theatre($('stage'), fields, levels, () => ($('mute').getAttribute('aria-pressed') === 'true' ? LOUD / 2 : 0)); going = true; $('hold').hidden = false; $('hold').textContent = 'Pause'; } else if (!(await choose(0))) note += ' The emulator could not play it here, but you can save it and play it in Stella.';
-    say(''); $('result').textContent = `${n} pictures, ${(n / every).toFixed(1)} seconds. ${note}`;
+    if (whole) { offer(0); shown = { ...cast, long: n / every }; show = theatre($('stage'), fields, levels, () => ($('mute').getAttribute('aria-pressed') === 'true' ? LOUD / 2 : 0)); going = true; $('hold').hidden = false; $('hold').textContent = 'Pause'; } else if (!(await choose(0))) note += ' The emulator could not play it here, but you can save it and play it in Stella.';
+    pair(); say(''); $('result').textContent = `${n} pictures, ${(n / every).toFixed(1)} seconds. ${note}`;
     $('done').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   } catch (e) { say(e ? `That did not work: ${e.message}.` : 'Stopped.', !!e); }
-  busy = false; $('set').disabled = false; $('bar').hidden = true; marks();
+  busy = false; $('count').textContent = ''; $('set').disabled = $('file').disabled = $('ours').disabled = false; $('bar').hidden = true; marks();
 }
 $('make').onclick = make;
 $('hold').onclick = async () => { const it = show || tv; $('hold').disabled = true; await (going ? it.pause() : it.resume()); going = !going; $('hold').textContent = going ? 'Pause' : 'Play'; $('hold').disabled = false; };

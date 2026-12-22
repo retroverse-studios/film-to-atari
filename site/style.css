@@ -95,7 +95,7 @@ select { font: 16px var(--body); min-height: 44px; padding: 8px 10px; background
 .maker button.btn { color: #111; } progress { flex: 1 1 200px; height: 14px; accent-color: var(--hot); } #done { margin-top: 20px; } #done > p { margin: 14px 0 0; max-width: 66ch; }
 @media (max-width: 760px) { .looks { grid-template-columns: minmax(0, 1fr); } .row.wide { gap: 5px; } .knobs label { flex-basis: 100%; } }
 .methods { padding-left: 20px; max-width: 70ch; } .methods li { margin: 0 0 10px; }
-.doc table { display: block; overflow-x: auto; border-collapse: collapse; } .doc th, .doc td { padding: 9px 14px 9px 0; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); min-width: 92px; } .doc td img { display: block; width: min(300px, 42vw); height: auto; }
+.across { overflow-x: auto; margin: 0 0 14px; } .doc table { border-collapse: collapse; } .doc th, .doc td { padding: 9px 14px 9px 0; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); min-width: 92px; } .doc td img { display: block; width: min(300px, 42vw); height: auto; }
 .what { margin: 12px 0 0; color: var(--muted); max-width: 70ch; }
 .sharp .screen #stage { inset: 0; width: 100%; height: 100%; }
 /* The film beside the Atari's, or under it on a phone */
@@ -104,3 +104,9 @@ select { font: 16px var(--body); min-height: 44px; padding: 8px 10px; background
 .both .screen, .both .reel { height: auto; margin: 0; aspect-ratio: 53 / 36; width: min(calc(50% - 7px), calc(var(--tall) * 1.472)); }
 @media (max-width: 640px) { .scene.both { padding: 0; gap: 6px; } .both .screen, .both .reel { width: 100%; } }
 #beside[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #111; }
+/* The same on the page that makes a film. A MovieCart picture is tall, so two of them fit side by side on a phone */
+.show.side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.show .reel { background: #000; } .show .reel canvas { display: block; margin: auto; aspect-ratio: 53 / 36; width: min(100%, calc(var(--tall) * 1.472)); }
+.show.film .reel { padding: 14px 0; } .show.film .reel canvas { aspect-ratio: 0.736; width: min(100%, calc(70vh * 0.736), 412px); }
+@media (max-width: 640px) { .show.side { gap: 6px; } .show.side:not(.film) { grid-template-columns: minmax(0, 1fr); } }
+#count { color: var(--muted); flex: 1 1 100%; } #count:empty { display: none; }

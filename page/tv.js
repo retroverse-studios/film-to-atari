@@ -10,7 +10,12 @@ export const LOUD = 0.6;
 // next. For those setPhosphorLevel(0.5), which here means the average of the last two frames, as an
 // eye sees it (see tools/build-page.mjs)
 export const mount = (canvas) => new Stellerator(canvas, 'worker.js', { keyboardTarget: canvas, fullscreenViaKeyboard: false, pauseViaKeyboard: false, resetViaKeyboard: false, enableGamepad: false, enableTouch: false, paddleViaMouse: false, tvEmulation: 'none', scalingMode: 'none', phosphorLevel: 0, scanlineLevel: 0, volume: LOUD });
+// How long the cartridge has run, in seconds, by the TV frames the emulator has made. It counts them in
+// window.tvFrames (see tools/build-page.mjs): a busy computer makes them late. Pause one before the next runs
+let first = 0;
+export const spent = () => Math.max(0, (window.tvFrames ?? 0) - first) / (3579545 / 3 / 76 / 262);
 export async function run(tv, rom, sharp) {
+  first = window.tvFrames ?? 0;
   tv.setPhosphorLevel(sharp ? 0.5 : 0);
   if ((await tv.run(rom, 'ntsc', { cartridgeType: 'bankswitch_3E' })) === 'error') throw tv.lastError() || new Error('it gave no reason');
 }
