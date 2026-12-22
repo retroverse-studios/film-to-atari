@@ -16,7 +16,7 @@ Each frame of a film becomes a picture of 96 by 116 pixels, with two colours of 
 | *Duck and Cover*, for the US government, 1951 | 512K, 17 seconds | The narrator, from the film |
 | *Gertie the Dinosaur*, Winsor McCay, 1914 | 512K, 17 seconds | *It's a Long Way to Tipperary* |
 
-Still to come: a command that turns a clip of up to about 17 seconds into a cartridge, and the same thing on the web page, in the browser.
+This is a finished experiment. There is no converter for your own clips: each film here was set up by hand in [`films/films.json`](films/films.json), and the same way works for another. Bold shapes in few colours come out best.
 
 ## Building it
 
@@ -25,7 +25,7 @@ You need Node, ImageMagick, ffmpeg, and [Picture Cart](https://github.com/retrov
 ```
 make          # build/horse.bin, and build/horse-still-grass.bin
 make sound    # build/horse-gallop.bin, the horse with hoofbeats
-make films    # the other films, fetched from Wikimedia Commons the first time (-j5 makes them together)
+make films    # the other films, fetched the first time (-j5 makes them together)
 make page     # site/, the web page (also needs ../landing-kit and pandoc)
 make test     # checks every pixel in an emulator, then tries the page in Chrome
 make serve    # http://localhost:8604

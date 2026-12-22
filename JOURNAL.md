@@ -88,3 +88,13 @@ Michael had more ideas: show only the edges, make the picture two-tone, clean th
 **Real consoles.** He has an original console, an Atari 2600+, a Flashback 2, a Harmony, a PlusCart and an UnoCart. `make sound` now writes the dancer in six sizes, to find the biggest file each cartridge takes.
 
 **What works.** Michael saw the trend: the outlaw, Gertie and Bert come out best, each a bold shape in few colours. So the Moon lost its grain and became yellow on black, Gertie became green lines on black, and *Fantasmagorie* got thinner lines. He found the Serpentine Dance hard to read, "just like a swirl". The original is a dancer hidden in whirling silk. It is shown closer now, and the page shows a frame of each film beside the same frame on the Atari. Bert is on the page.
+
+## 2026-12-22: finished
+
+Michael called it done: "shame we couldn't get closer to MovieCart but we tried."
+
+**How far it got.** MovieCart sends about 150K a second from a memory card, through a processor of its own. An ordinary cartridge holds 512K in all, so these films use about 30K a second and stop at 17 seconds.
+
+**Left undone.** A converter for other people's clips, a version without flicker, and finding the biggest file each of his cartridges takes.
+
+**Where it leads.** His idea for a separate project: a movie maker for the 2600. Animation can hold and repeat its drawings, so the same space might tell a story of several minutes.
