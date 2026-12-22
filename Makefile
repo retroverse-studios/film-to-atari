@@ -16,7 +16,7 @@ build/horse.bin: tools/horse.mjs src/film.js src/player.js films/horse-in-motion
 player:
 	node tools/build-player.mjs
 
-sound: all
+sound: all build/dance.bin
 	node tools/horse-sound.mjs
 	node tools/for-harmony.mjs
 
