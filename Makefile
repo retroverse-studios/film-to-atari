@@ -4,7 +4,7 @@
 #   make page      the web page: site/ (needs ../landing-kit and pandoc for its AI statement and journal)
 #   make test      plays cartridges in an emulator and checks every pixel, then tries the page in Chrome
 #   make serve     look at the page at http://localhost:8604
-#   make player    rebuilds the cartridge program after a change to src/film.asm, sound.asm, wide.asm, lines.asm or mini.asm (needs dasm)
+#   make player    rebuilds the cartridge program after a change to src/film.asm, sound.asm, wide.asm, lines.asm or cells.asm (needs dasm)
 #
 # You need Node, ImageMagick, ffmpeg, and ../picture-cart beside this folder with its packages installed.
 

@@ -5,7 +5,8 @@ import { seen } from '../src/steady.js';
 import { WORK } from '../src/prepare.js';
 import { LOOKS, INKS, maker } from '../src/looks.js';
 import { cells } from '../src/cells.js';
-import { MOVIE, movieField, readField, spread } from '../src/moviecart.js';
+import { dots, theatre } from './theatre.js';
+import { MOVIE, movieField, spread } from '../src/moviecart.js';
 import { toLevels } from '../src/sound.js';
 import { clipSound } from '../src/clip-sound.js';
 import { play } from '../src/piano.js';
@@ -52,7 +53,6 @@ const looker = (id) => (id === 'movie' ? cells({ from: [MOVIE.wide * 2, lines()]
 const plain = (id) => id !== 'cells' && id !== 'movie', steady = () => !film() && kind() === 'lines';
 const kind = () => document.querySelector('[name=kind]:checked').value;
 // Half of a MovieCart's cells are lit in each TV frame, and a quarter of those of Colour cells
-function dots(canvas, w, h, colour) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } const to = canvas.getContext('2d'), d = to.createImageData(w, h); for (let i = 0; i < w * h; i++) { const [r, g, b] = colour(i % w, (i / w) | 0); d.data.set([r, g, b, 255], i * 4); } to.putImageData(d, 0, 0); }
 function paint(canvas, pic, id) {
   const w = WIDE.wide;
   if (film() || id === 'movie') { const p = id === 'movie' ? pic : spread(pic), h = p.bits.length / MOVIE.wide; dots(canvas, MOVIE.wide, h, (x, y) => seen(0, p.bits[y * MOVIE.wide + x] ? p.ink[y * MOVIE.cells + (x >> 3)] : (p.paper?.[y] ?? 0))); }
@@ -132,18 +132,6 @@ async function ownSound(from, length, to = RATE) {
     return [clipSound(wave, rate, to, length)];
   } catch { return [null, 'This browser found no sound in the clip, so the film is silent.']; }
 }
-// Shows a MovieCart file, read back from its own bytes. The emulator on this page does not know them,
-// so this is a drawing: each picture is its two fields together, as bright as they look in turn
-function theatre(file, levels) {
-  const box = new AudioContext(), gain = box.createGain(), long = levels.length / MOVIE.rate; let from = 0, began = 0, on = true, last = -1, source = null; gain.connect(box.destination);
-  const buffer = box.createBuffer(1, levels.length, MOVIE.rate), wave = buffer.getChannelData(0); for (let i = 0; i < wave.length; i++) wave[i] = levels[i] / 7.5 - 1;
-  const at = () => (from + (on ? box.currentTime - began : 0)) % long;
-  const start = () => { source = box.createBufferSource(); source.buffer = buffer; source.loop = true; source.connect(gain); source.start(0, from); began = box.currentTime; };
-  const loud = () => { gain.gain.value = $('mute').getAttribute('aria-pressed') === 'true' ? LOUD / 2 : 0; };
-  const step = () => { const k = Math.min(file.length / 2 - 1, Math.floor(at() * MOVIE.fields / 2)); if (k !== last) { last = k; const [a, b] = [0, 1].map((f) => readField(file[k * 2 + f]).dots); dots($('stage'), MOVIE.wide, MOVIE.lines, (x, y) => seen(0, a[y * MOVIE.wide + x] || b[y * MOVIE.wide + x])); } loop = requestAnimationFrame(step); };
-  let loop = 0; box.resume(); loud(); start(); step();
-  return { loud, resize() {}, async pause() { from = at(); on = false; source.stop(); }, async resume() { on = true; start(); }, stop() { cancelAnimationFrame(loop); box.close(); } };
-}
 // One of the files made: ready to save, and if it is a cartridge, on the screen
 let files = [];
 function offer(i) { const f = files[i]; $('save').href = f.at; $('save').download = f.name; $('save').textContent = `Save ${f.name} (${f.rom ? `${f.blob.size / 1024}K` : mega(f.blob.size)})`; $('done').hidden = false; [...$('parts').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
@@ -178,7 +166,7 @@ async function make() {
     $('yourfilm').textContent = whole ? 'Your film' : files.length > 1 ? 'Your cartridges' : 'Your cartridge'; $('parts').hidden = $('all').hidden = files.length < 2; $('all').textContent = `Save all ${files.length}`;
     $('parts').replaceChildren(...files.map((f, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `Part ${i + 1}`; b.onclick = () => choose(i); return b; }));
     window.made = { pics, levels, kind: whole ? 'film' : kindOf, names: files.map((f) => f.name), each };   // for tools/test-make.mjs
-    if (whole) { offer(0); show = theatre(fields, levels); going = true; $('hold').hidden = false; $('hold').textContent = 'Pause'; } else if (!(await choose(0))) note += ' The emulator could not play it here, but you can save it and play it in Stella.';
+    if (whole) { offer(0); show = theatre($('stage'), fields, levels, () => ($('mute').getAttribute('aria-pressed') === 'true' ? LOUD / 2 : 0)); going = true; $('hold').hidden = false; $('hold').textContent = 'Pause'; } else if (!(await choose(0))) note += ' The emulator could not play it here, but you can save it and play it in Stella.';
     say(''); $('result').textContent = `${n} pictures, ${(n / every).toFixed(1)} seconds. ${note}`;
     $('done').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   } catch (e) { say(e ? `That did not work: ${e.message}.` : 'Stopped.', !!e); }

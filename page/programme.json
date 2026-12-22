@@ -24,6 +24,7 @@
     "kb": 256
    }
   ],
+  "long": 10.096,
   "sharp": false
  },
  {
@@ -35,35 +36,49 @@
   "versions": [
    {
     "id": "dance",
-    "name": "Our pick",
+    "name": "Tuned for this film",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time, and these are the film’s own colours, as near as the console has them.",
+    "what": "Settings chosen for this film: its own colours, made stronger, two to each pair of lines.",
     "kb": 512
    },
    {
     "id": "dance-steady",
-    "name": "Our pick, steady",
+    "name": "Tuned, steady",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time, and these are the film’s own colours, as near as the console has them.",
+    "what": "Settings chosen for this film: its own colours, made stronger, two to each pair of lines. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 512
    },
    {
     "id": "dance-edges",
     "name": "Edges",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
+    "what": "Only the outlines.",
     "kb": 512
    },
    {
     "id": "dance-two-tone",
     "name": "Two-tone",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
+    "what": "The film’s own light and dark colour on each pair of lines.",
     "kb": 512
    },
    {
     "id": "dance-cells",
     "name": "Colour cells",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
+    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
     "kb": 512
+   },
+   {
+    "id": "dance-moviecart",
+    "name": "MovieCart",
+    "movie": true,
+    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
+    "what": "A colour for every 8 dots, 96 lines and 30 pictures a second. This file plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.",
+    "kb": 4056
    }
   ],
+  "long": 16.888,
   "sharp": true,
   "tune": "Daisy Bell, Harry Dacre, 1892"
  },
@@ -76,35 +91,49 @@
   "versions": [
    {
     "id": "moon",
-    "name": "Our pick",
+    "name": "Tuned for this film",
     "about": "The Moon comes closer, and the rocket lands in its eye. The film is black and white: the yellow is ours.",
+    "what": "Settings chosen for this film: the grain cleaned away, and yellow on black.",
     "kb": 512
    },
    {
     "id": "moon-steady",
-    "name": "Our pick, steady",
+    "name": "Tuned, steady",
     "about": "The Moon comes closer, and the rocket lands in its eye. The film is black and white: the yellow is ours.",
+    "what": "Settings chosen for this film: the grain cleaned away, and yellow on black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 512
    },
    {
     "id": "moon-edges",
     "name": "Edges",
     "about": "The Moon comes closer, and the rocket lands in its eye.",
+    "what": "Only the outlines.",
     "kb": 512
    },
    {
     "id": "moon-two-tone",
     "name": "Two-tone",
     "about": "The Moon comes closer, and the rocket lands in its eye.",
+    "what": "The film’s own light and dark colour on each pair of lines.",
     "kb": 512
    },
    {
     "id": "moon-cells",
     "name": "Colour cells",
     "about": "The Moon comes closer, and the rocket lands in its eye.",
+    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
     "kb": 512
+   },
+   {
+    "id": "moon-moviecart",
+    "name": "MovieCart",
+    "movie": true,
+    "about": "The Moon comes closer, and the rocket lands in its eye.",
+    "what": "A colour for every 8 dots, 96 lines and 30 pictures a second. This file plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.",
+    "kb": 3552
    }
   ],
+  "long": 14.819,
   "sharp": true,
   "tune": "In the Good Old Summer Time, George Evans, 1902"
  },
@@ -117,35 +146,49 @@
   "versions": [
    {
     "id": "train",
-    "name": "Our pick",
+    "name": "Tuned for this film",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened, and the colour is ours.",
+    "what": "Settings chosen for this film: orange on black, with the contrast of each frame evened out.",
     "kb": 256
    },
    {
     "id": "train-steady",
-    "name": "Our pick, steady",
+    "name": "Tuned, steady",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened, and the colour is ours.",
+    "what": "Settings chosen for this film: orange on black, with the contrast of each frame evened out. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 256
    },
    {
     "id": "train-edges",
     "name": "Edges",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
+    "what": "Only the outlines.",
     "kb": 256
    },
    {
     "id": "train-two-tone",
     "name": "Two-tone",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
+    "what": "The film’s own light and dark colour on each pair of lines.",
     "kb": 256
    },
    {
     "id": "train-cells",
     "name": "Colour cells",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
+    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
     "kb": 256
+   },
+   {
+    "id": "train-moviecart",
+    "name": "MovieCart",
+    "movie": true,
+    "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
+    "what": "A colour for every 8 dots, 96 lines and 30 pictures a second. This file plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.",
+    "kb": 1808
    }
   ],
+  "long": 7.543,
   "sharp": true,
   "tune": "When Johnny Comes Marching Home, Patrick S. Gilmore, 1863"
  },
@@ -157,35 +200,49 @@
   "versions": [
    {
     "id": "fantasmagorie",
-    "name": "Our pick",
+    "name": "Tuned for this film",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
+    "what": "Settings chosen for this film: only the thin white lines kept, on plain black.",
     "kb": 512
    },
    {
     "id": "fantasmagorie-steady",
-    "name": "Our pick, steady",
+    "name": "Tuned, steady",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
+    "what": "Settings chosen for this film: only the thin white lines kept, on plain black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 512
    },
    {
     "id": "fantasmagorie-edges",
     "name": "Edges",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
+    "what": "Only the outlines.",
     "kb": 512
    },
    {
     "id": "fantasmagorie-two-tone",
     "name": "Two-tone",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
+    "what": "The film’s own light and dark colour on each pair of lines.",
     "kb": 512
    },
    {
     "id": "fantasmagorie-cells",
     "name": "Colour cells",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
+    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
     "kb": 512
+   },
+   {
+    "id": "fantasmagorie-moviecart",
+    "name": "MovieCart",
+    "movie": true,
+    "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
+    "what": "A colour for every 8 dots, 96 lines and 30 pictures a second. This file plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.",
+    "kb": 3464
    }
   ],
+  "long": 14.419,
   "sharp": true,
   "tune": "Sur le Pont d'Avignon, French, traditional"
  },
@@ -198,35 +255,49 @@
   "versions": [
    {
     "id": "gertie",
-    "name": "Our pick",
+    "name": "Tuned for this film",
     "about": "Gertie dances. These are McCay’s own lines, turned from black on white to green on black.",
+    "what": "Settings chosen for this film: a negative, with the uneven light taken out, in green on black.",
     "kb": 512
    },
    {
     "id": "gertie-steady",
-    "name": "Our pick, steady",
+    "name": "Tuned, steady",
     "about": "Gertie dances. These are McCay’s own lines, turned from black on white to green on black.",
+    "what": "Settings chosen for this film: a negative, with the uneven light taken out, in green on black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 512
    },
    {
     "id": "gertie-edges",
     "name": "Edges",
     "about": "Gertie dances, in McCay’s own drawings.",
+    "what": "Only the outlines.",
     "kb": 512
    },
    {
     "id": "gertie-two-tone",
     "name": "Two-tone",
     "about": "Gertie dances, in McCay’s own drawings.",
+    "what": "The film’s own light and dark colour on each pair of lines.",
     "kb": 512
    },
    {
     "id": "gertie-cells",
     "name": "Colour cells",
     "about": "Gertie dances, in McCay’s own drawings.",
+    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
     "kb": 512
+   },
+   {
+    "id": "gertie-moviecart",
+    "name": "MovieCart",
+    "movie": true,
+    "about": "Gertie dances, in McCay’s own drawings.",
+    "what": "A colour for every 8 dots, 96 lines and 30 pictures a second. This file plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.",
+    "kb": 4048
    }
   ],
+  "long": 16.888,
   "sharp": true,
   "tune": "It's a Long Way to Tipperary, Jack Judge and Harry Williams, 1912"
  },
@@ -238,35 +309,49 @@
   "versions": [
    {
     "id": "duck",
-    "name": "Our pick",
+    "name": "Tuned for this film",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "what": "Settings chosen for this film: a negative, with the uneven light taken out, in green on black.",
     "kb": 512
    },
    {
     "id": "duck-steady",
-    "name": "Our pick, steady",
+    "name": "Tuned, steady",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "what": "Settings chosen for this film: a negative, with the uneven light taken out, in green on black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 512
    },
    {
     "id": "duck-edges",
     "name": "Edges",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "what": "Only the outlines.",
     "kb": 512
    },
    {
     "id": "duck-two-tone",
     "name": "Two-tone",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "what": "The film’s own light and dark colour on each pair of lines.",
     "kb": 512
    },
    {
     "id": "duck-cells",
     "name": "Colour cells",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
     "kb": 512
+   },
+   {
+    "id": "duck-moviecart",
+    "name": "MovieCart",
+    "movie": true,
+    "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "what": "A colour for every 8 dots, 96 lines and 30 pictures a second. This file plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.",
+    "kb": 4064
    }
   ],
+  "long": 16.955,
   "sharp": true
  },
  {
@@ -280,27 +365,40 @@
     "id": "bunny",
     "name": "Two-tone",
     "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "what": "The film’s own light and dark colour on each pair of lines.",
     "kb": 256
    },
    {
     "id": "bunny-steady",
     "name": "Two-tone, steady",
     "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "what": "The film’s own light and dark colour on each pair of lines. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 256
    },
    {
     "id": "bunny-edges",
     "name": "Edges",
     "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "what": "Only the outlines.",
     "kb": 256
    },
    {
     "id": "bunny-cells",
     "name": "Colour cells",
     "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "what": "A colour for every 8 dots, an idea from MovieCart, on an ordinary cartridge. It is darker, and flickers more on a TV.",
     "kb": 256
+   },
+   {
+    "id": "bunny-moviecart",
+    "name": "MovieCart",
+    "movie": true,
+    "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "what": "A colour for every 8 dots, 96 lines and 30 pictures a second. This file plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.",
+    "kb": 1920
    }
   ],
+  "long": 8.01,
   "sharp": true
  }
 ]

@@ -7,6 +7,7 @@ import { maker } from '../src/looks.js';
 import { cells } from '../src/cells.js';
 import { WORK } from '../src/prepare.js';
 import { WIDE } from '../src/film.js';
+import { MOVIE } from '../src/moviecart.js';
 
 export const FILMS = JSON.parse(fs.readFileSync('films/films.json', 'utf8')), HOLD = 4;
 const PER_SECOND = 3579545 / 3 / 76 / 262 / HOLD;            // pictures, at the console's own speed
@@ -23,14 +24,14 @@ export async function source(film) {
   return file;
 }
 // One thread: with more, the decoder of .ogv files gives slightly different frames every time
-function frames(file, film, scale, format, size) {
+function frames(file, film, scale, format, size, rate = PER_SECOND) {
   return film.cuts.flatMap(([from, long]) => {
     // negate: turns dark lines on white into bright lines on black. clean: takes away grain and specks.
     // thin: makes bright lines thinner.
     // even: takes away slow changes of light, wider than this many pixels, and brings out the rest
     const even = film.even ? `hqdn3d=6:4:8:6,format=gray,split[a][b];[b]gblur=sigma=${film.even}[c];[a][c]blend=all_expr='clip(128+(A-B)*3,0,255)',` : '';
     const first = even + (film.negate ? 'negate,' : '') + (film.clean ? 'hqdn3d=8:6:10:8,median=radius=3,' : '') + 'erosion,'.repeat(film.thin ?? 0);
-    const all = run('ffmpeg', ['-v', 'error', '-threads', '1', '-ss', String(from), '-t', String(long), '-i', file, '-vf', `crop=${film.crop},${first}fps=${PER_SECOND},scale=${scale}`, '-pix_fmt', format, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
+    const all = run('ffmpeg', ['-v', 'error', '-threads', '1', '-ss', String(from), '-t', String(long), '-i', file, '-vf', `crop=${film.crop},${first}fps=${rate},scale=${scale}`, '-pix_fmt', format, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
     return Array.from({ length: Math.floor(all.length / size) }, (_, i) => new Uint8Array(all.subarray(i * size, (i + 1) * size)));
   });
 }
@@ -49,6 +50,10 @@ export async function voice(film, length, rate) {
   const wave = new Float32Array(all[0].buffer.slice(all[0].byteOffset, all[0].byteOffset + length * 4)); if (wave.length < length) throw new Error('the sound is too short');
   return wave;
 }
+// A film in MovieCart's own look, 30 pictures a second, in the shape of our cartridges: 80 x 96
+export async function moviePictures(film) {
+  const [w, h] = [MOVIE.wide, 96]; return frames(await source(film), { cuts: film.cuts, crop: film.crop }, `${w * 2}:${h}:flags=area`, 'rgb24', w * 2 * h * 3, PER_SECOND * HOLD / 2).map(cells({ from: [w * 2, h], to: [w, h] }));
+}
 // Picture `n` of a film in MovieCart's own look, in its tall shape, for the page that compares them
 export async function movieFrame(film, n) {
   const [w, h, x, y] = film.crop.split(':').map(Number), wide = Math.round(h * 0.736), size = [160, 192], raw = run('ffmpeg', ['-v', 'error', '-threads', '1', '-ss', String(film.cuts[0][0] + n / PER_SECOND), '-i', await source(film), '-frames:v', '1', '-vf', `crop=${wide}:${h}:${x + Math.round((w - wide) * 0.7)}:${y},scale=160:192:flags=area`, '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-']);
@@ -60,6 +65,12 @@ export async function flashes(film) {
   light.forEach((v, i) => { if (i && v - light[i - 1] > 25 && !(i - at.at(-1) < 4)) at.push(i); });
   return at.map((i) => i / PER_SECOND);
 }
+// The film as it was, the same seconds and the same part of the frame, to play beside the cartridge: an MP4 with no sound
+export async function reel(film, to) {
+  const file = await source(film), long = film.cuts.map(([, l]) => Math.floor(l * PER_SECOND) / PER_SECOND), one = film.cuts.map((_, i) => `[${i}:v]crop=${film.crop},scale=480:330,setsar=1,fps=${PER_SECOND * 2},setpts=PTS-STARTPTS[c${i}]`).join(';');
+  run('ffmpeg', ['-v', 'error', '-y', '-threads', '1', ...film.cuts.flatMap(([from], i) => ['-ss', String(from), '-t', String(long[i]), '-i', file]), '-filter_complex', `${one};${film.cuts.map((_, i) => `[c${i}]`).join('')}concat=n=${film.cuts.length}[v]`, '-map', '[v]', '-an', ...MP4, to]);
+}
+export const MP4 = ['-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-g', '15', '-pix_fmt', 'yuv420p', '-map_metadata', '-1', '-movflags', '+faststart'];
 // One frame of the film as it was, the one that became picture `n`: a JPEG
 export async function original(film, n, to) {
   let at = n / PER_SECOND; for (const [from, long] of film.cuts) { if (at < long) { at += from; break; } at -= long; }

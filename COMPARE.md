@@ -22,7 +22,7 @@ A sprite is 8 dots wide and has one colour at a time. All the films here but the
 | ![The same with fine dark lines](site/img/bunny-steady.png) | **Two-tone, steady.** The same colours, with no flicker |
 | ![Only the outlines of the rabbit](site/img/bunny-edges.png) | **Edges, sharp.** Only the outlines |
 | ![The rabbit in dim dots of many colours](site/img/bunny-cells.png) | **Colour cells.** A colour for every 8 dots |
-| ![The rabbit in finer, brighter dots of many colours](site/img/bunny-moviecart.png) | **MovieCart.** A colour for every 8 dots, with far more lines |
+| ![The rabbit in finer, brighter dots of many colours](site/img/bunny-moviecart-tall.png) | **MovieCart.** A colour for every 8 dots, with far more lines |
 
 ## A look and a player are two things
 
@@ -71,6 +71,10 @@ The 6507 has time for three coloured blocks on a line, and the picture is 12 blo
 | MovieCart, and any look saved as a whole film | Yes | No |
 
 You choose on the page for your own clip. A MovieCart always shows half of its dots in one TV frame and half in the next, so a whole film flickers whichever look it has.
+
+## The MovieCart files on the front page
+
+Each film but the horse can also be saved as a MovieCart file. Those have 96 lines, so that they show the same wide part of the frame as the cartridges. MovieCart can show 192, as in the tall picture above, and the page for your own clip offers both shapes. The emulator on the pages does not know these files, so the pages draw them from the file's own bytes.
 
 ## Which to choose
 

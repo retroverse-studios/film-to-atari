@@ -17,7 +17,7 @@ Each frame of a film becomes a picture of 96 by 116 pixels, with two colours of 
 | *Gertie the Dinosaur*, Winsor McCay, 1914 | 512K, 17 seconds | *It's a Long Way to Tipperary* |
 | *Big Buck Bunny*, Blender Foundation, 2008 | 256K, 8 seconds | The film's own music |
 
-Every film but the horse also comes in a steady version, without flicker. Each also comes in the looks edges, two-tone and colour cells, made with almost nothing set by hand.
+Every film but the horse also comes in a steady version, without flicker. Each also comes in the looks edges, two-tone and colour cells, with nothing tuned for that film but the colour of the edges, and as a file for MovieCart. The page can show the original film beside any of them, in step.
 
 **Your own clip.** [The page](https://film-to-atari.retroverse.studio/make.html) takes a video, shows it in six looks (bold, edges, two-tone, shaded, colour cells and MovieCart), and adds its own sound, a piano tune or none. From any of the first five it makes one cartridge of up to 17 seconds, a set of cartridges of up to 5 minutes in all, or a whole film. A whole film can be 10 minutes long. It is a MovieCart file (`.mvc`), to play in Stella or on a [MovieCart](https://github.com/lodefmode/moviecart). The sixth look, with the most colour and detail, is only for whole films. The clip stays on your computer. Bold shapes in few colours come out best.
 

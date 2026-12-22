@@ -45,6 +45,11 @@ function clean(pic) {
   return pic;
 }
 
+// The photograph that became picture `k`, cut out the same way: a JPEG
+export function plate(k, to) {
+  const r = CAPS.findIndex((row, i) => k < CAPS.slice(0, i + 1).flat().length), cap = CAPS.flat()[k];
+  run('magick', ['films/horse-in-motion.jpg', '-crop', `${n(W)}x${n(H)}+${n(cap - 161)}+${n(GROUND[r] - 175)}`, '+repage', '-resize', '480x330!', '-strip', '-quality', '82', to]);
+}
 export const HOLD = 5;                                      // TV frames for each picture: 12 pictures a second
 export function horse() {
   return CAPS.flatMap((row, r) => row.map((cap) => {

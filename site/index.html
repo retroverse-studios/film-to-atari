@@ -24,18 +24,21 @@
 <div class="scene" id="scene"><div class="screen">
   <img id="first" src="img/first.png" width="160" height="192" alt="A horse and rider at full gallop, in black against a banded sunset">
   <canvas id="live" hidden aria-hidden="true"></canvas>
-</div></div>
+  <canvas id="stage" hidden aria-hidden="true"></canvas>
+</div><div class="reel" id="reelbox" hidden><video id="reel" muted loop playsinline preload="auto" aria-label="The original film"></video></div></div>
 <div class="in">
   <div class="do">
     <button type="button" id="hold" hidden>Pause</button>
     <button type="button" id="sound" hidden aria-pressed="true">Sound: on</button>
+    <button type="button" id="beside" aria-pressed="false">Show the film beside it</button>
     <a class="btn" id="save" href="carts/horse.bin" download="horse.bin">Save this cartridge (32K)</a>
   </div>
   <div class="now" role="status"><h2 id="title">The Horse in Motion, 1878</h2><p id="msg">Eadweard Muybridge. Eleven photographs, one full stride. No sound.</p></div>
   <div class="which" id="which" role="group" aria-label="Versions" hidden></div>
-  <div class="pair" id="pair" hidden>
-    <figure><img id="was" width="480" height="330" alt="The frame in the film"><figcaption>A frame of the film</figcaption></figure>
-    <figure><img id="is" width="384" height="264" alt="The same frame as the console draws it"><figcaption>The same frame on the Atari</figcaption></figure>
+  <p class="what" id="what" hidden></p>
+  <div class="pair" id="pair">
+    <figure><img id="was" src="img/horse-film.jpg" width="480" height="330" alt="The original picture"><figcaption id="wasnote">One of Muybridge’s photographs</figcaption></figure>
+    <figure><img id="is" src="img/horse.png" width="384" height="264" alt="The same picture as the console draws it"><figcaption id="isnote">The same photograph on the Atari</figcaption></figure>
   </div>
   <h2 class="pick" id="films">Choose a film</h2>
   <div class="films" id="list"></div>
@@ -52,8 +55,9 @@
     <div><dt>7,850</dt><dd>samples of sound a second, each one of 16 levels</dd></div>
   </dl>
   <p class="after">The console has two small sprites. Shown three times each, they cover half of a picture 96 pixels wide. So one TV frame draws half of its columns and the next frame draws the rest, 60 times a second, and your eye joins them. It flickers a little, as <a href="https://github.com/lodefmode/moviecart">MovieCart</a> films do.</p>
-  <p>Our own version of each film also comes steady. It draws half of the columns on one line and the rest on the line below, so nothing flickers. You see fine dark lines instead, and it has half the dots.</p>
-  <p>Each film also comes in three looks with almost nothing set by hand. Edges shows only the outlines. Two-tone has the film's own light and dark colour on each line. Colour cells has a colour for every 8 dots, an idea from MovieCart. The processor has time for three such colours on a line, so it takes two frames and two lines to go round them all. Each dot is lit a quarter of the time, which makes it darker and adds flicker.</p>
+  <p>Each film but the horse comes first with settings chosen for it alone: its colours, its contrast, and what to leave out. That version also comes steady. It draws half of the columns on one line and the rest on the line below, so nothing flickers. You see fine dark lines instead, and it has half the dots.</p>
+  <p>It also comes in three looks that work the same way on any film. Edges shows only the outlines. Two-tone has the film's own light and dark colour on each line. Colour cells has a colour for every 8 dots, an idea from MovieCart. The processor has time for three such colours on a line, so it takes two frames and two lines to go round them all. Each dot is lit a quarter of the time, which makes it darker and adds flicker.</p>
+  <p>The last version is a file for MovieCart, brighter and with more lines. An ordinary cartridge cannot hold or play it. The page draws it for you to compare, and Stella plays the saved file.</p>
   <p><a href="compare.html">The ways compared</a>: sharp, steady, Colour cells and MovieCart side by side, and why they differ.</p>
   <p>On a television these films fill the middle of the screen, about 60% of its width. They are shown larger here.</p>
   <p>On every second line there is just enough time left to set the volume once. Do that 7,850 times a second and it is a recording.</p>
@@ -77,7 +81,7 @@
   <h2>Who did it first</h2>
   <p><a href="https://github.com/lodefmode/moviecart">MovieCart</a> by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a card in a cartridge with a small processor of its own. <a href="https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/">Bad Apple</a> showed a film on an ordinary cartridge. None of their code is used here: our page writes MovieCart files with a program of its own, from the layout of the files.</p>
   <p>The early films, all marked public domain on Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg"><i>The Horse in Motion</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Loie_Fuller_-_Vue_Lumi%C3%A8re_No_76_-_Serpentine_Dance_-_1896.ogv"><i>Serpentine Dance</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Le_Voyage_dans_la_Lune_(Georges_M%C3%A9li%C3%A8s,_1902).ogv"><i>A Trip to the Moon</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Edwin_Stanton_Porter_The_Great_Train_Robbery_(1903)_-_Final_Scene.webm"><i>The Great Train Robbery</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Fantasmagorie1908FirstCartoonEver-swh448fld1g.ogv"><i>Fantasmagorie</i></a> and <a href="https://commons.wikimedia.org/wiki/File:Gertie_the_Dinosaur.ogv"><i>Gertie the Dinosaur</i></a>. Any sound added to those copies was left out. <a href="https://archive.org/details/DuckandC1951"><i>Duck and Cover</i></a> is from the Internet Archive, which also marks it public domain.</p>
-  <p><i>Big Buck Bunny</i> is (c) copyright 2008, Blender Foundation / <a href="https://www.bigbuckbunny.org/">www.bigbuckbunny.org</a>, shared under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. We cut out eight seconds and redrew them in the console's colours. The music is from the film, by Jan Morgenstern. The same licence covers our cartridges of it.</p>
+  <p><i>Big Buck Bunny</i> is (c) copyright 2008, Blender Foundation / <a href="https://www.bigbuckbunny.org/">www.bigbuckbunny.org</a>, shared under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. We cut out eight seconds and redrew them in the console's colours. The music is from the film, by Jan Morgenstern. The same licence covers our versions of it.</p>
   <p>The piano plays <i>Daisy Bell</i>, <i>In the Good Old Summer Time</i>, <i>When Johnny Comes Marching Home</i>, <i>It's a Long Way to Tipperary</i> and <i>Sur le Pont d'Avignon</i>, all out of copyright, from the notes in our <a href="https://two-voices.retroverse.studio/">Two Voices</a> cartridges. <i>Pole Ten</i> is ours, from <a href="https://third-voice.retroverse.studio/">Third Voice</a>, and may be shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
   <p><a href="https://picture-cart.retroverse.studio/">Picture Cart</a> converted the horse, and its 96-pixel picture is how the other films are drawn. The emulator on this page is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner (<a href="licences.txt">licences</a>).</p>
 </div></section>
@@ -88,7 +92,7 @@
   <ul class="methods">
     <li><b>Finding edges.</b> John Canny's edge detector (1986), which starts from the Sobel operator by Irwin Sobel and Gary Feldman (1968). Edges uses both.</li>
     <li><b>Parting light from dark.</b> Nobuyuki Otsu's method (1979), in Bold. Two-tone compares each dot with what is around it, which is known as adaptive thresholding.</li>
-    <li><b>Dots for the tones between.</b> Robert Floyd and Louis Steinberg's error diffusion (1976), in Colour cells and MovieCart. Bryce Bayer's pattern (1973), in Shaded and in some of our own versions.</li>
+    <li><b>Dots for the tones between.</b> Robert Floyd and Louis Steinberg's error diffusion (1976), in Colour cells and MovieCart. Bryce Bayer's pattern (1973), in Shaded.</li>
     <li><b>Choosing two colours for a line.</b> Stuart Lloyd's method (1957), better known as k-means, comparing colours in Björn Ottosson's Oklab (2020).</li>
     <li><b>A colour for every 8 dots.</b> Lodef Mode's MovieCart, which inspired Colour cells.</li>
     <li><b>Moving the sprites on every line.</b> <a href="https://www.atarihq.com/danb/files/TIA_HW_Notes.txt">Andrew Towers's notes</a> on the console's video chip.</li>

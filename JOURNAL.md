@@ -140,3 +140,7 @@ Michael asked why MovieCart's quality is out of reach on an ordinary cartridge. 
 **Written down for others.** Michael asked where Mini MovieCart came from, and then for the differences and likenesses to be set out where anyone can find them. `COMPARE.md` does that, and is a page of the site.
 
 **A new name.** Mini MovieCart is now called colour cells. Michael chose it, so that nobody takes it for a MovieCart product, and asked that MovieCart still be named as the inspiration. The files that ended in `-mini` now end in `-cells`.
+
+**The originals, beside the copies.** Michael asked for three things on the front page: a MovieCart version of each film, the horse's own photograph to compare, and to know what "Our pick" was. The name told nobody anything. It meant settings chosen for that one film, so it is now "Tuned for this film", and a line under the buttons says what was chosen. He then asked for the film itself beside the Atari's in place of a still, as in the demo from the other session. The model first timed the film by the emulator's reported speed, and a test found it up to a second out. It now counts the TV frames the emulator has made, and keeps within about a tenth of a second.
+
+**Fine colour cells.** The other session drew two kinds. Fine is MovieCart's layout, 192 lines, and no ordinary cartridge can feed it. It is the MovieCart look here, so it did not get a button of its own.

@@ -5,13 +5,17 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync as run } from 'node:child_process';
+import { MOVIE, readField } from '../src/moviecart.js';
+import { seen as glow } from '../src/steady.js';
 import { chrome } from '../../picture-cart/tools/chrome.mjs';
 
-const TYPES = { html: 'text/html', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', js: 'text/javascript' }, shots = process.argv[2];
+const TYPES = { html: 'text/html', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', js: 'text/javascript', mp4: 'video/mp4' }, shots = process.argv[2];
 const server = http.createServer((q, a) => {
   const f = path.join('site', q.url === '/' ? 'index.html' : q.url.split('?')[0]);
   if (!fs.existsSync(f)) { a.writeHead(404); return a.end(); }
-  a.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] ?? 'application/octet-stream' }); a.end(fs.readFileSync(f));
+  const all = fs.readFileSync(f), type = { 'content-type': TYPES[f.split('.').pop()] ?? 'application/octet-stream', 'accept-ranges': 'bytes' }, part = /bytes=(\d+)-(\d*)/.exec(q.headers.range ?? '');
+  if (part) { const from = Number(part[1]), to = part[2] ? Number(part[2]) : all.length - 1; a.writeHead(206, { ...type, 'content-range': `bytes ${from}-${to}/${all.length}` }); return a.end(all.subarray(from, to + 1)); }   // a film is wound to and fro
+  a.writeHead(200, type); a.end(all);
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const home = `http://127.0.0.1:${server.address().port}/`, bad = [], ok = (yes, what) => { console.log(yes ? 'ok  ' : 'FAIL', what); if (!yes) bad.push(what); };
@@ -40,14 +44,59 @@ async function nearest(c, rgb, sharp) {
   let best = [-1, 2]; for (let k = 0; k < count; k++) { const off = unlike(k); if (off < best[1]) best = [k, off]; }
   const [k] = best, by = (n) => (k + n + count) % count;
   if (sharp) for (const [from, to] of [[by(-1), k], [k, by(1)]]) for (const side of [0, 1]) best[1] = Math.min(best[1], unlike(from, to, side));
+  // On a cut, the picture most like it may be neither of the two
+  if (sharp && best[1] > 0.02) for (let n = 0; n < count; n++) for (const side of [0, 1]) best[1] = Math.min(best[1], unlike(n, (n + 1) % count, side));
   return best;
 }
 // Keeps what the page sends to the loudspeaker
-const TAP = `(()=>{const go=AudioNode.prototype.connect;AudioNode.prototype.connect=function(to,...r){if(to instanceof AudioDestinationNode&&!this.tapped){this.tapped=true;const p=this.context.createScriptProcessor(4096,1,1);p.onaudioprocess=(e)=>{if(window.keep)window.keep.push(...e.inputBuffer.getChannelData(0));};go.call(this,p);go.call(p,to);window.rate=this.context.sampleRate;}return go.call(this,to,...r);};})()`;
+const TAP = `(()=>{const go=AudioNode.prototype.connect;AudioNode.prototype.connect=function(to,...r){if(to instanceof AudioDestinationNode&&!this.tapped){this.tapped=true;const p=this.context.createScriptProcessor(4096,1,1);p.onaudioprocess=(e)=>{if(window.keep&&!(window.skip&&e.inputBuffer.getChannelData(0).every((v)=>!v)))window.keep.push(...e.inputBuffer.getChannelData(0));};go.call(this,p);go.call(p,to);window.rate=this.context.sampleRate;}return go.call(this,to,...r);};})()`;
 // How well it matches the film's own sound: 1 is the same. Which film it is, the pictures have shown.
 // Judged in pieces of an eighth of a second, and the middle score taken, because a busy
 // computer makes the emulator skip a moment, and a piece with a skip in it matches nothing.
 const sounds = Object.fromEntries(fs.readdirSync('site/carts').filter((n) => /^[^.].*\.bin$/.test(n) && n !== 'horse.bin').map((n) => { const w = fs.readFileSync('build/' + n.replace('.bin', '.wav')); return [n.slice(0, -4), { rate: w.readUInt32LE(24), all: Float32Array.from(w.subarray(44), (v) => v - 128) }]; }));
+// The sound of a MovieCart file, two samples made one
+const fieldsOf = (id) => { const all = fs.readFileSync(`build/${id}.mvc`); return Array.from({ length: all.length / MOVIE.field }, (_, i) => readField(all.subarray(i * MOVIE.field, (i + 1) * MOVIE.field))); };
+// The page draws a MovieCart film itself. What is on its canvas must be one of the pictures in the file, exactly
+async function movies(name, size, ids) {
+  const c = await chrome('about:blank', size); await c.send('Page.addScriptToEvaluateOnNewDocument', { source: TAP }); await c.send('Page.navigate', { url: home });
+  try {
+    await c.until('document.getElementById("scene")?.dataset.playing === "horse"', 15000); await c.js('window.skip = true');   // the emulator, on Pause, sends silence too
+    for (const film of ids) {
+      const id = film + '-moviecart', t = `${name}, ${id}: `, fields = fieldsOf(id), pics = new Map();
+      for (let k = 0; k * 2 < fields.length; k++) { const [a, b] = [fields[k * 2].dots, fields[k * 2 + 1].dots], h = []; for (let i = 80 * 48; i < 80 * 144; i++) h.push(...glow(0, a[i] || b[i])); pics.set(h.join(), k); }
+      const levels = fields.flatMap((f) => [...f.sound]); sounds[id] = { rate: MOVIE.rate / 2, all: Float32Array.from({ length: levels.length >> 1 }, (_, i) => levels[i * 2] + levels[i * 2 + 1] - 15) };
+      const grab = () => c.js('(()=>{const s=document.getElementById("stage"),d=s.getContext("2d").getImageData(0,0,s.width,s.height).data,o=[];for(let i=0;i<d.length;i+=4)o.push(d[i],d[i+1],d[i+2]);return o.join()})()');
+      await c.js(`document.querySelector('#list [data-id="${film}"]').click()`); await c.js(`document.querySelector('#which [data-id="${id}"]').click()`);   // at once: the cartridge may still be on its way
+      ok(await c.until(`document.getElementById("scene").dataset.playing === "${id}" && !document.getElementById("hold").disabled`, 15000), t + 'it starts'); await c.wait(600);
+      const on = []; for (let i = 0; i < 6; i++) { on.push(pics.get(await grab()) ?? -1); await c.wait(120); } ok(!on.includes(-1) && new Set(on).size > 2, `${t}it shows its pictures (${on.join(' ')})`);
+      const like = await listen(c, id); ok(like.mid > 0.8, `${t}the sound is right, and nothing else plays (${like.mid.toFixed(2)}, worst piece ${like.worst.toFixed(2)})`);
+      ok(await c.js(`document.getElementById("live").hidden && document.getElementById("save").getAttribute("href") === "carts/${id}.mvc" && document.getElementById("is").src.endsWith("${id}.png") && document.documentElement.scrollWidth <= innerWidth`), t + 'the file to save and the still are its own');
+      await c.js('document.getElementById("hold").click()'); await c.wait(300); const a = await grab(); await c.wait(300); ok(a === (await grab()), t + 'Pause holds it'); await c.js('document.getElementById("hold").click()'); await c.wait(400); ok(a !== (await grab()), t + 'Play carries on');
+      if (shots) await c.shot(path.join(shots, `${name}-${id}.png`));
+      await c.js(`document.querySelector('#which [data-id="${film}-edges"]').click()`); ok(await c.until(`document.getElementById("scene").dataset.playing === "${film}-edges" && document.getElementById("stage").hidden && !document.getElementById("live").hidden`, 15000), t + 'back to a cartridge'); await c.wait(1200);
+      const cart = await listen(c, film + '-edges'); ok(cart.mid > 0.8, `${t}then the cartridge's sound (${cart.mid.toFixed(2)})`);
+    }
+    ok(!c.errors.length, name + ', MovieCart: no errors ' + c.errors.join(' '));
+  } finally { await c.close(); }
+}
+// The film beside it: at the same place as the cartridge, by which of its pictures is on the screen
+async function beside(name, size, ids) {
+  const c = await chrome(home, size); await c.send('Emulation.setScrollbarsHidden', { hidden: true });
+  try {
+    await c.until('document.getElementById("scene")?.dataset.playing === "horse"', 15000); await c.js('document.getElementById("beside").click()');
+    for (const id of ids) {
+      const t = `${name}, the film beside ${id}: `, film = id.split('-')[0], movie = id.endsWith('-moviecart'), hold = film === 'horse' ? 5 : 4, second = 3579545 / 3 / 76 / 262; if (film !== 'horse') await c.js(`document.querySelector('#list [data-id="${film}"]').click()`); if (film !== id) await c.js(`document.querySelector('#which [data-id="${id}"]').click()`);
+      ok(await c.until(`document.getElementById("scene").dataset.playing === "${id}" && document.getElementById("reel").currentTime > 1.5 && !document.getElementById("reel").paused`, 15000), t + 'it plays');
+      const time = () => c.js('document.getElementById("reel").currentTime'), long = await c.js('document.getElementById("reel").duration'), rgb = movie ? null : fs.readFileSync(`build/${film === 'horse' ? 'horse-gallop' : id}.rgb`), offs = [];
+      for (let i = 0; i < 9; i++) { const a = await time(), loop = film === 'horse' ? 11 * hold / second : long; let at; if (movie) at = await c.js('window.filmAt()'); else at = (await nearest(c, rgb, film !== 'horse'))[0] * hold / second + hold / second / 2; const b = await time(); let off = at - (a + b) / 2; off -= loop * Math.round(off / loop); offs.push(off); await c.wait(150); }
+      offs.sort((a, b) => a - b); ok(Math.abs(offs[4]) < 0.2, `${t}in step (${offs.map((o) => o.toFixed(2)).join(' ')} seconds)`);
+      ok(await c.js('(()=>{const s=document.querySelector(".screen").getBoundingClientRect(),r=document.getElementById("reelbox").getBoundingClientRect();return Math.abs(s.width-r.width)<2&&Math.abs(s.height-r.height)<2&&(innerWidth>640?Math.abs(s.y-r.y)<2&&r.x>=s.right:r.y>=s.bottom)&&document.documentElement.scrollWidth<=innerWidth&&document.getElementById("pair").hidden})()'), t + 'the same size, side by side, or below on a phone');
+      if (shots) await c.shot(path.join(shots, `${name}-beside-${id}.png`));
+    }
+    await c.js('document.getElementById("hold").click()'); await c.wait(400); const a = await c.js('document.getElementById("reel").currentTime'); await c.wait(400); ok(a === (await c.js('document.getElementById("reel").currentTime')), name + ': Pause holds the film beside it too'); await c.js('document.getElementById("hold").click()');
+    await c.js('document.getElementById("beside").click()'); ok(await c.js('document.getElementById("reelbox").hidden && !document.getElementById("pair").hidden'), name + ': and it goes away again'); ok(!c.errors.length, name + ', beside: no errors ' + c.errors.join(' '));
+  } finally { await c.close(); }
+}
 function match(x, w) {
   const N = x.length, xm = x.reduce((s, v) => s + v, 0) / N, xx = x.reduce((s, v) => s + (v - xm) ** 2, 0); let best = 0; if (xx < 1) return 0;
   for (let o = 0; o < w.length; o++) { let xy = 0, y1 = 0, yy = 0; for (let i = 0, j = o; i < N; i++, j++) { if (j === w.length) j = 0; const y = w[j]; xy += (x[i] - xm) * y; y1 += y; yy += y * y; } const v = yy - (y1 * y1) / N; if (v > 1) best = Math.max(best, Math.abs(xy) / Math.sqrt(xx * v)); }
@@ -72,7 +121,7 @@ async function others(name, size, ids) {
       offs.sort((a, b) => a - b);                            // the middle one: a busy computer drops a frame now and then. On a phone thin lines are shrunk unevenly
       ok(seen.size > 2 && offs[3] < (size.mobile ? 0.1 : 0.02), `${t}it shows its pictures (${[...seen].join(' ')}; ${offs[3].toFixed(3)} unlike, at worst ${offs[6].toFixed(3)})`);
       const like = await listen(c, id); ok(like.mid > 0.8, `${t}the sound is right (${like.mid.toFixed(2)}, worst piece ${like.worst.toFixed(2)})`);
-      ok(await c.js(film === 'horse' ? 'document.getElementById("pair").hidden' : `!document.getElementById("pair").hidden && ["was", "is"].every((n) => { const i = document.getElementById(n); return i.complete && i.naturalWidth && i.src.includes("/${film}"); })`), t + 'the frame beside the original is its own');
+      ok(await c.js(`!document.getElementById("pair").hidden && ["was", "is"].every((n) => { const i = document.getElementById(n); return i.complete && i.naturalWidth && i.src.includes("/${film}"); })`), t + 'the frame beside the original is its own');
       if (film !== 'horse') {
         await c.js('document.getElementById("hold").click()'); await c.wait(300); await c.js('dispatchEvent(new Event("resize"))'); await c.wait(300); const [k, off] = await nearest(c, rgb, id.endsWith('-cells') ? 'cells' : true);
         ok(off < (size.mobile ? 0.12 : 0.05), `${t}on Pause, after the window changes size, the picture is whole (${k}, ${off.toFixed(3)})`); await c.js('document.getElementById("hold").click()'); await c.wait(300);
@@ -100,6 +149,8 @@ async function visit(name, size) {
     ok(c.asked.every((u) => u.startsWith(home) || /^(data|blob):/.test(u)), name + ': nothing asked for outside'); ok(!c.errors.length, name + ': no errors ' + c.errors.join(' '));
   } finally { await c.close(); }
 }
-try { await Promise.all([visit('desk', { width: 1280, height: 900 }), visit('phone', { width: 390, height: 844, mobile: true }), others('desk', { width: 1280, height: 900 }, ['dance', 'moon', 'horse-gallop', 'horse-song']), others('phone', { width: 390, height: 844, mobile: true }, ['train', 'fantasmagorie', 'gertie', 'moon-steady']), others('desk', { width: 1280, height: 900 }, ['duck', 'gertie-steady', 'bunny', 'bunny-cells', 'train-cells', 'gertie-edges', 'dance-two-tone'])]); } finally { server.close(); }
-for (const f of fs.readdirSync('site/carts').filter((n) => /^[^.].*\.bin$/.test(n))) ok(fs.readFileSync('site/carts/' + f).equals(fs.readFileSync('build/' + f)), f + ' on the page is the one tested');
+try { await Promise.all([visit('desk', { width: 1280, height: 900 }), visit('phone', { width: 390, height: 844, mobile: true }), others('desk', { width: 1280, height: 900 }, ['dance', 'moon', 'horse-gallop', 'horse-song']), others('phone', { width: 390, height: 844, mobile: true }, ['train', 'fantasmagorie', 'gertie', 'moon-steady']), others('desk', { width: 1280, height: 900 }, ['duck', 'gertie-steady', 'bunny', 'bunny-cells', 'train-cells', 'gertie-edges', 'dance-two-tone'])]);
+  await Promise.all([movies('desk', { width: 1280, height: 900 }, ['dance', 'duck', 'moon', 'train']), movies('phone', { width: 390, height: 844, mobile: true }, ['bunny', 'gertie', 'fantasmagorie'])]);
+  await Promise.all([beside('desk', { width: 1280, height: 900 }, ['horse', 'dance', 'train-edges', 'moon-moviecart']), beside('phone', { width: 390, height: 844, mobile: true }, ['horse', 'bunny'])]); } finally { server.close(); }
+for (const f of fs.readdirSync('site/carts').filter((n) => /^[^.].*\.(bin|mvc)$/.test(n))) ok(fs.readFileSync('site/carts/' + f).equals(fs.readFileSync('build/' + f)), f + ' on the page is the one tested');
 if (bad.length) process.exit(1);

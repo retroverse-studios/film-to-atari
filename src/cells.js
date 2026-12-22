@@ -13,6 +13,7 @@ function pick(r, g, b) {
   [r, g, b] = [cap(r), cap(g), cap(b)]; const top = Math.max(r, g, b), v = lum(r, g, b); let best = Infinity, at = 0;
   if (top - Math.min(r, g, b) <= 10 + top * 0.12) { for (let i = 0; i < 8; i++) { const d = Math.abs(GREY[i] - v); if (d < best) { best = d; at = i; } } return at; }
   const k = (r >> 3 << 10) | (g >> 3 << 5) | (b >> 3); if (near[k] >= 0) return near[k];
+  [r, g, b] = [r, g, b].map((v) => (v >> 3) * 8 + 4);      // the middle of its group, so that the answer never depends on which was asked first
   PALETTE.forEach((c, i) => { const d = (c[0] - r) ** 2 * 0.3 + (c[1] - g) ** 2 * 0.59 + (c[2] - b) ** 2 * 0.11; if (d < best) { best = d; at = i; } }); return near[k] = at;
 }
 // Film grain makes dots crawl, so a value stays until it has changed by more than this
