@@ -1,19 +1,10 @@
 // The picture house on the front page. The real cartridges, played by 6502.ts's Stellerator (MIT,
 // Christian Speckner and contributors). Until it runs, and if it cannot, a still picture stays up.
-import * as stelleratorModule from '6502.ts/lib/web/embedded/stellerator/Stellerator';
 import FILMS from './programme.json';
+import { LOUD, mount, run } from './tv.js';
 
-let Stellerator = stelleratorModule;
-while (typeof Stellerator !== 'function' && 'Stellerator' in Stellerator) Stellerator = Stellerator.Stellerator;
-while (typeof Stellerator !== 'function' && 'default' in Stellerator) Stellerator = Stellerator.default;
-
-const $ = (id) => document.getElementById(id), LOUD = 0.6;
+const $ = (id) => document.getElementById(id);
 let tv = null, going = false, sound = true, film = FILMS[0], version = film.versions[0], turn = 0;
-
-// Plain dots. The other films flicker: each shows half its columns in one frame and half in the
-// next. For those the level is set to a half in start(), which here means the average of the last
-// two frames, as an eye sees it (see tools/build-page.mjs)
-const mount = () => new Stellerator($('live'), 'worker.js', { keyboardTarget: $('live'), fullscreenViaKeyboard: false, pauseViaKeyboard: false, resetViaKeyboard: false, enableGamepad: false, enableTouch: false, paddleViaMouse: false, tvEmulation: 'none', scalingMode: 'none', phosphorLevel: 0, scanlineLevel: 0, volume: LOUD });
 
 function show() {
   $('title').textContent = `${film.title}, ${film.year}`;
@@ -37,8 +28,7 @@ async function start() {
   try {
     const got = await fetch(`carts/${id}.bin`); if (!got.ok) throw new Error('the cartridge did not arrive');
     const rom = new Uint8Array(await got.arrayBuffer()); if (mine !== turn) return;     // another was chosen meanwhile
-    $('live').hidden = false; tv ||= mount(); tv.setPhosphorLevel(film.sharp ? 0.5 : 0);
-    if ((await tv.run(rom, 'ntsc', { cartridgeType: 'bankswitch_3E' })) === 'error') throw tv.lastError() || new Error('it gave no reason');
+    $('live').hidden = false; tv ||= mount($('live')); await run(tv, rom, film.sharp && !id.endsWith('-steady'));
     if (mine !== turn) return;
     tv.resize(); $('hold').hidden = false; set(true); $('scene').dataset.playing = id;
   } catch (e) { if (mine === turn) failed(e); }

@@ -4,7 +4,7 @@
 #   make page      the web page: site/ (needs ../landing-kit and pandoc for its AI statement and journal)
 #   make test      plays cartridges in an emulator and checks every pixel, then tries the page in Chrome
 #   make serve     look at the page at http://localhost:8604
-#   make player    rebuilds the cartridge program after a change to src/film.asm, sound.asm or wide.asm (needs dasm)
+#   make player    rebuilds the cartridge program after a change to src/film.asm, sound.asm, wide.asm or lines.asm (needs dasm)
 #
 # You need Node, ImageMagick, ffmpeg, and ../picture-cart beside this folder with its packages installed.
 
@@ -37,6 +37,7 @@ test-cart: films
 	node --test test/film.test.mjs test/horse.test.mjs test/sound.test.mjs test/wide.test.mjs test/whole.test.mjs
 test-page: page
 	node tools/test-page.mjs
+	node tools/test-make.mjs
 
 serve:
 	python3 -m http.server 8604 -d site

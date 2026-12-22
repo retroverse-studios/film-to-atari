@@ -4,6 +4,7 @@
 // buildFilm()       192 lines of detail, silent (src/film.asm)
 // buildSoundFilm()  the same detail, but colours change every second line, with recorded sound (src/sound.asm)
 // buildWideFilm()   96 pixels wide in the middle of the screen, flickering, with sound (src/wide.asm)
+// buildLinesFilm()  the same without the flicker, half the columns on each line (src/lines.asm)
 import { PACK } from '../../picture-cart/src/core/pack.js';
 import { settle } from '../../picture-cart/src/core/settle.js';
 import { PLAYERS } from './player.js';
@@ -72,20 +73,41 @@ export function pair(pic) {
 // Sharp pictures: { ink, paper: 58 colours, bits: 96 x 116 }
 export const WIDE = { wide: 96, lines: 116, rows: 58, longest: 4 };
 const COLUMNS = Object.fromEntries(['PAPER', 'INK', ...['U', 'L'].flatMap((h) => Array.from({ length: 12 }, (_, c) => h + c))].map((n, i) => [n, 4 * LOT + i * WIDE.rows]));
-export function buildWideFilm(pics, sound, { hold = 4 } = {}) {
+function checkWide(pics, sound, hold) {
   if (!Number.isInteger(hold) || hold < 1 || hold > WIDE.longest) throw new Error(`a picture stays 1 to ${WIDE.longest} TV frames, not ${hold}`);
   if (sound.length !== pics.length * hold * LOT) throw new Error(`${pics.length * hold * LOT} samples wanted, not ${sound.length}`);
+}
+const level = (v) => { if (!(v >= 0 && v <= 15)) throw new Error('a sample is 0 to 15, not ' + v); return v; };
+const byte = (pic, y, c) => { let b = 0; for (let x = 0; x < 8; x++) b = (b << 1) | pic.bits[y * WIDE.wide + c * 8 + x]; return b; };
+export function buildWideFilm(pics, sound, { hold = 4 } = {}) {
+  checkWide(pics, sound, hold);
   return join(pics.map((pic, k) => {
-    const rom = new Uint8Array(SLICE), { rows, wide } = WIDE;
+    const rom = new Uint8Array(SLICE), { rows } = WIDE;
     for (let r = 0; r < rows; r++) {
       const i = rows - 1 - r; rom[COLUMNS.PAPER + i] = pic.paper[r]; rom[COLUMNS.INK + i] = pic.ink[r];
-      for (const [half, h] of [['U', 0], ['L', 1]]) for (let c = 0; c < 12; c++) { let b = 0; for (let x = 0; x < 8; x++) b = (b << 1) | pic.bits[(r * 2 + h) * wide + c * 8 + x]; rom[COLUMNS[half + c] + i] = b; }
+      for (const [half, h] of [['U', 0], ['L', 1]]) for (let c = 0; c < 12; c++) rom[COLUMNS[half + c] + i] = byte(pic, r * 2 + h, c);
     }
     settle(rom, COLUMNS, rows);
     for (let f = 0; f < hold; f++) for (let i = 0; i < LOT; i++) {
-      const v = sound[(k * hold + f) * LOT + i]; if (!(v >= 0 && v <= 15)) throw new Error('a sample is 0 to 15, not ' + v);
-      rom[f * LOT + (i < rows ? rows - 1 - i : LOT - 1 - (i - rows))] = v;
+      rom[f * LOT + (i < rows ? rows - 1 - i : LOT - 1 - (i - rows))] = level(sound[(k * hold + f) * LOT + i]);
     }
     return rom;
   }), hold, PLAYERS.wide);
+}
+
+// The same pictures. Of each row, the first line gives the even columns and the second the odd ones:
+// half of the dots, so make both lines of a row alike (see `rows` in steady.js) and nothing is lost
+const LINED = Object.fromEntries([['PAPER', 0x83], ['INK', 0xbd], ...[0x183, 0x1bd, 0x283, 0x2bd, 0x383, 0x3bd, 0x400, 0x43a, 0x474, 0x4ae, 0x500, 0x53a].map((a, c) => ['C' + c, a])]);
+export function buildLinesFilm(pics, sound, { hold = 4 } = {}) {
+  checkWide(pics, sound, hold);
+  return join(pics.map((pic, k) => {
+    const rom = new Uint8Array(SLICE), { rows } = WIDE;
+    for (let r = 0; r < rows; r++) {
+      const i = rows - 1 - r; rom[LINED.PAPER + i] = pic.paper[r]; rom[LINED.INK + i] = pic.ink[r];
+      for (let c = 0; c < 12; c++) rom[LINED['C' + c] + i] = byte(pic, r * 2 + (c & 1), c);
+    }
+    settle(rom, LINED, rows);
+    for (let f = 0; f < hold; f++) for (let i = 0; i < LOT; i++) rom[f * 256 + (i < rows ? rows - 1 - i : LOT - 1 - (i - rows))] = level(sound[(k * hold + f) * LOT + i]);
+    return rom;
+  }), hold, PLAYERS.lines);
 }

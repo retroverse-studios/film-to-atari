@@ -98,3 +98,15 @@ Michael called it done: "shame we couldn't get closer to MovieCart but we tried.
 **Left undone.** A converter for other people's clips, a version without flicker, and finding the biggest file each of his cartridges takes.
 
 **Where it leads.** His idea for a separate project: a movie maker for the 2600. Animation can hold and repeat its drawings, so the same space might tell a story of several minutes.
+
+## 2026-12-22: open again, for your own clips and no flicker
+
+Michael came back with two of the three things left undone: "add a convertor for people own clips and a version without flicker".
+
+**No flicker.** His earlier idea of offering scanlines as a choice turned out to be the way. Half of the columns go on one line and half on the line below, so every TV frame is the same. The sprites have to jump 8 pixels on every line, which the hardware notes show how to do. The picture keeps its width and has half the dots.
+
+**Your own clips.** He had asked whether people should try a few looks before they settle on one, or whether we should decide. The page does the first with our own style as the choices: bold, lines, shaded and colour, each shown on three moments of the clip. The looks set themselves up from the clip. They were tried on all six films with nothing set by hand. In the first try, bold was upset by Gertie's changing light, lines broke up, and black and white films came out brown and green.
+
+**What it cannot do.** It opens what the browser can play. The old copy of *Duck and Cover* used for this project is an MP4 that Chrome will not show, and the page says so.
+
+**Two faults found by looking at the page.** On a phone the steady picture had some lines twice as thick as others. And a sharp film on Pause lost half of its columns when the window changed size, which had been so since the sharp films went up. Both are fixed, and there is a check for each.

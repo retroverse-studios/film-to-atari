@@ -1,5 +1,6 @@
 // What the page says about each film. tools/build-page.mjs adds the size and
 // writes page/programme.json.
+// A film other than the horse comes sharp, and steady under the same name with -steady
 export const PROGRAMME = [
   { id: 'horse', title: 'The Horse in Motion', year: 1878, by: 'Eadweard Muybridge', versions: [
     { id: 'horse', name: 'Silent', about: 'Eleven photographs, one full stride. No sound.' },
@@ -12,3 +13,4 @@ export const PROGRAMME = [
   { id: 'gertie', title: 'Gertie the Dinosaur', year: 1914, by: 'Winsor McCay', about: 'Gertie dances. These are McCay’s own lines, turned from black on white to green on black.' },
   { id: 'duck', title: 'Duck and Cover', year: 1951, by: 'Archer Productions, for the US government', about: 'Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.' },
 ];
+for (const p of PROGRAMME) p.versions ??= [{ id: p.id, name: 'Sharp, flickers on a TV', about: p.about }, { id: p.id + '-steady', name: 'Steady, fine lines', about: p.about }];

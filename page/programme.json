@@ -34,6 +34,13 @@
   "versions": [
    {
     "id": "dance",
+    "name": "Sharp, flickers on a TV",
+    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time, and these are the film’s own colours, as near as the console has them.",
+    "kb": 512
+   },
+   {
+    "id": "dance-steady",
+    "name": "Steady, fine lines",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time, and these are the film’s own colours, as near as the console has them.",
     "kb": 512
    }
@@ -49,6 +56,13 @@
   "versions": [
    {
     "id": "moon",
+    "name": "Sharp, flickers on a TV",
+    "about": "The Moon comes closer, and the rocket lands in its eye. The film is black and white: the yellow is ours.",
+    "kb": 512
+   },
+   {
+    "id": "moon-steady",
+    "name": "Steady, fine lines",
     "about": "The Moon comes closer, and the rocket lands in its eye. The film is black and white: the yellow is ours.",
     "kb": 512
    }
@@ -64,6 +78,13 @@
   "versions": [
    {
     "id": "train",
+    "name": "Sharp, flickers on a TV",
+    "about": "The last shot, in which the outlaw fires at the audience. Shortened, and the colour is ours.",
+    "kb": 256
+   },
+   {
+    "id": "train-steady",
+    "name": "Steady, fine lines",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened, and the colour is ours.",
     "kb": 256
    }
@@ -79,6 +100,13 @@
   "versions": [
    {
     "id": "fantasmagorie",
+    "name": "Sharp, flickers on a TV",
+    "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
+    "kb": 512
+   },
+   {
+    "id": "fantasmagorie-steady",
+    "name": "Steady, fine lines",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
     "kb": 512
    }
@@ -94,6 +122,13 @@
   "versions": [
    {
     "id": "gertie",
+    "name": "Sharp, flickers on a TV",
+    "about": "Gertie dances. These are McCay’s own lines, turned from black on white to green on black.",
+    "kb": 512
+   },
+   {
+    "id": "gertie-steady",
+    "name": "Steady, fine lines",
     "about": "Gertie dances. These are McCay’s own lines, turned from black on white to green on black.",
     "kb": 512
    }
@@ -109,6 +144,13 @@
   "versions": [
    {
     "id": "duck",
+    "name": "Sharp, flickers on a TV",
+    "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "kb": 512
+   },
+   {
+    "id": "duck-steady",
+    "name": "Steady, fine lines",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
     "kb": 512
    }

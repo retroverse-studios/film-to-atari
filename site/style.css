@@ -35,7 +35,8 @@ code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; }
 .screen canvas { height: calc(100% * 212 / 192); }
 /* The sharp films fill 96 of the screen's 160 pixels and 116 of its 192 lines. Shown larger here. */
 .scene.sharp { background: #000; }
-.sharp .screen canvas { transform-origin: 50% 45.28%; transform: scale(1.6); }
+/* By its size and not by a transform, so that the emulator draws every line as thick as the next */
+.sharp .screen canvas { inset: -30% auto auto -30%; width: 160%; height: calc(160% * 212 / 192); }
 .sharp .screen img { object-fit: contain; }
 
 .do { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; padding-top: 22px; }
@@ -72,3 +73,23 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 15px
 .doc article { max-width: 70ch; } .doc h2 { margin-top: 1.5em; } .doc h3 { margin: 1.4em 0 .3em; }
 
 @media (max-width: 760px) { .facts, .films { grid-template-columns: repeat(2, minmax(0, 1fr)); } .films { gap: 12px; } .films strong { font-size: 18px; padding: 9px 10px 2px; } .films span { padding: 0 10px 10px; } .top p { font-size: 17px; } }
+
+/* The page that makes a film */
+.maker { padding-top: 26px; padding-bottom: 50px; } .maker h2 { margin-top: 40px; } .lead { font-size: 19px; color: var(--muted); margin: 0 0 24px; }
+.drop { border: 2px dashed var(--line); padding: 26px; display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; color: var(--muted); } .drop.over { border-color: var(--hot); }
+#file { position: absolute; width: 1px; height: 1px; opacity: 0; } #file:focus-visible { outline: none; } .drop:focus-within .btn { outline: 3px solid var(--hot); outline-offset: 3px; }
+#say { min-height: 27px; margin: 14px 0 0; } #say.bad { color: #ff9c8a; }
+.away { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; } fieldset:disabled { opacity: .55; }
+.row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; } .row.wide { gap: 12px; } .row canvas { display: block; width: 100%; height: auto; aspect-ratio: 1.462; background: #000; }
+.knobs { display: flex; flex-wrap: wrap; gap: 18px 28px; margin-top: 20px; align-items: end; } .knobs label { display: grid; gap: 6px; flex: 0 1 270px; } .knobs output { color: var(--muted); } .knobs label:has(output) { grid-template-columns: auto 1fr; } .knobs label:has(output) input { grid-column: 1 / -1; }
+.knobs .tick { display: flex; align-items: center; min-height: 44px; }
+input[type=range] { width: 100%; height: 30px; margin: 0; accent-color: var(--hot); } input[type=checkbox], input[type=radio] { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--hot); }
+select { font: 16px var(--body); min-height: 44px; padding: 8px 10px; background: #1a1513; color: var(--text); border: 2px solid var(--line); width: 100%; }
+.looks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.looks button { display: block; text-align: left; padding: 0; border: 3px solid var(--line); background: #1a1513; font-weight: 400; } .looks button:hover { border-color: var(--muted); } .looks button[aria-pressed=true] { border-color: var(--hot); }
+.looks canvas { image-rendering: pixelated; } .looks strong { display: block; padding: 11px 14px 0; font: 700 21px/1.15 var(--head); } .looks button > span:last-child { display: block; padding: 2px 14px 12px; color: var(--muted); }
+.ways { display: grid; gap: 12px; } .ways label { display: flex; gap: 12px; align-items: center; } .ways span { color: var(--muted); } .ways strong { color: var(--text); }
+.maker .scene { height: auto; } .maker .screen { height: auto; width: min(100%, calc(var(--tall) * 1.472)); }
+.maker button.btn { color: #111; } progress { flex: 1 1 200px; height: 14px; accent-color: var(--hot); } #done { margin-top: 20px; } #done > p { margin: 14px 0 0; max-width: 66ch; }
+@media (max-width: 760px) { .looks { grid-template-columns: minmax(0, 1fr); } .row.wide { gap: 5px; } .knobs label { flex-basis: 100%; } }

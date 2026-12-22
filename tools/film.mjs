@@ -30,9 +30,10 @@ function frames(file, film, scale, format, size) {
     return Array.from({ length: Math.floor(all.length / size) }, (_, i) => new Uint8Array(all.subarray(i * size, (i + 1) * size)));
   });
 }
-export async function pictures(film) {
+// rows: true for the steady kind (src/lines.asm)
+export async function pictures(film, rows) {
   const file = await source(film);
-  return steady(frames(file, film, `${WIDE.wide}:${WIDE.lines}:flags=area`, 'rgb24', WIDE.wide * WIDE.lines * 3), film.look);
+  return steady(frames(file, film, `${WIDE.wide}:${WIDE.lines}:flags=area`, 'rgb24', WIDE.wide * WIDE.lines * 3), { ...film.look, rows });
 }
 // The film's own sound, for one with speech: `length` samples from -1 to 1
 export async function voice(film, length, rate) {

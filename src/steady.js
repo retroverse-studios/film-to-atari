@@ -42,9 +42,12 @@ const PATTERN = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].m
 //                 (tools/film.mjs turns a film of dark lines round first, with "negate")
 //   cut           0 to 1: every pixel lighter than this is a dot and the rest are paper, however the
 //                 row looks. For an evened film (see tools/film.mjs), with sky and dots
+//   rows          true: make the two lines of each row alike, for src/lines.asm
 //   sky, dots     colour numbers for the paper and the ink, in even bands from the top, instead of
 //                 chosen ones
-export function steady(frames, { ink, paper, black = 0.15, white = 0.9, colour = 1, apart = 0.05, sharpen = 0.5, shade = 0.7, level, lines, cut, sky, dots } = {}) {
+export const steady = (frames, look) => frames.map(steadier(look));
+// The same, a frame at a time: gives a function that takes each in turn
+export function steadier({ ink, paper, black = 0.15, white = 0.9, colour = 1, apart = 0.05, sharpen = 0.5, shade = 0.7, level, lines, cut, rows: alike, sky, dots } = {}) {
   const own = ink === undefined; let rows = null, was = null, light = null;
   const nearest = (c, hue, old, table) => {
     let best = -1, off = Infinity; const from = own ? 0 : hue * 8, to = own ? 128 : from + 8, cost = (k) => (own ? far(c, table[k]) : (c[0] - table[k][0]) ** 2);
@@ -53,7 +56,7 @@ export function steady(frames, { ink, paper, black = 0.15, white = 0.9, colour =
     return old >= from && old < to && Math.sqrt(cost(old)) < Math.sqrt(off) + 0.03 ? old : best;
   };
   const band = (list, r) => list[Math.floor((r * list.length) / ROWS)] >> 1;
-  return frames.map((f) => {
+  return (f) => {
     const px = Array.from({ length: WIDE * LINES }, (_, i) => { const c = lab(LIGHT[f[i * 3]], LIGHT[f[i * 3 + 1]], LIGHT[f[i * 3 + 2]]); return [clamp((c[0] - black) / (white - black)), own ? c[1] * colour : 0, own ? c[2] * colour : 0]; });
     if (lines) {                                             // take away everything wider than a line
       const pass = (L, how) => { const go = (A, step, n, at) => A.map((_, i) => { let v = A[i]; for (let d = -4; d <= 4; d++) if (at(i) + d >= 0 && at(i) + d < n) v = how(v, A[i + d * step]); return v; }); return go(go(L, 1, WIDE, (i) => i % WIDE), WIDE, LINES, (i) => (i / WIDE) | 0); };
@@ -63,6 +66,8 @@ export function steady(frames, { ink, paper, black = 0.15, white = 0.9, colour =
       const s = px.map((p) => p[0]).sort((a, b) => a - b), lo = s[(s.length * 0.2) | 0], hi = Math.max(lo + 0.2, s[(s.length * 0.985) | 0]);
       for (const p of px) p[0] = clamp((p[0] - lo) / (hi - lo));
     }
+    // Thin lines and hard edges take the brighter of the two, so that they do not go faint
+    if (alike) for (let i = 0; i < px.length; i++) if (!(((i / WIDE) | 0) & 1)) { const a = px[i], b = px[i + WIDE], m = lines || cut !== undefined ? (a[0] > b[0] ? a : b) : mix(a, b, 0.5); px[i] = m.slice(); px[i + WIDE] = m.slice(); }
     if (sharpen) { const L = px.map((p) => p[0]); for (let i = 0; i < px.length; i++) { const x = i % WIDE; px[i][0] = clamp(L[i] + sharpen * (L[i] - (L[i - (x > 0)] + L[i + (x < WIDE - 1)] + L[i < WIDE ? i : i - WIDE] + L[i + WIDE < L.length ? i + WIDE : i]) / 4)); } }
     // A cut to another scene: start again
     const now = px.map((p) => p[0]), change = light ? now.reduce((s, v, i) => s + Math.abs(v - light[i]), 0) / now.length : 1;
@@ -85,10 +90,10 @@ export function steady(frames, { ink, paper, black = 0.15, white = 0.9, colour =
       // `lean` is -1 at the darker colour and 1 at the brighter. The pattern moves the line between
       for (const y of [r * 2, r * 2 + 1]) for (let x = 0; x < WIDE; x++) {
         const i = y * WIDE + x, lean = (far(px[i], lo) - far(px[i], hi)) / wide;
-        pic.bits[i] = cut !== undefined ? (px[i][0] > cut + (was ? (was[i] ? -0.03 : 0.03) : 0) ? 1 : 0) : !one && lean > shade * PATTERN[y & 3][x & 3] + (was ? (was[i] ? -0.12 : 0.12) : 0) ? 1 : 0;
+        pic.bits[i] = cut !== undefined ? (px[i][0] > cut + (was ? (was[i] ? -0.03 : 0.03) : 0) ? 1 : 0) : !one && lean > shade * PATTERN[alike ? r & 3 : y & 3][x & 3] + (was ? (was[i] ? -0.12 : 0.12) : 0) ? 1 : 0;
       }
     }
     was = pic.bits; rows = next;
     return pic;
-  });
+  };
 }

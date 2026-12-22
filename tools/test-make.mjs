@@ -1,0 +1,67 @@
+// Uses the page that makes a film as a visitor would, in Chrome with no window: gives it a clip,
+// chooses a look, makes a cartridge and saves it. Then plays the saved file in the emulator, where every
+// pixel and every sample must be the ones the page meant. Give a clip and a folder to only take
+// screenshots of that clip instead.
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync as run } from 'node:child_process';
+import { chrome } from '../../picture-cart/tools/chrome.mjs';
+import { RATE } from '../src/film.js';
+import { watchWide } from '../test/watch.mjs';
+
+const TYPES = { html: 'text/html', css: 'text/css', svg: 'image/svg+xml', js: 'text/javascript' }, [given, shots] = process.argv.slice(2);
+const server = http.createServer((q, a) => { const f = path.join('site', q.url.split('?')[0]); if (!fs.existsSync(f)) { a.writeHead(404); return a.end(); } a.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] ?? 'application/octet-stream' }); a.end(fs.readFileSync(f)); });
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const home = `http://127.0.0.1:${server.address().port}/`, bad = [], ok = (yes, what) => { console.log(yes ? 'ok  ' : 'FAIL', what); if (!yes) bad.push(what); };
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'film-make-')), DESK = { width: 1280, height: 900 }, PHONE = { width: 390, height: 844, mobile: true };
+const ready = (c) => c.until('+document.getElementById("looks").dataset.ready > 0 && !document.getElementById("make").disabled', 40000);
+const set = (c, id, v) => c.js(`(()=>{const e=document.getElementById(${JSON.stringify(id)});if(e.type==='radio'||e.type==='checkbox')e.click();else{e.value=${JSON.stringify(v)};e.dispatchEvent(new Event('input',{bubbles:true}))}})()`);
+const settle = async (c) => { await c.wait(300); await ready(c); };
+
+// A white ball crossing a dark hall with a 440 Hz tone, then with the tone gone
+function clip(name, ...codec) { const to = path.join(tmp, name); run('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', "color=0x202428:s=640x360:r=25:d=3,geq=lum='if(lt(hypot(X-100-140*T,Y-180),70),235,lum(X,Y))':cb=128:cr=128", '-f', 'lavfi', '-i', 'sine=440:r=44100:d=3', '-shortest', ...codec, to]); return to; }
+async function make(name, size, file, how) {
+  const c = await chrome(home + 'make.html', size), t = name + ': ';
+  try {
+    await c.choose(file); ok(await ready(c), t + 'the clip opens'); await how.before?.(c, t); await settle(c);
+    const sums = await c.js(`[...document.querySelectorAll('#looks button')].map((b)=>[...b.querySelectorAll('canvas')].map((v)=>v.toDataURL().length+v.toDataURL().slice(-60)).join())`);
+    ok(new Set(sums).size === 4, t + 'the four looks differ');
+    await c.js('document.getElementById("make").click()'); ok(await c.until('window.made && document.getElementById("done").hidden === false', 60000), t + 'it makes a cartridge');
+    const made = await c.js('({pics:made.pics.map((p)=>({ink:[...p.ink],paper:[...p.paper],bits:[...p.bits].join("")})),levels:[...made.levels],lines:made.lines,name:made.name,say:document.getElementById("result").textContent})');
+    await c.js('document.getElementById("save").click()'); const saved = path.join(c.saved, made.name); for (let i = 0; i < 50 && !fs.existsSync(saved); i++) await c.wait(100);
+    const rom = new Uint8Array(fs.readFileSync(saved)), pics = made.pics.map((p) => ({ ...p, bits: Uint8Array.from(p.bits, Number) }));
+    let r = null; try { r = await watchWide(rom, pics, Uint8Array.from(made.levels), 4, 4, made.lines); } catch (e) { console.log(e.message); }
+    ok(r, `${t}${made.name}, ${rom.length / 1024}K, plays right in the emulator (${pics.length} pictures)`); how.after?.(made, pics, t);
+    ok(await c.until('document.getElementById("hold").textContent === "Pause" && !document.getElementById("hold").hidden', 15000), t + 'and on the page');
+    ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll');
+    ok(c.asked.every((u) => u.startsWith(home) || /^(data|blob):/.test(u)), t + 'nothing asked for outside'); ok(!c.errors.length, t + 'no errors ' + c.errors.join(' '));
+  } finally { await c.close(); }
+}
+const tone = (levels, hz) => { const a = levels.slice(1000, 9000); return Math.hypot(...[Math.cos, Math.sin].map((g) => a.reduce((s, v, i) => s + (v - 7.5) * g((2 * Math.PI * hz * i) / RATE), 0))) / a.length; };
+const middle = (p) => { let s = 0, n = 0; p.bits.forEach((b, i) => { if (b) { s += i % 96; n++; } }); return s / n; };
+async function wrong() {
+  const c = await chrome(home + 'make.html', DESK), f = path.join(tmp, 'notes.mp4'); fs.writeFileSync(f, 'not a film');
+  try { await c.choose(f); ok(await c.until('/cannot open notes.mp4/.test(document.getElementById("say").textContent)', 10000), 'a file that is not a film: it says so'); ok(await c.js('document.getElementById("work").hidden'), 'and offers nothing to make');
+    // Stopping half way, then making it after all
+    await c.choose(clip('again.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an')); await ready(c); await c.js('document.getElementById("make").click()'); await c.until('document.getElementById("bar").value > 3', 10000); await c.js('document.getElementById("make").click()');
+    ok(await c.until('document.getElementById("say").textContent === "Stopped." && document.getElementById("done").hidden', 10000), 'Stop stops it'); await set(c, 'long', '2'); await settle(c); await c.js('document.getElementById("make").click()');
+    ok(await c.until('window.made && /silent/.test(document.getElementById("result").textContent)', 40000), 'a clip with no sound makes a silent film, and says so');
+  } finally { await c.close(); }
+}
+try {
+  if (given) for (const [name, size] of [['desk', DESK], ['phone', PHONE]]) {
+    const c = await chrome(home + 'make.html', size); if (name === 'phone') await c.shot(path.join(shots, 'make-empty.png'), true); await c.choose(given); if (!(await ready(c))) throw new Error(await c.js('document.getElementById("say").textContent')); if (process.argv[4]) { await set(c, 'from', process.argv[4]); await settle(c); } await set(c, 'long', '4.2'); await settle(c);
+    await c.js('document.getElementById("make").click()'); await c.until('window.made', 90000); await c.wait(2500); await c.shot(path.join(shots, `make-${name}.png`), true); console.log(await c.js('document.getElementById("result").textContent')); await c.close();
+  } else {
+    const moves = (_, pics, t) => { const x = pics.map(middle); ok(x.at(-1) - x[3] > 15 && x.every(Number.isFinite), t + `the ball crosses the picture (${x[3].toFixed(0)} to ${x.at(-1).toFixed(0)})`); };
+    await Promise.all([
+      make('desk, MP4, sharp', DESK, clip('My ball.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), { before: (c) => set(c, 'long', '2'), after(m, pics, t) { moves(m, pics, t); ok(m.name === 'my-ball.bin', t + 'named after the clip'); ok(tone(m.levels, 440) > 8 * Math.max(tone(m.levels, 415), tone(m.levels, 466)), t + 'the tone is still 440 Hz'); } }),
+      make('phone, WebM, steady', PHONE, clip('ball.webm', '-c:v', 'libvpx', '-c:a', 'libopus'), { before: async (c) => { await set(c, 'long', '2'); await set(c, 'fine'); await set(c, 'sound', '0'); await set(c, 'ink', '1'); await settle(c); await c.js('document.querySelector("#looks [data-id=shaded]").click()'); }, after(m, pics, t) { ok(m.lines && m.name === 'ball-steady.bin', t + 'the steady kind'); ok(new Set(m.levels).size > 8, t + 'the piano plays'); } }),
+      wrong(),
+    ]);
+  }
+} finally { server.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
+if (bad.length) process.exit(1);

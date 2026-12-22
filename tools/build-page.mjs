@@ -28,11 +28,17 @@ const average = { name: 'average', setup(b) {
     ['gl.bindTexture(gl.TEXTURE_2D, this._texture0);', 'gl.bindTexture(gl.TEXTURE_2D, this._last);'],
     ['const t = this._texture1;', 'gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0); gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, this._width, this._height, 0); const t = this._texture1;'],
     ['if (this._texture1)\n            gl.deleteTexture(this._texture1);\n        this._texture0 =', 'if (this._texture1)\n            gl.deleteTexture(this._texture1);\n        if (this._last) gl.deleteTexture(this._last);\n        this._last = gl.createTexture();\n        this._texture0 ='],
+    // When the window changes size, what is on show stays. Otherwise a film on Pause lost half its columns
+    ['this._width = width;', 'if (this._last && this._width === width && this._height === height) return; this._width = width;'],
     ['of [this._texture0, this._texture1]', 'of [this._last, this._texture0, this._texture1]'],
+  ]) }));
+  b.onLoad({ filter: /web\/driver\/Video\.js$/ }, ({ path: p }) => ({ contents: swap(fs.readFileSync(p, 'utf8'), [
+    ['if (this._hasFrame)\n            this._draw();', 'if (this._hasFrame)\n            this._draw(true);'],
+    ['_draw() {', '_draw(again) {'], ['processor.render(texture);', 'if (!again) processor.render(texture);'],
   ]) }));
 } };
 const { build } = (await import(cart + '/node_modules/esbuild/lib/main.js')).default;
-for (const [from, to] of [['page/page.js', 'page.js'], [cart + '/src/worker.js', 'worker.js']]) {
+for (const [from, to] of [['page/page.js', 'page.js'], ['page/make.js', 'make.js'], [cart + '/src/worker.js', 'worker.js']]) {
   const r = await build({ entryPoints: [from], outfile: 'site/' + to, bundle: true, minify: true, format: 'iife', metafile: true, legalComments: 'inline', plugins: [average], nodePaths: [cart + '/node_modules'], alias: { fs: empty, path: empty, crypto: empty } });
   for (const i of Object.keys(r.metafile.inputs)) { const m = i.match(/^.*node_modules\/((?:@[^/]+\/)?[^/]+)/); if (m) used.add(path.resolve(m[0])); }
 }

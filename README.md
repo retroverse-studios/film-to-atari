@@ -2,7 +2,7 @@
 
 *Old films as ordinary Atari 2600 cartridges.*
 
-**[Watch them, or save the cartridges](https://film-to-atari.retroverse.studio/)**
+**[Watch them, or save the cartridges](https://film-to-atari.retroverse.studio/)** · **[Make one from your own clip](https://film-to-atari.retroverse.studio/make.html)**
 
 Each frame of a film becomes a picture of 96 by 116 pixels, with two colours of its own on every pair of lines. The console's own processor draws them and plays recorded sound at the same time. The cartridge needs no extra chips. It uses 3E bank switching, a common way of fitting more than 4K on a cartridge.
 
@@ -16,7 +16,9 @@ Each frame of a film becomes a picture of 96 by 116 pixels, with two colours of 
 | *Duck and Cover*, for the US government, 1951 | 512K, 17 seconds | The narrator, from the film |
 | *Gertie the Dinosaur*, Winsor McCay, 1914 | 512K, 17 seconds | *It's a Long Way to Tipperary* |
 
-This is a finished experiment. There is no converter for your own clips: each film here was set up by hand in [`films/films.json`](films/films.json), and the same way works for another. Bold shapes in few colours come out best.
+Every film but the horse also comes in a steady version, without flicker.
+
+**Your own clip.** [The page](https://film-to-atari.retroverse.studio/make.html) takes a video, shows it in four looks (bold, lines, shaded and colour), and makes a cartridge of up to 17 seconds with its own sound, a piano tune or none. The clip stays on your computer. Bold shapes in few colours come out best.
 
 ## Building it
 
@@ -37,13 +39,15 @@ make player   # after a change to src/film.asm (needs dasm)
 | [`src/film.asm`](src/film.asm) | The program on the cartridge |
 | [`src/sound.asm`](src/sound.asm) | A second one, which also plays recorded sound: the horse with hoofbeats |
 | [`src/wide.asm`](src/wide.asm) | The sharp one, 96 pixels wide with sound: the other films |
+| [`src/lines.asm`](src/lines.asm) | The steady one, without flicker |
 | [`src/film.js`](src/film.js) | Joins converted pictures, and sound, into a cartridge |
 | [`src/sound.js`](src/sound.js) | Turns sound into the console's 16 levels, and makes the hoofbeats |
 | [`tools/horse.mjs`](tools/horse.mjs) | Cuts out, converts and colours the horse |
 | [`films/films.json`](films/films.json) | For each film: where it is from, which seconds, its colours and its tune |
 | [`src/steady.js`](src/steady.js) | Turns film frames into pictures whose colours do not flicker |
+| [`src/prepare.js`](src/prepare.js), [`src/looks.js`](src/looks.js), [`src/clip-sound.js`](src/clip-sound.js) | For your own clip: cleans up the frames, sets up the four looks, and readies the sound |
 | [`src/piano.js`](src/piano.js) | Plays the tunes, and the gunshots |
-| [`site/`](site/), [`page/page.js`](page/page.js) | The web page, and the script that plays the cartridge on it |
+| [`site/`](site/), [`page/page.js`](page/page.js), [`page/make.js`](page/make.js) | The web pages, and the scripts that play the films and make one from a clip |
 | [`test/`](test/), [`tools/`](tools/) | The checks, and the scripts that build things |
 | [`JOURNAL.md`](JOURNAL.md) | What was asked, tried and decided |
 
@@ -55,20 +59,24 @@ The last 2K of the cartridge holds the program and is always there. Every other 
 
 One sample of recorded sound is written to the volume control on every second line, 7,850 a second, while the picture is being drawn. To make time for it, two lines share their colours. A picture and its sound share a 2K slice.
 
-## Two kinds of picture
+## Three kinds of picture
 
 | | Pixels | On the screen |
 | --- | --- | --- |
 | The horse | 40 × 192 | Fills it, in wide blocks. No flicker |
-| The other films | 96 × 116 | The middle 60% of the width. Flickers |
+| The other films, sharp | 96 × 116 | The middle 60% of the width. Flickers |
+| The other films, steady | 96 × 58 | The same size, with fine dark lines. No flicker |
 
 The sharp kind is drawn with the console's two sprites, three copies of each. That is only half the picture's columns, so one TV frame shows half of them and the next frame the rest, and the eye joins them. A dot is therefore seen half way between its colour and the background, and the converter chooses colours with that in mind. The web page shows the average of each two frames.
+
+The steady kind puts half of the columns on one line and the rest on the line below. The sprites move 8 pixels to and fro on every line, once with a sideways move timed to the end of the line, a trick from Andrew Towers's notes on the hardware. Every TV frame is then the same. It needs half the dots, and a column has a dark line between each two lit ones.
 
 The biggest cartridge of this kind, 512K, holds 17 seconds at 15 pictures a second.
 
 ## Credits
 
 - [MovieCart](https://github.com/lodefmode/moviecart) by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a microSD card through a small processor in the cartridge. It came first and does far more. It splits its columns between two frames, and seeing how sharp that looks is why the films here do too. None of its code is used here.
+- The steady picture rests on [Andrew Towers's TIA hardware notes](https://www.atarihq.com/danb/files/TIA_HW_Notes.txt). The four looks use Nobuyuki Otsu's way of parting light from dark (1979) and Björn Ottosson's Oklab colours (2020), and the sound filters are from Robert Bristow-Johnson's *Audio EQ Cookbook*.
 - [Bad Apple for the 2600](https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/) showed a film on an ordinary cartridge with 3E bank switching.
 - The horse is from Muybridge's *The Horse in Motion* (1878), in the public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg). The sunset colours are ours.
 - *Duck and Cover* is from the [Internet Archive](https://archive.org/details/DuckandC1951), which marks it public domain.
