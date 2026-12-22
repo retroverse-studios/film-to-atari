@@ -1,6 +1,6 @@
 // Turns a visitor's clip into a cartridge. Everything happens here in the browser: the clip is
 // never sent anywhere.
-import { buildLinesFilm, buildCellsFilm, buildWideFilm, LOT, MOST, RATE, WIDE } from '../src/film.js';
+import { buildLinesFilm, buildCellsFilm, buildSoundFilm, buildWideFilm, LOT, MOST, RATE, WIDE } from '../src/film.js';
 import { seen } from '../src/steady.js';
 import { WORK } from '../src/prepare.js';
 import { LOOKS, INKS, maker, TINTS, tint } from '../src/looks.js';
@@ -49,18 +49,19 @@ async function frame(t, id) {
   await go(t); draw(pen, wide, tall, id); const d = pen.getImageData(0, 0, wide, tall).data, f = new Uint8Array(wide * tall * 3); for (let i = 0, j = 0; j < f.length; i += 4) { f[j++] = d[i]; f[j++] = d[i + 1]; f[j++] = d[i + 2]; } return f;
 }
 const how = () => ({ detail: num('detail'), round: $('round').checked });
-const looker = (id) => (id === 'movie' ? cells({ from: [MOVIE.wide * 2, lines()], to: [MOVIE.wide, lines()], ...how() }) : maker(id, samples.map((s) => s.plain), { ...how(), ink: INKS[num('ink')], rows: steady(), film: film() }));
-// Two-tone, Colour cells and MovieCart keep the clip's colours, and can be tinted instead
+const looker = (id) => (id === 'movie' ? cells({ from: [MOVIE.wide * 2, lines()], to: [MOVIE.wide, lines()], ...how() }) : maker(id, samples.map((s) => dyed(s.plain, id)), { ...how(), ink: INKS[num('ink')], rows: steady(), film: film() }));
+// Two-tone, Colour cells, Blocks and MovieCart keep the clip's colours, and can be tinted instead
 const inked = (id) => ['bold', 'edges', 'shaded'].includes(id), dyed = (f, id) => (inked(id) ? f : tint(f, TINTS[num('tint')]));
-const plain = (id) => id !== 'cells' && id !== 'movie', steady = () => !film() && kind() === 'lines';
+const plain = (id) => !['cells', 'blocks', 'movie'].includes(id), whole = (id) => id === 'movie' || id === 'blocks', steady = () => !film() && kind() === 'lines';
 const kind = () => document.querySelector('[name=kind]:checked').value;
 // Half of the cells are lit in each TV frame
 function paint(canvas, pic, id) {
   const w = WIDE.wide;
-  if (film() || id === 'movie') { const p = id === 'movie' ? pic : spread(pic), h = p.bits.length / MOVIE.wide; dots(canvas, MOVIE.wide, h, (x, y) => seen(0, p.bits[y * MOVIE.wide + x] ? p.ink[y * MOVIE.cells + (x >> 3)] : (p.paper?.[y] ?? 0))); }
+  if (film() || id === 'movie') { const p = whole(id) ? pic : spread(pic), h = p.bits.length / MOVIE.wide; dots(canvas, MOVIE.wide, h, (x, y) => seen(0, p.bits[y * MOVIE.wide + x] ? p.ink[y * MOVIE.cells + (x >> 3)] : (p.paper?.[y] ?? 0))); }
+  else if (id === 'blocks') dots(canvas, 40, 192, (x, y) => PALETTE[(pic.bits[y * 40 + x] ? pic.ink[y] : pic.paper[y]) >> 1]);
   else if (id === 'cells') dots(canvas, w, WIDE.lines, (x, y) => seen(0, pic.bits[y * w + x] ? pic.ink[(y >> 1) * 4 + ((x >> 3) & 3)] : 0));
   else dots(canvas, w, WIDE.lines, (x, y) => { const r = y >> 1, on = pic.bits[y * w + x]; return steady() ? PALETTE[(on && ((x >> 3) & 1) === (y & 1) ? pic.ink[r] : pic.paper[r]) >> 1] : seen(pic.paper[r], on ? pic.ink[r] : pic.paper[r]); });
-  const s = id === 'movie' ? movieShape() : film() ? SHAPE / 1.2 : SHAPE; canvas.style.aspectRatio = s; canvas.style.width = `${100 * Math.min(1, s / SHAPE)}%`;
+  const s = id === 'movie' ? movieShape() : film() && id !== 'blocks' ? SHAPE / 1.2 : SHAPE; canvas.style.aspectRatio = s; canvas.style.width = `${100 * Math.min(1, s / SHAPE)}%`;
 }
 // Three moments of the clip in each look
 const cards = [...LOOKS, { id: 'movie', name: 'MovieCart', about: 'The most colour and detail. Whole film only' }].map((l) => {
@@ -72,7 +73,7 @@ const cards = [...LOOKS, { id: 'movie', name: 'MovieCart', about: 'The most colo
 $('looks').append(...cards.map((c) => c.b));
 function marks() {
   for (const c of cards) c.b.setAttribute('aria-pressed', c.id === look); $('inks').hidden = !inked(look); $('tints').hidden = inked(look); $('shapes').hidden = look !== 'movie';
-  $('ways').hidden = $('onscreen').hidden = film() || !plain(look); $('dark').hidden = film() || look !== 'cells';
+  $('ways').hidden = $('onscreen').hidden = film() || !plain(look); $('dark').hidden = film() || look !== 'cells'; $('big').hidden = film() || look !== 'blocks';
   for (const o of $('long').options) o.disabled = o.hidden = o.value > MOSTLY[out()];
   $('make').textContent = film() ? 'Make the film' : out() === 'set' ? 'Make the cartridges' : 'Make the cartridge';
 }
@@ -85,9 +86,9 @@ function note() {
 const romSize = (n) => { let k = 32; while (k < (n + 1) * 2) k *= 2; return k; };
 function looks() { for (const c of cards) samples.forEach((s, i) => { paint(c.views[i], looker(c.id)(dyed(c.id === 'movie' ? s.movie : s.plain, c.id)), c.id); }); }
 const views = [...$('yours').querySelectorAll('canvas')];
-// The three moments as they are in the clip. A film in any look but its own loses 8 dots of 96 at each side
+// The three moments as they are in the clip. A film in any look but its own and Blocks loses 8 dots of 96 at each side
 async function thumbs() {
-  const mine = ++turn, cut = film() && look !== 'movie' ? 1.2 : 1; if (busy || !clip) return;
+  const mine = ++turn, cut = film() && !whole(look) ? 1.2 : 1; if (busy || !clip) return;
   for (const [i, t] of moments().entries()) { await go(t); if (mine !== turn) return; const v = views[i], s = shape() / cut; v.style.aspectRatio = s; v.width = Math.round(v.height * s); const to = v.getContext('2d'); to.translate((v.width * (1 - cut)) / 2, 0); draw(to, v.width * cut, v.height); }
 }
 const moments = () => [0.12, 0.5, 0.88].map((p) => num('from') + long() * p);
@@ -146,6 +147,7 @@ let files = [];
 function offer(i) { const f = files[i]; $('save').href = f.at; $('save').download = f.name; $('save').textContent = `Save ${f.name} (${f.rom ? `${f.blob.size / 1024}K` : mega(f.blob.size)})`; $('done').hidden = false; [...$('parts').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
 async function choose(i) {
   offer(i); shown = { ...cast, from: cast.from + i * FULL / cast.every, long: Math.min(FULL, cast.n - i * FULL) / cast.every }; $('hold').hidden = false; $('hold').disabled = true;
+  $('screen').classList.toggle('sharp', files[i].sharp);   // these leave the edges of the screen empty, so the middle is shown larger
   try { tv ||= mount($('live')); if (going) await tv.pause(); await run(tv, files[i].rom, files[i].flickers); tv.resize(); going = true; $('hold').textContent = 'Pause'; $('hold').disabled = false; return true; } catch { $('hold').hidden = true; return false; }
 }
 $('all').onclick = async () => { for (const f of files) { Object.assign(document.createElement('a'), { href: f.at, download: f.name }).click(); await new Promise((r) => setTimeout(r, 400)); } };
@@ -169,7 +171,7 @@ function follow() {
   reel.playbackRate = Math.max(0.8, Math.min(1.25, 1 + off)); if (going && reel.paused && !reel.ended) reel.play().catch(() => {}); if (!going && !reel.paused) reel.pause();
 }
 setInterval(follow, 100);
-// On a MovieCart the picture is a band across a tall screen, and any look but its own loses 8 dots of 96 at each side
+// On a MovieCart the picture is a band across a tall screen, and any look but its own and Blocks loses 8 dots of 96 at each side
 function project() {
   if (beside && shown && !$('done').hidden) {
     const c = $('reel'), [w, h] = shown.whole ? [424, 576] : [636, 432], to = c.getContext('2d'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
@@ -187,29 +189,29 @@ async function make() {
   if (busy) { stop = true; return; }
   busy = true; stop = false; $('make').textContent = 'Stop'; $('set').disabled = $('file').disabled = $('ours').disabled = true; reel.pause(); shown = null; $('bar').hidden = false; $('done').hidden = true; for (const f of files) URL.revokeObjectURL(f.at); let note = '';
   try {
-    const n = count(), from = num('from'), every = pace(), whole = film(), kept = look, next = looker(look), kindOf = look === 'cells' ? 'cells' : steady() ? 'lines' : 'wide'; $('bar').max = n;
+    const n = count(), from = num('from'), every = pace(), all = film(), kept = look, next = looker(look), kindOf = look === 'cells' || look === 'blocks' ? look : steady() ? 'lines' : 'wide'; $('bar').max = n;
     if (tv && going && !show) await tv.pause(); show?.stop(); show = null; going = false;
-    cast = { from, every, n, whole, box: part(kept), cut: whole && kept !== 'movie' ? 1.2 : 1 };
-    const each = MOVIE.fields / every, length = n * (whole ? MOVIE.samples * each : HOLD * LOT), rate = whole ? MOVIE.rate : RATE, want = $('sound').value; let wave = null;
+    cast = { from, every, n, whole: all, box: part(kept), cut: all && !whole(kept) ? 1.2 : 1 };
+    const each = MOVIE.fields / every, length = n * (all ? MOVIE.samples * each : HOLD * LOT), rate = all ? MOVIE.rate : RATE, want = $('sound').value; let wave = null;
     say('Making the sound…'); await breathe();
     if (want === 'own') [wave, note = ''] = await ownSound(from, length, rate); else if (want !== 'none') wave = play(TUNES[want], length, rate);
     const levels = wave ? toLevels(wave) : new Uint8Array(length), pics = [], fields = [], began = performance.now(); wave = null; say('Making the pictures…');
     for (let i = 0; i < n; i++) {
-      if (stop) throw 0; const pic = next(dyed(await frame(from + i / every + 0.001, kept), kept)), p = whole && kept !== 'movie' ? spread(pic) : pic; cast.lines ??= p.bits.length / MOVIE.wide;
-      if (whole) for (let k = i * each; k < (i + 1) * each; k++) fields.push(movieField(p, levels.subarray(k * MOVIE.samples), k)); if (!whole || n < 400) pics.push(p);
+      if (stop) throw 0; const pic = next(dyed(await frame(from + i / every + 0.001, kept), kept)), p = all && !whole(kept) ? spread(pic) : pic; cast.lines ??= p.bits.length / MOVIE.wide;
+      if (all) for (let k = i * each; k < (i + 1) * each; k++) fields.push(movieField(p, levels.subarray(k * MOVIE.samples), k)); if (!all || n < 400) pics.push(p);
       $('bar').value = i + 1; if (i % 5 === 0) { const s = (performance.now() - began) / 1000; $('count').textContent = `Picture ${i + 1} of ${n}${s > 3 ? `, ${left((s / (i + 1)) * (n - i - 1))}` : ''}`; await breathe(); }
     }
-    files = []; $('screen').hidden = whole; $('theatre').hidden = !whole; $('plays').hidden = whole; $('plays-movie').hidden = !whole;
-    if (whole) files.push({ name: `${clip.name}-${kept}.mvc`, blob: new Blob(fields, { type: 'application/octet-stream' }) });
+    files = []; $('screen').hidden = all; $('theatre').hidden = !all; $('plays').hidden = all; $('plays-movie').hidden = !all;
+    if (all) files.push({ name: `${clip.name}-${kept}.mvc`, blob: new Blob(fields, { type: 'application/octet-stream' }) });
     else for (let a = 0, k = 1; a < n; a += FULL, k++) {
-      const rom = { cells: buildCellsFilm, lines: buildLinesFilm, wide: buildWideFilm }[kindOf](pics.slice(a, a + FULL), levels.subarray(a * HOLD * LOT, (a + FULL) * HOLD * LOT), { hold: HOLD });
-      files.push({ name: `${clip.name}-${kept}${kindOf === 'lines' ? '-steady' : ''}${n > FULL ? `-${String(k).padStart(2, '0')}` : ''}.bin`, blob: new Blob([rom], { type: 'application/octet-stream' }), rom, flickers: kindOf !== 'lines' });
+      const rom = { blocks: buildSoundFilm, cells: buildCellsFilm, lines: buildLinesFilm, wide: buildWideFilm }[kindOf](pics.slice(a, a + FULL), levels.subarray(a * HOLD * LOT, (a + FULL) * HOLD * LOT), { hold: HOLD });
+      files.push({ name: `${clip.name}-${kept}${kindOf === 'lines' ? '-steady' : ''}${n > FULL ? `-${String(k).padStart(2, '0')}` : ''}.bin`, blob: new Blob([rom], { type: 'application/octet-stream' }), rom, flickers: kindOf !== 'lines' && kindOf !== 'blocks', sharp: kindOf !== 'blocks' });
     }
     for (const f of files) f.at = URL.createObjectURL(f.blob);
-    $('yourfilm').textContent = whole ? 'Your film' : files.length > 1 ? 'Your cartridges' : 'Your cartridge'; $('parts').hidden = $('all').hidden = files.length < 2; $('all').textContent = `Save all ${files.length}`;
+    $('yourfilm').textContent = all ? 'Your film' : files.length > 1 ? 'Your cartridges' : 'Your cartridge'; $('parts').hidden = $('all').hidden = files.length < 2; $('all').textContent = `Save all ${files.length}`;
     $('parts').replaceChildren(...files.map((f, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `Part ${i + 1}`; b.onclick = () => choose(i); return b; }));
-    window.made = { pics, levels, kind: whole ? 'film' : kindOf, names: files.map((f) => f.name), each };   // for tools/test-make.mjs
-    if (whole) { offer(0); shown = { ...cast, long: n / every }; show = theatre($('stage'), fields, levels, () => ($('mute').getAttribute('aria-pressed') === 'true' ? LOUD / 2 : 0)); going = true; $('hold').hidden = false; $('hold').textContent = 'Pause'; } else if (!(await choose(0))) note += ' The emulator could not play it here, but you can save it and play it in Stella.';
+    window.made = { pics, levels, kind: all ? 'film' : kindOf, names: files.map((f) => f.name), each };   // for tools/test-make.mjs
+    if (all) { offer(0); shown = { ...cast, long: n / every }; show = theatre($('stage'), fields, levels, () => ($('mute').getAttribute('aria-pressed') === 'true' ? LOUD / 2 : 0)); going = true; $('hold').hidden = false; $('hold').textContent = 'Pause'; } else if (!(await choose(0))) note += ' The emulator could not play it here, but you can save it and play it in Stella.';
     pair(); say(''); $('result').textContent = `${n} pictures, ${(n / every).toFixed(1)} seconds. ${note}`;
     $('done').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   } catch (e) { say(e ? `That did not work: ${e.message}.` : 'Stopped.', !!e); }

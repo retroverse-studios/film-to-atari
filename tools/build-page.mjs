@@ -18,7 +18,8 @@ const list = []; for (const p of PROGRAMME) {
   const sharp = p.id !== 'horse', [w, h] = sharp ? [96, 116] : [40, 192], each = w * h * 3, n = { horse: 6, dance: 40, moon: 215, train: 17, fantasmagorie: 98, gertie: 38, duck: 60, bunny: 30 }[p.id], still = n * each;
   run('magick', ['-size', `${w}x${h}`, '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '384x264!', '-strip', `site/img/${p.id}.png`], { input: fs.readFileSync(`build/${sharp ? p.id : 'horse-gallop'}.rgb`).subarray(still, still + each) });
   if (p.id === 'bunny') for (const id of ['bunny-edges', 'bunny-cells']) run('magick', ['-size', `${w}x${h}`, '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '384x264!', '-strip', `site/img/${id}.png`], { input: fs.readFileSync(`build/${id}.rgb`).subarray(still, still + each) });
-  if (p.id === 'bunny') {                                  // and two more for compare.html
+  if (p.id === 'bunny') {                                  // and three more for compare.html
+    run('magick', ['-size', '40x192', '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '384x264!', '-strip', 'site/img/bunny-blocks.png'], { input: fs.readFileSync('build/bunny-blocks.rgb').subarray(n * 40 * 192 * 3, (n + 1) * 40 * 192 * 3) });
     run('magick', ['-size', `${w}x${h}`, '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '384x464!', '-resize', '384x264!', '-strip', 'site/img/bunny-steady.png'], { input: fs.readFileSync('build/bunny-steady.rgb').subarray(still, still + each) });
     const m = await movieFrame(f, n); run('magick', ['-size', '80x192', '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '320x384!', '-filter', 'box', '-resize', '283x384!', '-strip', 'site/img/bunny-moviecart-tall.png'], { input: Buffer.from(Array.from(m.bits, (b, i) => seen(0, b ? m.ink[Math.floor(i / 80) * 10 + ((i % 80) >> 3)] : 0)).flat()) });
   }

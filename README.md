@@ -17,11 +17,11 @@ Each frame of a film becomes a picture of 96 by 116 pixels, with two colours of 
 | *Gertie the Dinosaur*, Winsor McCay, 1914 | 512K, 17 seconds | *It's a Long Way to Tipperary* |
 | *Big Buck Bunny*, Blender Foundation, 2008 | 256K, 8 seconds | The film's own music |
 
-Every film but the horse comes in each look that the page offers for your own clip: bold, edges, two-tone, shaded and colour cells, set up as that page does it. Each opens with the look that suits it best, which also comes steady, without flicker. Each is also a file for MovieCart. The page shows the original film beside each of them, in step.
+Every film but the horse comes in the looks bold, edges, two-tone, shaded and colour cells, set up as the page for your own clip does it. That page also offers blocks. Each opens with the look that suits it best, which also comes steady, without flicker. Each is also a file for MovieCart. The page shows the original film beside each of them, in step.
 
-**Your own clip.** [The page](https://film-to-atari.retroverse.studio/make.html) takes a video, shows it in six looks (bold, edges, two-tone, shaded, colour cells and MovieCart), and adds its own sound, a piano tune or none. From any of the first five it makes one cartridge of up to 17 seconds, a set of cartridges of up to 5 minutes in all, or a whole film. A whole film can be 10 minutes long. It is a MovieCart file (`.mvc`), to play in Stella or on a [MovieCart](https://github.com/lodefmode/moviecart). The sixth look, with the most colour and detail, is only for whole films. The clip stays on your computer. Bold shapes in few colours come out best. The page can play your clip beside the result, in step with it.
+**Your own clip.** [The page](https://film-to-atari.retroverse.studio/make.html) takes a video, shows it in seven looks (bold, edges, two-tone, shaded, colour cells, blocks and MovieCart), and adds its own sound, a piano tune or none. From any of the first six it makes one cartridge of up to 17 seconds, a set of cartridges of up to 5 minutes in all, or a whole film. A whole film can be 10 minutes long. It is a MovieCart file (`.mvc`), to play in Stella or on a [MovieCart](https://github.com/lodefmode/moviecart). The seventh look, with the most colour and detail, is only for whole films. The clip stays on your computer. Bold shapes in few colours come out best. The page can play your clip beside the result, in step with it.
 
-**[The ways compared](COMPARE.md):** sharp, steady, colour cells and MovieCart side by side, and why they differ.
+**[The ways compared](COMPARE.md):** blocks, sharp, steady, colour cells and MovieCart side by side, and why they differ.
 
 ## Building it
 
@@ -40,11 +40,12 @@ make player   # after a change to src/film.asm (needs dasm)
 | Path | What it is |
 | --- | --- |
 | [`src/film.asm`](src/film.asm) | The program on the cartridge |
-| [`src/sound.asm`](src/sound.asm) | A second one, which also plays recorded sound: the horse with hoofbeats |
+| [`src/sound.asm`](src/sound.asm) | A second one, which also plays recorded sound: the horse with hoofbeats, and blocks |
 | [`src/wide.asm`](src/wide.asm) | The sharp one, 96 pixels wide with sound: the other films |
 | [`src/lines.asm`](src/lines.asm) | The steady one, without flicker |
 | [`src/cells.asm`](src/cells.asm) | Colour cells: the sharp one, with four colours on every two lines |
 | [`src/cells.js`](src/cells.js) | The looks edges, two-tone and colour cells, and the pictures in a MovieCart file |
+| [`src/blocks.js`](src/blocks.js) | The look blocks |
 | [`src/moviecart.js`](src/moviecart.js) | Writes MovieCart files |
 | [`src/film.js`](src/film.js) | Joins converted pictures, and sound, into a cartridge |
 | [`src/sound.js`](src/sound.js) | Turns sound into the console's 16 levels, and makes the hoofbeats |
@@ -71,7 +72,7 @@ One sample of recorded sound is written to the volume control on every second li
 
 | | Pixels | On the screen |
 | --- | --- | --- |
-| The horse | 40 × 192 | Fills it, in wide blocks. No flicker |
+| The horse, and blocks | 40 × 192 | Fills it, in wide blocks. No flicker |
 | The other films, sharp | 96 × 116 | The middle 60% of the width. Flickers |
 | The other films, steady | 96 × 58 | The same size, with fine dark lines. No flicker |
 | Colour cells | 96 × 108, four colours on every two lines | The same width. Flickers |

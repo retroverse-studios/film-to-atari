@@ -28,10 +28,10 @@ function frames(file, film, scale, format, size, rate = PER_SECOND) {
     return Array.from({ length: Math.floor(all.length / size) }, (_, i) => new Uint8Array(all.subarray(i * size, (i + 1) * size)));
   });
 }
-// Every film comes in each look of the page for your own clips, set up as that page does it. In films/films.json,
+// Every film comes in each look of the page for your own clips but Blocks, set up as that page does it. In films/films.json,
 // how: the look it opens with, and the one that also comes steady. ink: the page's name for the colours of
 // bold, edges and shaded
-export const ALSO = LOOKS.map((l) => l.id);
+export const ALSO = LOOKS.map((l) => l.id).filter((id) => id !== 'blocks');
 // kind: 'wide', 'lines' (steady) or 'cells'
 export async function pictures(film, kind = 'wide', how = film.how) {
   const all = frames(await source(film), film, `${WORK.wide}:${WORK.lines}:flags=area`, 'rgb24', WORK.wide * WORK.lines * 3);

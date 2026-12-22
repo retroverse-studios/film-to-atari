@@ -42,13 +42,13 @@ async function make(name, size, file, how) {
   try {
     await c.choose(file); ok(await ready(c), t + 'the clip opens'); await how.before?.(c, t); await settle(c);
     const sums = await c.js(`[...document.querySelectorAll('#looks button')].map((b)=>[...b.querySelectorAll('canvas')].map((v)=>v.toDataURL().length+v.toDataURL().slice(-60)).join())`);
-    ok(new Set(sums).size === 6, t + 'the six looks differ');
+    ok(new Set(sums).size === 7, t + 'the seven looks differ');
     await c.js('document.getElementById("make").click()'); ok(await c.until('window.made && document.getElementById("done").hidden === false', 60000), t + 'it makes a cartridge');
     const made = await c.js('({pics:made.pics.map((p)=>({ink:[...p.ink],paper:[...(p.paper??[])],bits:[...p.bits].join("")})),levels:[...made.levels],kind:made.kind,names:made.names,say:document.getElementById("result").textContent})');
     const all = made.names.length > 1; await c.js(`document.getElementById("${all ? 'all' : 'save'}").click()`); const pics = made.pics.map((p) => ({ ...p, bits: Uint8Array.from(p.bits, Number) })), levels = Uint8Array.from(made.levels), EACH = 4 * 131;
     for (const [k, file] of made.names.entries()) {
       const saved = path.join(c.saved, file), mine = pics.slice(k * 254, (k + 1) * 254); for (let i = 0; i < 200 && !fs.existsSync(saved); i++) await c.wait(100); await c.wait(200);
-      const rom = new Uint8Array(fs.readFileSync(saved)); let r = null; try { r = await watchWide(rom, mine, levels.slice(k * 254 * EACH, (k * 254 + mine.length) * EACH), 4, 4, made.kind); } catch (e) { console.log(e.message); }
+      const rom = new Uint8Array(fs.readFileSync(saved)); let r = null; try { r = await watchWide(rom, mine, levels.slice(k * 254 * EACH, (k * 254 + mine.length) * EACH), 4, made.kind === 'blocks' ? 48 : 4, made.kind); } catch (e) { console.log(e.message); }
       ok(r, `${t}${file}, ${rom.length / 1024}K, plays right in the emulator (${mine.length} pictures)`);
     }
     how.after?.(made, pics, t); if (all) { await c.js('document.querySelector("#parts button:last-child").click()'); ok(await c.until(`document.getElementById("save").download === ${JSON.stringify(made.names.at(-1))} && document.querySelector("#parts button:last-child").getAttribute("aria-pressed") === "true" && !document.getElementById("hold").disabled`, 15000), t + 'another part can be chosen'); }
@@ -76,7 +76,7 @@ async function movie(name, size, file, look, shape) {
     }
     ok(!wrong && lit > 1000, `${t}${made.name}, ${made.bits.length} pictures, every dot and sample is in the file (${wrong} wrong)`);
     const now = () => c.js('document.getElementById("stage").toDataURL()'), a = await now(); await c.wait(700); ok(a !== await now(), t + 'it plays on the page');
-    await beside(c, t, 'stage', 140 / (360 * (look !== 'movie' ? 1.218 : shape === 'wide' ? 1.473 : 0.736))); ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll with it');
+    await beside(c, t, 'stage', 140 / (360 * (look === 'blocks' ? 1.473 : look !== 'movie' ? 1.218 : shape === 'wide' ? 1.473 : 0.736))); ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll with it');
     await c.js('document.getElementById("hold").click()'); await c.wait(300); const h = await now(); await c.wait(400); ok(h === await now(), t + 'Pause holds it');
     ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll'); ok(!c.errors.length, t + 'no errors ' + c.errors.join(' ')); return made;
   } finally { await c.close(); }
@@ -110,6 +110,8 @@ try {
       movie('phone, whole film, two-tone', PHONE, clip('two.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), 'two-tone'),
       movie('desk, whole film, cells', DESK, clip('many.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an'), 'cells'),
       make('desk, MP4, a set', DESK, ball(20, 'set.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), { before: async (c) => { await set(c, 'several'); await settle(c); await set(c, 'long', '30'); await settle(c); await c.js('document.querySelector("#looks [data-id=edges]").click()'); }, after(m, _, t) { ok(m.names.join() === 'set-edges-01.bin,set-edges-02.bin', t + 'two parts'); } }),
+      make('phone, MP4, blocks', PHONE, clip('big.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), { before: async (c, t) => { await set(c, 'long', '2'); await settle(c); await c.js('document.querySelector("#looks [data-id=blocks]").click()'); ok(await c.js('document.getElementById("ways").hidden && !document.getElementById("big").hidden'), t + 'no choice of sharp or steady'); }, after(m, pics, t) { ok(m.kind === 'blocks' && m.names[0] === 'big-blocks.bin' && pics[0].bits.length === 40 * 192, t + 'the blocks kind'); ok(pics.every((p) => [...p.ink, ...p.paper].every((v) => v < 16)), t + 'a grey clip stays grey'); } }),
+      movie('desk, whole film, blocks', DESK, clip('bigfilm.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an'), 'blocks'),
       movie('desk, MovieCart, wide', DESK, clip('wide.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an'), 'movie', 'wide'),
     ]);
   }

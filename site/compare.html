@@ -30,6 +30,10 @@
 <td><strong>The film.</strong> <em>Big Buck Bunny</em></td>
 </tr>
 <tr>
+<td><img src="img/bunny-blocks.png" alt="The rabbit in wide grey blocks under a blue sky" /></td>
+<td><strong>Blocks.</strong> The console's own way to draw a background: 40 wide blocks on a line, with two colours</td>
+</tr>
+<tr>
 <td><img src="img/bunny.png" alt="The rabbit in light and dark bands of colour" /></td>
 <td><strong>Two-tone, sharp.</strong> One light and one dark colour on each pair of lines</td>
 </tr>
@@ -52,13 +56,14 @@
 </tbody>
 </table>
 <h2 id="a-look-and-a-player-are-two-things">A look and a player are two things</h2>
-<p>A <strong>look</strong> is how a frame is turned into dots and colours: bold, edges, two-tone or shaded. A <strong>player</strong> is the program that puts them on the screen. The first three players below run on an ordinary cartridge. MovieCart brings its own hardware.</p>
-<div class="across" tabindex="0" role="region" aria-label="The four ways compared">
+<p>A <strong>look</strong> is how a frame is turned into dots and colours: bold, edges, two-tone or shaded. A <strong>player</strong> is the program that puts them on the screen. The first four players below run on an ordinary cartridge. Blocks is a look and a player in one, and so is colour cells. MovieCart brings its own hardware.</p>
+<div class="across" tabindex="0" role="region" aria-label="The five ways compared">
 
 <table>
 <thead>
 <tr>
 <th>What</th>
+<th>Blocks</th>
 <th>Sharp</th>
 <th>Steady</th>
 <th>Colour cells</th>
@@ -71,6 +76,7 @@
 <td>No</td>
 <td>No</td>
 <td>No</td>
+<td>No</td>
 <td>Yes</td>
 </tr>
 <tr>
@@ -78,10 +84,12 @@
 <td>The 6507</td>
 <td>The 6507</td>
 <td>The 6507</td>
+<td>The 6507</td>
 <td>The cartridge's processor</td>
 </tr>
 <tr>
 <td>Dots</td>
+<td>40 × 192, each four times as wide</td>
 <td>96 × 116</td>
 <td>96 × 58</td>
 <td>96 × 108</td>
@@ -91,11 +99,13 @@
 <td>Colours</td>
 <td>Two on each pair of lines</td>
 <td>Two on each pair of lines</td>
+<td>Two on each pair of lines</td>
 <td>Four on each pair of lines, on black</td>
 <td>One for every 8 dots of a line</td>
 </tr>
 <tr>
 <td>Blocks of 8 dots drawn on a line</td>
+<td>The whole line</td>
 <td>6 of 12</td>
 <td>6 of 12</td>
 <td>6 of 12</td>
@@ -103,6 +113,7 @@
 </tr>
 <tr>
 <td>Each dot is lit</td>
+<td>In every frame</td>
 <td>In every other TV frame</td>
 <td>In every frame, on one line of two</td>
 <td>In every other TV frame</td>
@@ -110,6 +121,7 @@
 </tr>
 <tr>
 <td>Flicker</td>
+<td>None</td>
 <td>Some</td>
 <td>None</td>
 <td>Some</td>
@@ -120,6 +132,7 @@
 <td>15</td>
 <td>15</td>
 <td>15</td>
+<td>15</td>
 <td>Up to 30 in our files</td>
 </tr>
 <tr>
@@ -127,10 +140,12 @@
 <td>About 7,850</td>
 <td>About 7,850</td>
 <td>About 7,850</td>
+<td>About 7,850</td>
 <td>About 15,700</td>
 </tr>
 <tr>
 <td>Longest</td>
+<td>17 seconds</td>
 <td>17 seconds in 512K</td>
 <td>17 seconds</td>
 <td>17 seconds</td>
@@ -141,16 +156,20 @@
 <td><code>.bin</code></td>
 <td><code>.bin</code></td>
 <td><code>.bin</code></td>
+<td><code>.bin</code></td>
 <td><code>.mvc</code></td>
 </tr>
 </tbody>
 </table>
 </div>
 
-<p>The horse has a player of its own, with 40 × 192 wide blocks that fill the screen.</p>
+<p>The horse is in blocks too. Its colours were chosen by hand, and its silent version has a colour change on every line.</p>
+<h2 id="what-blocks-shows">What blocks shows</h2>
+<p>The TIA has a background of 40 wide blocks, called the playfield, and most games of the time drew their walls and mazes with it. It fills the screen and it does not flicker, as every TV frame is the same. But 40 blocks is less than half of the 96 dots that the sprites give. Thin lines are lost, and so are most faces. A big simple shape, such as the moon or the dancer, still reads well.</p>
+<p>That is why the other looks use the sprites. They give up the edges of the screen, and most of them flicker, to get finer dots. You can choose blocks for <a href="https://film-to-atari.retroverse.studio/make.html">your own clip</a>. The films on the front page do not come in it, except the horse. A clip in black and white keeps to greys, or to the tint you choose.</p>
 <h2 id="what-they-share">What they share</h2>
 <ul>
-<li>They draw half of the picture at a time and leave your eye to join the parts.</li>
+<li>All but blocks draw half of the picture at a time and leave your eye to join the parts.</li>
 <li>They play a recording by setting the TIA's volume thousands of times a second. It has 16 levels.</li>
 <li>They can carry a clip's own sound, speech included.</li>
 </ul>
@@ -217,6 +236,11 @@
 </thead>
 <tbody>
 <tr>
+<td>Blocks</td>
+<td>No</td>
+<td>Yes, always</td>
+</tr>
+<tr>
 <td>Bold, edges, two-tone, shaded</td>
 <td>Yes</td>
 <td>Yes</td>
@@ -239,15 +263,15 @@
 <h2 id="which-to-choose">Which to choose</h2>
 <ul>
 <li><strong>To run on the console with no extra chip:</strong> sharp, steady or colour cells. Two-tone suits most films, and edges suits drawings.</li>
-<li><strong>If flicker bothers you:</strong> steady, with any look but colour cells.</li>
+<li><strong>If flicker bothers you:</strong> steady, with any look but colour cells. Or blocks, for big simple shapes that fill the screen.</li>
 <li><strong>For the most colours on an ordinary cartridge:</strong> colour cells.</li>
 <li><strong>For a whole film, or the best picture:</strong> MovieCart's own look. It needs Stella or a MovieCart.</li>
 </ul>
 <p>Any look can be saved as a whole film. The file is then a MovieCart file, as an ordinary cartridge file stops at 512K. <a href="https://film-to-atari.retroverse.studio/make.html">Try them on your own clip</a>.</p>
 <h2 id="where-to-read-more">Where to read more</h2>
 <ul>
-<li>The players: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/wide.asm"><code>src/wide.asm</code></a> is sharp, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/lines.asm"><code>src/lines.asm</code></a> steady and <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/cells.asm"><code>src/cells.asm</code></a> colour cells. Every tick is counted in the comments.</li>
-<li>The looks: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/looks.js"><code>src/looks.js</code></a>, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/steady.js"><code>src/steady.js</code></a> and <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/cells.js"><code>src/cells.js</code></a>.</li>
+<li>The players: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/wide.asm"><code>src/wide.asm</code></a> is sharp, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/lines.asm"><code>src/lines.asm</code></a> steady, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/cells.asm"><code>src/cells.asm</code></a> colour cells and <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/sound.asm"><code>src/sound.asm</code></a> blocks. Every tick is counted in the comments.</li>
+<li>The looks: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/looks.js"><code>src/looks.js</code></a>, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/steady.js"><code>src/steady.js</code></a>, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/cells.js"><code>src/cells.js</code></a> and <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/blocks.js"><code>src/blocks.js</code></a>.</li>
 <li>The layout of a MovieCart file: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/moviecart.js"><code>src/moviecart.js</code></a>.</li>
 <li><a href="https://github.com/lodefmode/moviecart">MovieCart</a> itself, and <a href="methods.html">whose methods the looks use</a>.</li>
 </ul>

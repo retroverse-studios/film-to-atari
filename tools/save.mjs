@@ -26,7 +26,7 @@ const lined = (p) => Buffer.from(Array.from(p.bits, (b, i) => { const y = Math.f
 const celled = (p) => Buffer.from(Array.from(p.bits, (b, i) => seen(0, b ? p.ink[Math.floor(i / 192) * 4 + (((i % WIDE.wide) >> 3) & 3)] : 0)).flat());
 
 export function save(name, pics, levels, kind = 'wide') {
-  const sharp = pics[0].kind !== 'full', rom = kind === 'lines' ? buildLinesFilm(pics, levels, { hold: HOLD }) : kind === 'cells' ? buildCellsFilm(pics, levels, { hold: HOLD }) : sharp ? buildWideFilm(pics, levels, { hold: HOLD }) : buildSoundFilm(pics, levels, { hold: HORSE });
+  const sharp = pics[0].kind !== 'full', rom = kind === 'lines' ? buildLinesFilm(pics, levels, { hold: HOLD }) : kind === 'cells' ? buildCellsFilm(pics, levels, { hold: HOLD }) : sharp ? buildWideFilm(pics, levels, { hold: HOLD }) : buildSoundFilm(pics, levels, { hold: kind === 'blocks' ? HOLD : HORSE });
   fs.mkdirSync('build', { recursive: true });
   fs.writeFileSync(`build/${name}.bin`, rom); wav(levels, `build/${name}.wav`); fs.writeFileSync(`build/${name}.rgb`, Buffer.concat(pics.map(kind === 'lines' ? lined : kind === 'cells' ? celled : sharp ? dots : blocks)));
   if (sharp) fs.writeFileSync(`build/${name}.json`, JSON.stringify(pics.map((p) => [p.paper ?? [], p.ink, p.bits].map((l) => Buffer.from(l).toString('base64')))));

@@ -8,7 +8,7 @@ We wanted to get closer to MovieCart. It sends the console about 150K a second f
 
 Bold shapes in few colours work best: the turtle, the dinosaur, the outlaw, the horse. Grain and fine shading get lost, so most of the work is preparing a film before it is converted.
 
-The page for [your own clips](https://film-to-atari.retroverse.studio/make.html) comes from that. It shows your clip in six looks, because no one look suits every film.
+The page for [your own clips](https://film-to-atari.retroverse.studio/make.html) comes from that. It shows your clip in seven looks, because no one look suits every film.
 
 A look is one choice and what to make from it is another: one cartridge, a set of cartridges for a longer clip, or a whole film of up to 10 minutes. A whole film is a MovieCart file. It plays in Stella, or on a MovieCart, but not from an ordinary cartridge.
 

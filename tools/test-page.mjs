@@ -147,7 +147,7 @@ async function visit(name, size) {
     await press(); await c.wait(300); const on = new Set(); for (let i = 0; i < 6; i++) { on.add((await screen(c))[0]); await c.wait(70); } ok(on.size > 1, name + ': Play carries on');
     ok(await c.js('[...document.images].every((i) => i.closest("[hidden]") || (i.complete && i.naturalWidth))'), name + ': every picture loads');
     ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), name + ': no sideways scroll');
-    for (const h of new Set(await c.js('[...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")).filter((h) => !/^https?:/.test(h))'))) ok(h[0] === '#' ? await c.js(`!!document.querySelector(${JSON.stringify(h)})`) : fs.existsSync(path.join('site', h)), `${name}: link ${h}`);
+    for (const h of new Set(await c.js('[...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")).filter((h) => !/^https?:/.test(h))'))) ok(h[0] === '#' ? await c.js(`!!document.querySelector(${JSON.stringify(h)})`) : (([file, part]) => fs.existsSync(path.join('site', file)) && (!part || fs.readFileSync(path.join('site', file), 'utf8').includes(`id="${part}"`)))(h.split('#')), `${name}: link ${h}`);
     ok(c.asked.every((u) => u.startsWith(home) || /^(data|blob):/.test(u)), name + ': nothing asked for outside'); ok(!c.errors.length, name + ': no errors ' + c.errors.join(' '));
   } finally { await c.close(); }
 }

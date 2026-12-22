@@ -18,6 +18,7 @@ A sprite is 8 dots wide and has one colour at a time. All the films here but the
 | | |
 | --- | --- |
 | ![The rabbit in the film](site/img/bunny-film.jpg) | **The film.** *Big Buck Bunny* |
+| ![The rabbit in wide grey blocks under a blue sky](site/img/bunny-blocks.png) | **Blocks.** The console's own way to draw a background: 40 wide blocks on a line, with two colours |
 | ![The rabbit in light and dark bands of colour](site/img/bunny.png) | **Two-tone, sharp.** One light and one dark colour on each pair of lines |
 | ![The same with fine dark lines](site/img/bunny-steady.png) | **Two-tone, steady.** The same colours, with no flicker |
 | ![Only the outlines of the rabbit](site/img/bunny-edges.png) | **Edges, sharp.** Only the outlines |
@@ -26,31 +27,37 @@ A sprite is 8 dots wide and has one colour at a time. All the films here but the
 
 ## A look and a player are two things
 
-A **look** is how a frame is turned into dots and colours: bold, edges, two-tone or shaded. A **player** is the program that puts them on the screen. The first three players below run on an ordinary cartridge. MovieCart brings its own hardware.
+A **look** is how a frame is turned into dots and colours: bold, edges, two-tone or shaded. A **player** is the program that puts them on the screen. The first four players below run on an ordinary cartridge. Blocks is a look and a player in one, and so is colour cells. MovieCart brings its own hardware.
 
-<div class="across" tabindex="0" role="region" aria-label="The four ways compared">
+<div class="across" tabindex="0" role="region" aria-label="The five ways compared">
 
-| What | Sharp | Steady | Colour cells | MovieCart |
-| --- | --- | --- | --- | --- |
-| Extra chip in the cartridge | No | No | No | Yes |
-| Who fetches the numbers | The 6507 | The 6507 | The 6507 | The cartridge's processor |
-| Dots | 96 × 116 | 96 × 58 | 96 × 108 | 80 × 192 |
-| Colours | Two on each pair of lines | Two on each pair of lines | Four on each pair of lines, on black | One for every 8 dots of a line |
-| Blocks of 8 dots drawn on a line | 6 of 12 | 6 of 12 | 6 of 12 | 5 of 10 |
-| Each dot is lit | In every other TV frame | In every frame, on one line of two | In every other TV frame | In every other frame |
-| Flicker | Some | None | Some | Some |
-| New pictures a second | 15 | 15 | 15 | Up to 30 in our files |
-| Sound samples a second | About 7,850 | About 7,850 | About 7,850 | About 15,700 |
-| Longest | 17 seconds in 512K | 17 seconds | 17 seconds | A full-length film |
-| File | `.bin` | `.bin` | `.bin` | `.mvc` |
+| What | Blocks | Sharp | Steady | Colour cells | MovieCart |
+| --- | --- | --- | --- | --- | --- |
+| Extra chip in the cartridge | No | No | No | No | Yes |
+| Who fetches the numbers | The 6507 | The 6507 | The 6507 | The 6507 | The cartridge's processor |
+| Dots | 40 × 192, each four times as wide | 96 × 116 | 96 × 58 | 96 × 108 | 80 × 192 |
+| Colours | Two on each pair of lines | Two on each pair of lines | Two on each pair of lines | Four on each pair of lines, on black | One for every 8 dots of a line |
+| Blocks of 8 dots drawn on a line | The whole line | 6 of 12 | 6 of 12 | 6 of 12 | 5 of 10 |
+| Each dot is lit | In every frame | In every other TV frame | In every frame, on one line of two | In every other TV frame | In every other frame |
+| Flicker | None | Some | None | Some | Some |
+| New pictures a second | 15 | 15 | 15 | 15 | Up to 30 in our files |
+| Sound samples a second | About 7,850 | About 7,850 | About 7,850 | About 7,850 | About 15,700 |
+| Longest | 17 seconds | 17 seconds in 512K | 17 seconds | 17 seconds | A full-length film |
+| File | `.bin` | `.bin` | `.bin` | `.bin` | `.mvc` |
 
 </div>
 
-The horse has a player of its own, with 40 × 192 wide blocks that fill the screen.
+The horse is in blocks too. Its colours were chosen by hand, and its silent version has a colour change on every line.
+
+## What blocks shows
+
+The TIA has a background of 40 wide blocks, called the playfield, and most games of the time drew their walls and mazes with it. It fills the screen and it does not flicker, as every TV frame is the same. But 40 blocks is less than half of the 96 dots that the sprites give. Thin lines are lost, and so are most faces. A big simple shape, such as the moon or the dancer, still reads well.
+
+That is why the other looks use the sprites. They give up the edges of the screen, and most of them flicker, to get finer dots. You can choose blocks for [your own clip](https://film-to-atari.retroverse.studio/make.html). The films on the front page do not come in it, except the horse. A clip in black and white keeps to greys, or to the tint you choose.
 
 ## What they share
 
-- They draw half of the picture at a time and leave your eye to join the parts.
+- All but blocks draw half of the picture at a time and leave your eye to join the parts.
 - They play a recording by setting the TIA's volume thousands of times a second. It has 16 levels.
 - They can carry a clip's own sound, speech included.
 
@@ -103,6 +110,7 @@ The routine began in a web page demo from another session with a generative AI m
 
 | Look | Sharp, flickers | Steady, no flicker |
 | --- | --- | --- |
+| Blocks | No | Yes, always |
 | Bold, edges, two-tone, shaded | Yes | Yes |
 | Colour cells | Yes | No |
 | MovieCart, and any look saved as a whole film | Yes | No |
@@ -116,7 +124,7 @@ Each film but the horse can also be saved as a MovieCart file. Those have 96 lin
 ## Which to choose
 
 - **To run on the console with no extra chip:** sharp, steady or colour cells. Two-tone suits most films, and edges suits drawings.
-- **If flicker bothers you:** steady, with any look but colour cells.
+- **If flicker bothers you:** steady, with any look but colour cells. Or blocks, for big simple shapes that fill the screen.
 - **For the most colours on an ordinary cartridge:** colour cells.
 - **For a whole film, or the best picture:** MovieCart's own look. It needs Stella or a MovieCart.
 
@@ -124,7 +132,7 @@ Any look can be saved as a whole film. The file is then a MovieCart file, as an 
 
 ## Where to read more
 
-- The players: [`src/wide.asm`](src/wide.asm) is sharp, [`src/lines.asm`](src/lines.asm) steady and [`src/cells.asm`](src/cells.asm) colour cells. Every tick is counted in the comments.
-- The looks: [`src/looks.js`](src/looks.js), [`src/steady.js`](src/steady.js) and [`src/cells.js`](src/cells.js).
+- The players: [`src/wide.asm`](src/wide.asm) is sharp, [`src/lines.asm`](src/lines.asm) steady, [`src/cells.asm`](src/cells.asm) colour cells and [`src/sound.asm`](src/sound.asm) blocks. Every tick is counted in the comments.
+- The looks: [`src/looks.js`](src/looks.js), [`src/steady.js`](src/steady.js), [`src/cells.js`](src/cells.js) and [`src/blocks.js`](src/blocks.js).
 - The layout of a MovieCart file: [`src/moviecart.js`](src/moviecart.js).
 - [MovieCart](https://github.com/lodefmode/moviecart) itself, and [whose methods the looks use](METHODS.md).

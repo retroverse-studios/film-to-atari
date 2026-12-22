@@ -1,9 +1,10 @@
 // The looks the web page offers for a clip, and how each sets itself up from a few of the clip's
 // frames. setUp() is for bold and shaded: { prepare: for prepare.js, look: for steady.js }. The
-// others are in cells.js. maker() gives any of them as a function from frame to picture.
+// others are in cells.js and blocks.js. maker() gives any of them as a function from frame to picture.
 import { greyOf, preparer, WORK } from './prepare.js';
 import { steadier } from './steady.js';
 import { cells, edges, sharedCells, twoTone } from './cells.js';
+import { blocks } from './blocks.js';
 import { CELLS, WIDE } from './film.js';
 
 export const LOOKS = [
@@ -12,6 +13,7 @@ export const LOOKS = [
   { id: 'two-tone', name: 'Two-tone', about: 'The clip’s own light and dark colour on each line' },
   { id: 'shaded', name: 'Shaded', about: 'One colour, with dots for the tones between' },
   { id: 'cells', name: 'Colour cells', about: 'Many colours, after MovieCart' },
+  { id: 'blocks', name: 'Blocks', about: 'Big and plain, fills the screen, never flickers' },
 ];
 // Colours to choose from: [name, paper, ink], the console's own numbers
 export const INKS = [['Green on black', 0, 204], ['Yellow on black', 0, 30], ['White on black', 0, 14], ['Orange on black', 0, 42], ['Blue on black', 0, 156], ['Yellow on blue', 130, 30], ['Black on cream', 254, 240]];
@@ -48,12 +50,13 @@ export function setUp(id, samples, { detail = 0, ink = INKS[0], round = false } 
   return { prepare: { grey: true, clean: true, negate: round }, look: { ...tones, ...(round ? { black: 1 - white + 0.05, white: 1.02 - black } : {}), ink: dot >> 4, paper: dot >> 4, sky: [paper] } };
 }
 
-// frame of 192 x 232 pixels of RGB in, picture out, for buildWideFilm() or, for cells, buildCellsFilm().
+// frame of 192 x 232 pixels of RGB in, picture out, for buildWideFilm() or, for cells, buildCellsFilm(), or for blocks, buildSoundFilm().
 // rows: true for buildLinesFilm(). film: true for a MovieCart file, which can give every cell its own colour
 export function maker(id, samples, { rows = false, film = false, ...how } = {}) {
   const size = { from: [WORK.wide, WORK.lines], to: [WIDE.wide, WIDE.lines] }, [, paper, ink] = how.ink ?? INKS[0];
   if (id === 'edges') return edges({ ...size, ...how, rows, paper, ink });
   if (id === 'two-tone') return twoTone({ ...size, ...how, rows });
   if (id === 'cells') return film ? cells({ ...size, ...how }) : sharedCells({ ...size, ...how, blank: CELLS.blank });
+  if (id === 'blocks') return blocks({ ...size, ...how, samples, film });
   const s = setUp(id, samples, how), first = preparer(s.prepare), next = steadier({ ...s.look, rows }); return (f) => next(first(f));
 }
