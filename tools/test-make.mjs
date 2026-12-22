@@ -71,6 +71,7 @@ async function movie(name, size, file, look, shape) {
 async function wrong() {
   const c = await chrome(home + 'make.html', DESK), f = path.join(tmp, 'notes.mp4'); fs.writeFileSync(f, 'not a film');
   try { await c.choose(f); ok(await c.until('/cannot open notes.mp4/.test(document.getElementById("say").textContent)', 10000), 'a file that is not a film: it says so'); ok(await c.js('document.getElementById("work").hidden'), 'and offers nothing to make');
+    const slow = path.join(tmp, 'long.mp4'); run('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=gray:s=64x48:r=1:d=1260', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', slow]); await c.choose(slow); ok(await c.until('/over 20 minutes/.test(document.getElementById("say").textContent) && !document.getElementById("make").disabled', 20000), 'a clip of 21 minutes: it says there will be no sound');
     // Stopping half way, then making it after all
     await c.choose(clip('again.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an')); await ready(c); await c.js('document.getElementById("make").click()'); await c.until('document.getElementById("bar").value > 3', 10000); await c.js('document.getElementById("make").click()');
     ok(await c.until('document.getElementById("say").textContent === "Stopped." && document.getElementById("done").hidden', 10000), 'Stop stops it'); await set(c, 'long', '2'); await settle(c); await c.js('document.getElementById("make").click()');

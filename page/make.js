@@ -106,7 +106,7 @@ for (const id of ['detail', 'ink', 'round', 'flick', 'fine']) $(id).addEventList
 $('ink').append(...INKS.map(([n], i) => new Option(n, i))); $('sound').append(...TUNES.map((t, i) => new Option(`Piano: ${t.name}`, i)));
 
 async function open(file) {
-  if (!file || busy) return; say(`Opening ${file.name}…`); clip = null; samples = []; turn++; $('work').hidden = $('done').hidden = true; tv?.pause?.(); show?.stop(); show = null; if (address) URL.revokeObjectURL(address);
+  if (!file || busy) return; $('make').disabled = true; say(`Opening ${file.name}…`); clip = null; samples = []; turn++; $('work').hidden = $('done').hidden = true; tv?.pause?.(); show?.stop(); show = null; if (address) URL.revokeObjectURL(address);
   address = URL.createObjectURL(file);
   try {
     await new Promise((yes, no) => { video.onloadeddata = yes; video.onerror = () => no(new Error('')); video.src = address; video.load(); });
@@ -116,14 +116,15 @@ async function open(file) {
   } catch { return say(`This browser cannot open ${file.name}. MP4 and WebM files usually work, but not some old ones.`, true); }
   clip = { file, long: video.duration, name: file.name.replace(/\.[^.]*$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'film' };
   $('from').max = Math.max(0, clip.long - 1); $('from').value = 0; $('zoom').value = 1; $('across').value = $('down').value = 0.5; $('detail').value = 0; $('round').checked = false;
-  say(''); await refresh();
+  say(''); await refresh(); if (tooLong()) say('This clip is over 20 minutes or 600 MB, too big for this page to read its sound. The film will be silent unless you cut the clip down first, or choose a piano tune.');
 }
 $('file').onchange = () => open($('file').files[0]);
 for (const n of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(n, (e) => { e.preventDefault(); $('drop').classList.toggle('over', n === 'dragover'); if (n === 'drop') open(e.dataTransfer.files[0]); });
 
 // The clip's own sound. Returns null, and says why, if there is none to be had
+const tooLong = () => clip.long > 1200 || clip.file.size > 6e8;
 async function ownSound(from, length, to = RATE) {
-  if (clip.long > 1200 || clip.file.size > 6e8) return [null, 'The clip is too long for this page to read its sound, so the film is silent. Cut it down first.'];
+  if (tooLong()) return [null, 'The clip is too long for this page to read its sound, so the film is silent. Cut it down first.'];
   try {
     const box = new OfflineAudioContext(1, 1, 44100), all = await box.decodeAudioData(await clip.file.arrayBuffer()), rate = all.sampleRate, a = Math.floor(from * rate), n = Math.ceil((length / to + 0.1) * rate), wave = new Float32Array(n);
     for (let c = 0; c < all.numberOfChannels; c++) { const d = all.getChannelData(c); for (let i = 0; i < n && a + i < d.length; i++) wave[i] += d[a + i] / all.numberOfChannels; }
