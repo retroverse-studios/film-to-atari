@@ -1,0 +1,7 @@
+{
+  "name": "film-to-atari",
+  "private": true,
+  "type": "module",
+  "description": "Turns a film into an ordinary Atari 2600 cartridge, one frame at a time",
+  "license": "MIT"
+}

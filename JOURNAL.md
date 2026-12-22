@@ -1,0 +1,27 @@
+# Journal
+
+What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. "The model" is the generative AI model in the session. This is the raw material for a `MAKING-OF.md` later.
+
+The full record of each session is kept on Michael's machine in `journal-raw/`, which is not in git.
+
+## Before this repo, 2026-12-22
+
+The idea came up while making [2600 Goggles](https://github.com/retroverse-studios/2600-goggles), and its journal has the conversation. Michael first chose to build on MovieCart, then learned that it needs hardware of its own. The model should have said so before he chose. He settled on an ordinary cartridge, with the film converted one frame at a time by Picture Cart.
+
+## 2026-12-22, session 1: the horse
+
+Michael asked for the project to be set up and for the galloping horse to play on a loop as an ordinary cartridge, tested in the emulator.
+
+**What was made.** One player program in the last 2K and one picture in each 2K slice, in Picture Cart's own table layout, so its packing code could be used as it is. Eleven pictures and the program need 24K; the file is 32K, the next standard size. The emulator checks passed the first time.
+
+**3E, not 3F.** Neither the player nor the pictures need the extra RAM that 3E offers. But the emulator we use on web pages recognises 3E at 32K and takes 3F only at 8K, and other 3E games of ours are already in use. The program writes to the TV chip at its second address, so that a cartridge or emulator that treats 3E like 3F should not change slice by accident. That has not been tried.
+
+**Speed.** Five TV frames a picture, 12 pictures a second, close to the speed on the 2600 Goggles page.
+
+**Steady colours.** For the horse this was already solved: the sky and grass are painted in the same bands on every picture. A real film will still need it.
+
+**The model's mistakes**
+
+- The old plate has marks that came out as streaks in the sky and would have flashed. The model's first rule for removing them also removed the rider's head from the ninth picture, where it is not joined to the body. It showed when the pictures were looked at; the automatic checks compare the screen with the pictures and could not have caught it. The rule now takes only flat marks, five lines tall at most.
+
+**Next.** Find the biggest file the Harmony and the UnoCart take, then the command that turns a clip into a cartridge.
