@@ -20,7 +20,9 @@ export async function source(film) {
 }
 function frames(file, film, scale, format, size) {
   return film.cuts.flatMap(([from, long]) => {
-    const thick = (film.negate ? 'negate,' : '') + 'dilation,'.repeat(film.thicken ?? 0);
+    // even: takes away slow changes of light, wider than this many pixels, and brings out the rest
+    const even = film.even ? `hqdn3d=6:4:8:6,format=gray,split[a][b];[b]gblur=sigma=${film.even}[c];[a][c]blend=all_expr='clip(128+(A-B)*3,0,255)',` : '';
+    const thick = even + (film.negate ? 'negate,' : '') + 'dilation,'.repeat(film.thicken ?? 0);
     const all = run('ffmpeg', ['-v', 'error', '-ss', String(from), '-t', String(long), '-i', file, '-vf', `crop=${film.crop},${thick}fps=${PER_SECOND},scale=${scale}`, '-pix_fmt', format, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
     return Array.from({ length: Math.floor(all.length / size) }, (_, i) => new Uint8Array(all.subarray(i * size, (i + 1) * size)));
   });
@@ -28,6 +30,13 @@ function frames(file, film, scale, format, size) {
 export async function pictures(film) {
   const file = await source(film);
   return steady(frames(file, film, `${WIDE.wide}:${WIDE.lines}:flags=area`, 'rgb24', WIDE.wide * WIDE.lines * 3), film.look);
+}
+// The film's own sound, for one with speech: `length` samples from -1 to 1
+export async function voice(film, length, rate) {
+  const file = await source(film), all = film.cuts.map(([from, long]) => run('ffmpeg', ['-v', 'error', '-ss', String(from), '-t', String(long + 1), '-i', file, '-ac', '1', '-af', `highpass=f=180,afftdn=nr=12,treble=g=7:f=2200,acompressor=threshold=-24dB:ratio=4:attack=5:release=80:makeup=6,aresample=${Math.round(rate)}:filter_size=64`, '-f', 'f32le', '-'], { maxBuffer: 1 << 28 }));
+  if (all.length !== 1) throw new Error('speech from one cut only, so far');
+  const wave = new Float32Array(all[0].buffer.slice(all[0].byteOffset, all[0].byteOffset + length * 4)); if (wave.length < length) throw new Error('the sound is too short');
+  return wave;
 }
 // Where the picture suddenly goes white, in seconds: gunshots
 export async function flashes(film) {

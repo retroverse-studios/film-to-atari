@@ -21,7 +21,7 @@ sound: all build/dance.bin
 	node tools/for-harmony.mjs
 
 # Each at the same time as the others with make -j
-FILMS = dance moon train fantasmagorie gertie
+FILMS = dance moon train fantasmagorie gertie duck
 films: all $(FILMS:%=build/%.bin) build/horse-song.bin
 $(FILMS:%=build/%.bin): build/%.bin: films/films.json tools/make-films.mjs tools/save.mjs tools/film.mjs src/steady.js src/piano.js src/sound.js src/film.js src/player.js
 	node tools/make-films.mjs $*

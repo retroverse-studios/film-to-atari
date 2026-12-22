@@ -40,9 +40,11 @@ const PATTERN = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]].m
 //   level         true: stretch every frame to the same range, for a film that flickers or is hazy
 //   lines         true: keep only thin bright lines, for drawings on an uneven background
 //                 (tools/film.mjs turns a film of dark lines round first, with "negate")
+//   cut           0 to 1: every pixel lighter than this is a dot and the rest are paper, however the
+//                 row looks. For an evened film (see tools/film.mjs), with sky and dots
 //   sky, dots     colour numbers for the paper and the ink, in even bands from the top, instead of
 //                 chosen ones
-export function steady(frames, { ink, paper, black = 0.15, white = 0.9, colour = 1, apart = 0.05, sharpen = 0.5, shade = 0.7, level, lines, sky, dots } = {}) {
+export function steady(frames, { ink, paper, black = 0.15, white = 0.9, colour = 1, apart = 0.05, sharpen = 0.5, shade = 0.7, level, lines, cut, sky, dots } = {}) {
   const own = ink === undefined; let rows = null, was = null, light = null;
   const nearest = (c, hue, old, table) => {
     let best = -1, off = Infinity; const from = own ? 0 : hue * 8, to = own ? 128 : from + 8, cost = (k) => (own ? far(c, table[k]) : (c[0] - table[k][0]) ** 2);
@@ -77,13 +79,13 @@ export function steady(frames, { ink, paper, black = 0.15, white = 0.9, colour =
       }
       if (lo[0] > hi[0]) [lo, hi] = [hi, lo];
       if (old) { lo = mix(old.lo, lo, 0.5); hi = mix(old.hi, hi, 0.5); }
-      const one = Math.sqrt(far(lo, hi)) < apart, P = sky ? band(sky, r) : nearest(one ? mix(lo, hi, 0.5) : lo, paper, old?.P ?? -1, COLOURS), Q = one ? P : dots ? band(dots, r) : nearest(hi, ink, old?.Q ?? -1, SEEN[P]);
+      const one = cut === undefined && Math.sqrt(far(lo, hi)) < apart, P = sky ? band(sky, r) : nearest(one ? mix(lo, hi, 0.5) : lo, paper, old?.P ?? -1, COLOURS), Q = one ? P : dots ? band(dots, r) : nearest(hi, ink, old?.Q ?? -1, SEEN[P]);
       next.push({ lo, hi, P, Q }); pic.paper[r] = P * 2; pic.ink[r] = Q * 2;
       const wide = far(lo, hi) || 1;
       // `lean` is -1 at the darker colour and 1 at the brighter. The pattern moves the line between
       for (const y of [r * 2, r * 2 + 1]) for (let x = 0; x < WIDE; x++) {
         const i = y * WIDE + x, lean = (far(px[i], lo) - far(px[i], hi)) / wide;
-        pic.bits[i] = !one && lean > shade * PATTERN[y & 3][x & 3] + (was ? (was[i] ? -0.12 : 0.12) : 0) ? 1 : 0;
+        pic.bits[i] = cut !== undefined ? (px[i][0] > cut + (was ? (was[i] ? -0.03 : 0.03) : 0) ? 1 : 0) : !one && lean > shade * PATTERN[y & 3][x & 3] + (was ? (was[i] ? -0.12 : 0.12) : 0) ? 1 : 0;
       }
     }
     was = pic.bits; rows = next;

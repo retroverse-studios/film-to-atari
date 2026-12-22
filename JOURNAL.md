@@ -74,3 +74,15 @@ Michael looked at the films: "The resolution of the image is very poor", beside 
 **On the page.** The emulator's afterglow keeps the brighter of two frames, which gave stripes. It now shows the average of the last two, which is what an eye sees. How the flicker looks on a real television is for Michael to say.
 
 **The model's mistake.** It chose 40 blocks for the first films without comparing the two kinds of picture side by side, and presented the result as the console's limit.
+
+## 2026-12-22, night: ideas, hardware and a talking turtle
+
+Michael had more ideas: show only the edges, make the picture two-tone, clean the film before converting it, use every second frame, and let the player choose between flicker and scanlines. He asked for a film with speech.
+
+**Trying the treatments.** Edges suit drawings and lose live action. Two-tone and removing grain help the outlaw and the Moon. The films on the page have not been remade yet.
+
+**Speech.** The demo is 17 seconds of *Duck and Cover* (1951), made for the US government, in which the narrator asks Bert the Turtle to come out. A speech recogniser was given the console's 16-level sound and wrote down nearly the same words as from the film.
+
+**Bert needed Michael's preprocessing.** Converted as it was, the shell sank into a grey background. The film is now evened out first (slow changes of light are taken away) and then made two-tone at a fixed brightness. The model's first try at hiding stray marks also cut rows out of the shell.
+
+**Real consoles.** He has an original console, an Atari 2600+, a Flashback 2, a Harmony, a PlusCart and an UnoCart. `make sound` now writes the dancer in six sizes, to find the biggest file each cartridge takes.
