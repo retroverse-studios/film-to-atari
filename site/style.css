@@ -88,9 +88,9 @@ input[type=range] { width: 100%; height: 30px; margin: 0; accent-color: var(--ho
 select { font: 16px var(--body); min-height: 44px; padding: 8px 10px; background: #1a1513; color: var(--text); border: 2px solid var(--line); width: 100%; }
 .looks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .looks button { display: block; text-align: left; padding: 0; border: 3px solid var(--line); background: #1a1513; font-weight: 400; } .looks button:hover { border-color: var(--muted); } .looks button[aria-pressed=true] { border-color: var(--hot); }
-.looks canvas { image-rendering: pixelated; } .looks strong { display: block; padding: 11px 14px 0; font: 700 21px/1.15 var(--head); } .looks button > span:last-child { display: block; padding: 2px 14px 12px; color: var(--muted); }
+.looks canvas { image-rendering: pixelated; margin: auto; } .looks strong { display: block; padding: 11px 14px 0; font: 700 21px/1.15 var(--head); } .looks button > span:last-child { display: block; padding: 2px 14px 12px; color: var(--muted); }
 .ways { display: grid; gap: 12px; } .ways label { display: flex; gap: 12px; align-items: center; } .ways span { color: var(--muted); } .ways strong { color: var(--text); }
-.theatre { background: #000; padding: 14px 0; } .theatre canvas { display: block; margin: auto; width: min(100%, calc(70vh * 0.736), 412px); aspect-ratio: 0.736; image-rendering: pixelated; } #shown canvas { image-rendering: pixelated; }
+.theatre { background: #000; padding: 14px 0; } .theatre canvas { display: block; margin: auto; width: min(100%, calc(70vh * 0.736), 412px); aspect-ratio: 0.736; image-rendering: pixelated; }
 .maker .scene { height: auto; } .maker .screen { height: auto; width: min(100%, calc(var(--tall) * 1.472)); }
 .maker button.btn { color: #111; } progress { flex: 1 1 200px; height: 14px; accent-color: var(--hot); } #done { margin-top: 20px; } #done > p { margin: 14px 0 0; max-width: 66ch; }
 @media (max-width: 760px) { .looks { grid-template-columns: minmax(0, 1fr); } .row.wide { gap: 5px; } .knobs label { flex-basis: 100%; } }

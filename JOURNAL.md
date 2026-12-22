@@ -124,3 +124,9 @@ Michael asked why MovieCart's quality is out of reach on an ordinary cartridge. 
 **Big Buck Bunny.** Michael asked for it. It is the first film here that is not old. Its licence allows this with a credit, which is on the page. The scene was picked by trying four parts of the film in every look.
 
 **The model's mistakes.** The page showed a new film before its Save button was ready, which a test caught. On a phone the MovieCart film ran off the side, which a picture of the page showed.
+
+**A look is an artistic choice.** Michael watched the one-minute bunny in the MovieCart format: "That look watchable, music and sound." He asked whether that should now be the plan. The answer was to keep both, and he then set out how: "I see the 'encoding' almost as a artistic choice, so offer choice including MovieCart." He leans towards Mini MovieCart, since it needs no new hardware.
+
+**So the page has two choices.** The look, and what to make from it: one cartridge, a set of cartridges, or the whole film. A cartridge file stops at 512K, in Stella as well, so a whole film in any look is saved as a MovieCart file. The whole of *Big Buck Bunny*, nearly ten minutes, took two minutes to convert in the browser and came to 140 MB.
+
+**Two looks went.** He said one could go where two were alike. Edges replaced lines, and two-tone replaced colour.

@@ -27,15 +27,14 @@ export function middle(a) {
 // clean     true: take away grain and specks
 // even      take away changes of light wider than this many pixels, and bring out the rest `gain` times
 // part      how much of those changes to take away, 0 to 1. The rest of the frame's level is evened anyway
-// thin      true: the bright lines matter, so keep the brightest of each four pixels and leave specks
 // negate    true: turn light and dark round
 // Returns a function to give one frame after another, as cleaning looks at the frame before.
-export function preparer({ grey, clean, even, part = 1, gain = 3, thin, negate } = {}) {
+export function preparer({ grey, clean, even, part = 1, gain = 3, negate } = {}) {
   let before = null;
   return (f) => {
     let sides = grey || even ? [greyOf(f)] : [0, 1, 2].map((c) => Float32Array.from({ length: N }, (_, i) => f[i * 3 + c]));
     if (clean) {
-      if (!thin) sides = sides.map(middle);
+      sides = sides.map(middle);
       // Small changes since the last frame are grain, and mostly ignored. Big ones are movement
       if (before) sides.forEach((s, c) => { const b = before[c]; for (let i = 0; i < N; i++) { const d = s[i] - b[i]; s[i] = b[i] + d * Math.min(1, 0.3 + Math.abs(d) / 30); } });
       before = sides;
@@ -44,7 +43,7 @@ export function preparer({ grey, clean, even, part = 1, gain = 3, thin, negate }
     const out = new Uint8Array(WIDE.wide * WIDE.lines * 3);
     for (let y = 0; y < WIDE.lines; y++) for (let x = 0; x < WIDE.wide; x++) for (let c = 0; c < 3; c++) {
       const s = sides[c] ?? sides[0], i = (y * W + x) * 2, four = [s[i], s[i + 1], s[i + W], s[i + W + 1]].map((v) => (negate ? 255 - v : v));
-      out[(y * WIDE.wide + x) * 3 + c] = Math.max(0, Math.min(255, thin ? Math.max(...four) * 0.6 + (four[0] + four[1] + four[2] + four[3]) * 0.1 : (four[0] + four[1] + four[2] + four[3]) / 4));
+      out[(y * WIDE.wide + x) * 3 + c] = Math.max(0, Math.min(255, (four[0] + four[1] + four[2] + four[3]) / 4));
     }
     return out;
   };

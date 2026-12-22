@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Make a film: your own clip as an Atari 2600 cartridge</title>
-<meta name="description" content="Give this page a video clip, choose a look, and save up to 17 seconds of it as an Atari 2600 cartridge file with sound. The clip stays on your computer.">
+<meta name="description" content="Give this page a video clip, choose a look, and save it with sound as Atari 2600 cartridge files or a whole film for Stella. The clip stays on your computer.">
 <meta property="og:title" content="Your own clip as an Atari 2600 cartridge">
 <meta property="og:description" content="Choose a clip and a look, watch it on the page, and save the cartridge.">
 <meta property="og:type" content="website">
@@ -18,7 +18,7 @@
 <header class="bar"><div class="in"><a class="home" href="index.html">Film to Atari</a><a href="index.html#films">Films</a><a href="make.html" aria-current="page">Make a film</a><a href="index.html#how">How it works</a><a href="https://2600-goggles.retroverse.studio/">2600 Goggles</a></div></header>
 <main class="in maker">
   <h1>Your own clip on an Atari&nbsp;2600</h1>
-  <p class="lead">Up to 17 seconds with its own sound, or up to 5 minutes for a MovieCart. The clip stays on your computer.</p>
+  <p class="lead">Pick a look, then make a cartridge, a set of them, or a whole film, with the clip’s own sound. The clip stays on your computer.</p>
   <div class="drop" id="drop"><label class="btn" for="file">Choose a clip</label><input type="file" id="file" accept="video/*,.mp4,.webm,.mov,.m4v,.ogv"><span>or drop one here. MP4 and WebM usually work.</span></div>
   <p id="say" role="status"></p>
 
@@ -27,36 +27,36 @@
     <legend class="away">The film</legend>
     <h2>What to make</h2>
     <div class="ways">
-      <label><input type="radio" name="what" id="cart" value="cart" checked><span><strong>A cartridge</strong> Up to 17 seconds, for an ordinary cartridge or an emulator.</span></label>
-      <label><input type="radio" name="what" id="movie" value="movie"><span><strong>A MovieCart file</strong> Up to 5 minutes, with a colour for every 8 dots. It plays in Stella, or on a <a href="https://github.com/lodefmode/moviecart">MovieCart</a>, a cartridge with its own processor by Lodef Mode.</span></label>
+      <label><input type="radio" name="out" id="one" value="one" checked><span><strong>One cartridge</strong> Up to 17 seconds. No extra chip.</span></label>
+      <label><input type="radio" name="out" id="several" value="set"><span><strong>A set of cartridges</strong> Up to 5 minutes, 17 seconds on each.</span></label>
+      <label><input type="radio" name="out" id="film" value="film"><span><strong>The whole film</strong> Up to 10 minutes in one MovieCart file. It plays in Stella, or on a <a href="https://github.com/lodefmode/moviecart">MovieCart</a>, a cartridge by Lodef Mode with its own processor.</span></label>
     </div>
     <h2>Which part</h2>
     <div class="row wide" id="yours"><canvas width="380" height="260" role="img" aria-label="Near the start"></canvas><canvas width="380" height="260" role="img" aria-label="In the middle"></canvas><canvas width="380" height="260" role="img" aria-label="Near the end"></canvas></div>
     <div class="knobs">
       <label>Start <output id="fromsay"></output><input type="range" id="from" min="0" max="1" step="0.1" value="0"></label>
-      <label class="for-movie" hidden>Length<select id="longer"><option value="10">10 seconds (2 MB)</option><option value="30">30 seconds (7 MB)</option><option value="60">1 minute (14 MB)</option><option value="180">3 minutes (42 MB)</option><option value="300">5 minutes (70 MB)</option></select></label>
-      <label class="for-movie" hidden>Shape<select id="shape"><option value="tall">Tall: fills the height, sides cut off</option><option value="wide">Wide: smaller on the screen</option></select></label>
-      <label class="for-cart">Length<select id="long"><option value="17">17 seconds (512K)</option><option value="8.4">8 seconds (256K)</option><option value="4.2">4 seconds (128K)</option><option value="2">2 seconds (64K)</option></select></label>
+      <label>Length<select id="long"><option value="2">2 seconds</option><option value="4.2">4 seconds</option><option value="8.4">8 seconds</option><option value="17" selected>17 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="600">Up to 10 minutes</option></select></label>
       <label>Zoom<input type="range" id="zoom" min="0" max="3" step="0.05" value="1"></label>
       <label>Left and right<input type="range" id="across" min="0" max="1" step="0.01" value="0.5"></label>
       <label>Up and down<input type="range" id="down" min="0" max="1" step="0.01" value="0.5"></label>
     </div>
-    <div class="for-movie" hidden><h2>How it will look</h2><div class="row wide" id="shown"><canvas role="img" aria-label="Near the start, as a MovieCart film"></canvas><canvas role="img" aria-label="In the middle, as a MovieCart film"></canvas><canvas role="img" aria-label="Near the end, as a MovieCart film"></canvas></div></div>
-    <h2 class="for-cart">Choose a look</h2>
-    <div class="looks for-cart" id="looks" role="group" aria-label="Looks"></div>
+    <h2>Choose a look</h2>
+    <div class="looks" id="looks" role="group" aria-label="Looks"></div>
     <div class="knobs">
       <label>Less or more detail<input type="range" id="detail" min="-2" max="2" step="0.5" value="0"></label>
       <label id="inks">Colours<select id="ink"></select></label>
+      <label id="shapes" hidden>Shape<select id="shape"><option value="tall">Tall: fills the height, sides cut off</option><option value="wide">Wide: smaller on the screen</option></select></label>
       <label class="tick"><input type="checkbox" id="round"> Swap light and dark</label>
     </div>
-    <h2 class="for-cart">On the screen</h2>
-    <p id="dark" hidden>Mini MovieCart shows a quarter of its dots at a time, so it is darker than the others and flickers more.</p>
+    <h2 id="onscreen">On the screen</h2>
+    <p id="dark" hidden>On a cartridge, Mini MovieCart shows a quarter of its dots at a time, so it is darker than the others and flickers more. As a whole film it is brighter.</p>
     <div class="ways" id="ways">
       <label><input type="radio" name="kind" id="flick" value="wide" checked><span><strong>Sharp</strong> Twice the dots, but it flickers on a television.</span></label>
       <label><input type="radio" name="kind" id="fine" value="lines"><span><strong>Steady</strong> No flicker. You see fine dark lines instead.</span></label>
     </div>
     <div class="knobs"><label>Sound<select id="sound"><option value="own">The clip’s own</option><option value="none">Silent</option></select></label></div>
   </fieldset>
+  <p id="size" role="status"></p>
   <div class="do"><button type="button" id="make" class="btn">Make the cartridge</button><progress id="bar" hidden></progress></div>
   </div>
 
@@ -64,7 +64,8 @@
     <h2 id="yourfilm">Your cartridge</h2>
     <div class="scene sharp" id="screen"><div class="screen"><canvas id="live" aria-label="The cartridge playing"></canvas></div></div>
     <div class="theatre" id="theatre" hidden><canvas id="stage" role="img" aria-label="The MovieCart film playing"></canvas></div>
-    <div class="do"><button type="button" id="hold">Pause</button><button type="button" id="mute" aria-pressed="true">Sound: on</button><a class="btn" id="save" href="#">Save</a></div>
+    <div class="which" id="parts" role="group" aria-label="Parts" hidden></div>
+    <div class="do"><button type="button" id="hold">Pause</button><button type="button" id="mute" aria-pressed="true">Sound: on</button><a class="btn" id="save" href="#">Save</a><button type="button" id="all" hidden>Save all</button></div>
     <p id="result"></p>
     <p id="plays-movie" hidden>This page draws the film from the file. To see it on a console, open the file in <a href="https://stella-emu.github.io/">Stella</a>, or copy it to a MovieCart. An ordinary cartridge cannot hold it. If you share it, use a clip that is yours or out of copyright.</p>
     <p id="plays">Open the file in <a href="https://stella-emu.github.io/">Stella</a>, or put it on a flash cartridge that takes 3E files of that size. If you share it, use a clip that is yours or out of copyright.</p>

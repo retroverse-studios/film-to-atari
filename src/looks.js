@@ -1,5 +1,5 @@
 // The looks the web page offers for a clip, and how each sets itself up from a few of the clip's
-// frames. setUp() is for the first four: { prepare: for prepare.js, look: for steady.js }. The
+// frames. setUp() is for bold and shaded: { prepare: for prepare.js, look: for steady.js }. The
 // others are in cells.js. maker() gives any of them as a function from frame to picture.
 import { greyOf, preparer, WORK } from './prepare.js';
 import { steadier } from './steady.js';
@@ -8,12 +8,10 @@ import { MINI, WIDE } from './film.js';
 
 export const LOOKS = [
   { id: 'bold', name: 'Bold', about: 'Two colours, big shapes' },
-  { id: 'lines', name: 'Lines', about: 'Only the outlines' },
-  { id: 'shaded', name: 'Shaded', about: 'One colour, with dots for the tones between' },
-  { id: 'colour', name: 'Colour', about: 'The clip’s own colours' },
   { id: 'edges', name: 'Edges', about: 'Fine outlines, best for drawings' },
   { id: 'two-tone', name: 'Two-tone', about: 'The clip’s own light and dark colour on each line' },
-  { id: 'mini', name: 'Mini MovieCart', about: 'A colour for every 8 dots. Dark, and it flickers' },
+  { id: 'shaded', name: 'Shaded', about: 'One colour, with dots for the tones between' },
+  { id: 'mini', name: 'Mini MovieCart', about: 'A colour for every 8 dots, on an ordinary cartridge' },
 ];
 // Colours to choose from: [name, paper, ink], the console's own numbers
 export const INKS = [['Green on black', 0, 204], ['Yellow on black', 0, 30], ['White on black', 0, 14], ['Orange on black', 0, 42], ['Blue on black', 0, 156], ['Yellow on blue', 130, 30], ['Black on cream', 254, 240]];
@@ -36,18 +34,9 @@ export function setUp(id, samples, { detail = 0, ink = INKS[0], round = false } 
     const lit = greys.reduce((s, g) => s + g.reduce((t, v) => t + (v > cut), 0) / g.length, 0) / greys.length, negate = (lit > 0.5) !== round;
     return { prepare: { ...prepare, negate }, look: { ...two, black: 0, white: 1, sharpen: 0.3 + detail * 0.15, cut: L((negate ? 255 - cut : cut) - detail * 12) } };
   }
-  if (id === 'lines') {
-    // Dark lines on light, or light on dark? Whichever stand out more from what is around them
-    const greys = samples.map((f) => greyOf(preparer({ grey: true, even: 6, gain: 1 })(f))); let up = 0, down = 0; for (const g of greys) for (const v of g) { const d = v - 128; if (d > 0) up += d ** 3; else down -= d ** 3; }
-    const off = greys.flatMap((g) => Array.from(g, (v) => Math.abs(v - 128))).sort((a, b) => a - b), gain = Math.max(1, Math.min(12, 60 / Math.max(4, at(off, 0.95))));
-    return { prepare: { clean: true, even: 6, gain, thin: true, negate: (down > up) !== round }, look: { ...two, black: 0, white: 1, sharpen: 0.2, cut: L(165 - detail * 12) } };
-  }
   const all = samples.flatMap((f) => { const g = greyOf(f), o = []; for (let i = 0; i < g.length; i += 7) o.push(L(g[i])); return o; }).sort((a, b) => a - b), black = at(all, 0.03), white = Math.max(black + 0.2, at(all, 0.985));
   const tones = { black, white, sharpen: 0.6 + detail * 0.25, shade: 0.7 };
-  if (id === 'shaded') return { prepare: { grey: true, clean: true, negate: round }, look: { ...tones, ...(round ? { black: 1 - white + 0.05, white: 1.02 - black } : {}), ink: dot >> 4, paper: dot >> 4, sky: [paper] } };
-  // A black and white clip has a faint tint that would be made strong, so it gets greys
-  let strong = 0, n = 0; for (const f of samples) for (let i = 0; i < f.length; i += 21) { strong += Math.max(f[i], f[i + 1], f[i + 2]) - Math.min(f[i], f[i + 1], f[i + 2]); n++; }
-  return { prepare: { clean: true, negate: round }, look: { ...tones, ...(strong / n < 12 ? { ink: 0, paper: 0 } : { colour: 1.5 }) } };
+  return { prepare: { grey: true, clean: true, negate: round }, look: { ...tones, ...(round ? { black: 1 - white + 0.05, white: 1.02 - black } : {}), ink: dot >> 4, paper: dot >> 4, sky: [paper] } };
 }
 
 // frame of 192 x 232 pixels of RGB in, picture out, for buildWideFilm() or, for mini, buildMiniFilm().

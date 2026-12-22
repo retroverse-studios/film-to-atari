@@ -19,7 +19,7 @@ Each frame of a film becomes a picture of 96 by 116 pixels, with two colours of 
 
 Every film but the horse also comes in a steady version, without flicker. *Big Buck Bunny* has a third, with a colour for every 8 dots.
 
-**Your own clip.** [The page](https://film-to-atari.retroverse.studio/make.html) takes a video, shows it in seven looks (bold, lines, shaded, colour, edges, two-tone and Mini MovieCart), and makes a cartridge of up to 17 seconds with its own sound, a piano tune or none. It can instead save a MovieCart file (`.mvc`) of up to 5 minutes, to play in Stella or on a [MovieCart](https://github.com/lodefmode/moviecart). The clip stays on your computer. Bold shapes in few colours come out best.
+**Your own clip.** [The page](https://film-to-atari.retroverse.studio/make.html) takes a video, shows it in six looks (bold, edges, two-tone, shaded, Mini MovieCart and MovieCart), and adds its own sound, a piano tune or none. From any of the first five it makes one cartridge of up to 17 seconds, a set of cartridges of up to 5 minutes in all, or a whole film. A whole film can be 10 minutes long. It is a MovieCart file (`.mvc`), to play in Stella or on a [MovieCart](https://github.com/lodefmode/moviecart). The sixth look, with the most colour and detail, is only for whole films. The clip stays on your computer. Bold shapes in few colours come out best.
 
 ## Building it
 
@@ -83,7 +83,7 @@ The biggest cartridge of this kind, 512K, holds 17 seconds at 15 pictures a seco
 ## Credits
 
 - [MovieCart](https://github.com/lodefmode/moviecart) by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a microSD card through a small processor in the cartridge. It came first and does far more. It splits its columns between two frames, and seeing how sharp that looks is why the films here do too. None of its code is used here. `src/moviecart.js` was written from the layout of its files.
-- The steady picture rests on [Andrew Towers's TIA hardware notes](https://www.atarihq.com/danb/files/TIA_HW_Notes.txt). The first four looks use Nobuyuki Otsu's way of parting light from dark (1979) and Björn Ottosson's Oklab colours (2020), edges uses John Canny's edge finder (1986), and Mini MovieCart uses Robert Floyd and Louis Steinberg's way of sharing out errors (1976). The sound filters are from Robert Bristow-Johnson's *Audio EQ Cookbook*.
+- The steady picture rests on [Andrew Towers's TIA hardware notes](https://www.atarihq.com/danb/files/TIA_HW_Notes.txt). Bold uses Nobuyuki Otsu's way of parting light from dark (1979), and with shaded Björn Ottosson's Oklab colours (2020), edges uses John Canny's edge finder (1986), and Mini MovieCart uses Robert Floyd and Louis Steinberg's way of sharing out errors (1976). The sound filters are from Robert Bristow-Johnson's *Audio EQ Cookbook*.
 - [Bad Apple for the 2600](https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/) showed a film on an ordinary cartridge with 3E bank switching.
 - The horse is from Muybridge's *The Horse in Motion* (1878), in the public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg). The sunset colours are ours.
 - *Duck and Cover* is from the [Internet Archive](https://archive.org/details/DuckandC1951), which marks it public domain.

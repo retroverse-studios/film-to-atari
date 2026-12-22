@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { play } from '../../picture-cart/tools/emulator.mjs';
 import { buildWideFilm, buildLinesFilm, buildMiniFilm, MINI, WIDE, LOT } from '../src/film.js';
+import { movieField, readField, spread } from '../src/moviecart.js';
 import { watchWide } from './watch.mjs';
 
 for (const lines of [false, true]) for (const [count, hold, seed] of [[2, 1, 3], [5, 4, 8], [15, 3, 21]]) test(`${lines ? 'steady' : 'sharp'}: random pictures and sound, ${count} held for ${hold}`, async () => {
@@ -27,4 +28,10 @@ for (const [count, hold, seed] of [[2, 1, 3], [5, 4, 8], [15, 3, 21]]) test(`min
   const pics = Array.from({ length: count }, () => ({ ink: Array.from({ length: MINI.rows * 12 }, () => roll(128) * 2), bits: Array.from({ length: MINI.wide * MINI.rows }, () => roll(2)) })), sound = Uint8Array.from({ length: count * hold * LOT }, () => roll(16));
   await watchWide(buildMiniFilm(pics, sound, { hold }), pics, sound, hold, 4, 'mini');
   if (count === 5) { const other = pics.map((p) => ({ ...p, ink: p.ink.map((c, i) => (i === 40 ? c ^ 8 : c)), bits: p.bits.map((b, i) => (Math.floor(i / 96) === 3 ? 1 : b)) })); await assert.rejects(watchWide(buildMiniFilm(pics, sound, { hold }), other, sound, hold, 4, 'mini')); }
+});
+test('a picture of any look fits a MovieCart field', () => {
+  const pic = { ink: Uint8Array.from({ length: 58 }, (_, r) => 130 + r), paper: Uint8Array.from({ length: 58 }, (_, r) => r * 2), bits: Uint8Array.from({ length: 96 * 116 }, (_, i) => (i * 7) % 3 === 0) }, p = spread(pic), sound = Uint8Array.from({ length: 524 }, (_, i) => i % 16);
+  const [a, b] = [0, 1].map((k) => readField(movieField(p, sound.subarray(k * 262), k)));
+  for (let y = 0; y < 116; y++) for (let x = 0; x < 80; x++) { const i = (y + 38) * 80 + x; assert.equal(a.dots[i] || b.dots[i], pic.bits[y * 96 + x + 8] ? pic.ink[y >> 1] : pic.paper[y >> 1]); assert.ok(!(a.dots[i] && b.dots[i])); }
+  assert.deepEqual([...a.sound, ...b.sound], [...sound]);
 });
