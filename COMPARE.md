@@ -54,6 +54,31 @@ The horse has a player of its own, with 40 × 192 wide blocks that fill the scre
 - They play a recording by setting the TIA's volume thousands of times a second. It has 16 levels.
 - They can carry a clip's own sound, speech included.
 
+## The sound
+
+All the sound here is a recording. None of it uses the TIA's own tones and noises. The recording is a long row of volumes, each from 0 to 15. The 6507 sets the TIA's volume to the next one on every second line, about 7,850 times a second, while it draws the picture. A MovieCart file has one for every line, about 15,700 a second, so it is clearer.
+
+### Where each sound comes from
+
+| Film | Sound |
+| --- | --- |
+| *Duck and Cover* | The film's own, with the narrator speaking |
+| *Big Buck Bunny* | The film's own music, by Jan Morgenstern |
+| The five early films | A piano, made for this project from the notes of old songs. Any sound on the copies we used was left out |
+| *The Horse in Motion* | None, hoofbeats made by our program, or our song *Pole Ten* |
+| Your own clip | The clip's own, or a piano tune, or none |
+
+The piano is worked out as an ordinary recording first and then goes the same way as the rest.
+
+### How a recording is made ready
+
+1. The low rumble is taken out, and the high sounds are lifted so that words stay clear. This step is for sound from a film or a clip.
+2. It is cut down to 7,850 samples a second, or 15,720 for a MovieCart file. Anything too high for that rate goes first, or it would whistle.
+3. Quiet parts are made louder, as 16 levels leave little room for them.
+4. Each sample is rounded to one of the 16 levels. What the rounding got wrong is taken off the next sample, which turns a harsh error into a faint hiss.
+
+A clip with no sound gives a silent film. So does one over 20 minutes or 600 MB, which is too big for the page to read its sound. The page says so, and a piano tune still works. The code is in [`src/clip-sound.js`](src/clip-sound.js), [`src/sound.js`](src/sound.js) and [`src/piano.js`](src/piano.js).
+
 ## Why MovieCart looks better
 
 MovieCart, by Lodef Mode, has a processor and a memory card in the cartridge. It writes each number straight into the program the 6507 is running, just before it is needed. The 6507 no longer has to look anything up, which saves 2 ticks on every number. On one line it hands over 12 numbers, which is more than the 6507 could fetch alone.

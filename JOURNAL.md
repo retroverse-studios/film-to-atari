@@ -162,3 +162,5 @@ The model drew the options from the same frames before writing the program. Four
 **Nothing a visitor cannot have.** The front page films had a version called "Tuned for this film", with settings made by hand. Michael asked what it meant, and then saw the fault in it: someone who brings their own clip has no such choice. "Would rather only see options that a user of the page" can use. So those versions are gone. Each film now comes in the looks from the page for your own clips, made by the same program with the same settings. The model compared the two, and the page's own Bold was already as good.
 
 **Tint.** Michael asked for a tint. Two-tone, Colour cells and MovieCart keep a clip's colours, so a black and white clip came out grey. It can now be amber, blue, green or rose, as old films were often dyed.
+
+**The sound, written down.** Michael checked that a film with its own sound plays as a recording. It does, and so does the piano. `COMPARE.md` now says where each film's sound comes from and how it is made ready.

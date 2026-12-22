@@ -154,6 +154,48 @@
 <li>They play a recording by setting the TIA's volume thousands of times a second. It has 16 levels.</li>
 <li>They can carry a clip's own sound, speech included.</li>
 </ul>
+<h2 id="the-sound">The sound</h2>
+<p>All the sound here is a recording. None of it uses the TIA's own tones and noises. The recording is a long row of volumes, each from 0 to 15. The 6507 sets the TIA's volume to the next one on every second line, about 7,850 times a second, while it draws the picture. A MovieCart file has one for every line, about 15,700 a second, so it is clearer.</p>
+<h3 id="where-each-sound-comes-from">Where each sound comes from</h3>
+<table>
+<thead>
+<tr>
+<th>Film</th>
+<th>Sound</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Duck and Cover</em></td>
+<td>The film's own, with the narrator speaking</td>
+</tr>
+<tr>
+<td><em>Big Buck Bunny</em></td>
+<td>The film's own music, by Jan Morgenstern</td>
+</tr>
+<tr>
+<td>The five early films</td>
+<td>A piano, made for this project from the notes of old songs. Any sound on the copies we used was left out</td>
+</tr>
+<tr>
+<td><em>The Horse in Motion</em></td>
+<td>None, hoofbeats made by our program, or our song <em>Pole Ten</em></td>
+</tr>
+<tr>
+<td>Your own clip</td>
+<td>The clip's own, or a piano tune, or none</td>
+</tr>
+</tbody>
+</table>
+<p>The piano is worked out as an ordinary recording first and then goes the same way as the rest.</p>
+<h3 id="how-a-recording-is-made-ready">How a recording is made ready</h3>
+<ol type="1">
+<li>The low rumble is taken out, and the high sounds are lifted so that words stay clear. This step is for sound from a film or a clip.</li>
+<li>It is cut down to 7,850 samples a second, or 15,720 for a MovieCart file. Anything too high for that rate goes first, or it would whistle.</li>
+<li>Quiet parts are made louder, as 16 levels leave little room for them.</li>
+<li>Each sample is rounded to one of the 16 levels. What the rounding got wrong is taken off the next sample, which turns a harsh error into a faint hiss.</li>
+</ol>
+<p>A clip with no sound gives a silent film. So does one over 20 minutes or 600 MB, which is too big for the page to read its sound. The page says so, and a piano tune still works. The code is in <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/clip-sound.js"><code>src/clip-sound.js</code></a>, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/sound.js"><code>src/sound.js</code></a> and <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/piano.js"><code>src/piano.js</code></a>.</p>
 <h2 id="why-moviecart-looks-better">Why MovieCart looks better</h2>
 <p>MovieCart, by Lodef Mode, has a processor and a memory card in the cartridge. It writes each number straight into the program the 6507 is running, just before it is needed. The 6507 no longer has to look anything up, which saves 2 ticks on every number. On one line it hands over 12 numbers, which is more than the 6507 could fetch alone.</p>
 <p>The card also has room for them. MovieCart uses about 150K a second. That would fill our biggest cartridge in about three and a half seconds.</p>

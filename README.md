@@ -65,7 +65,7 @@ The last 2K of the cartridge holds the program and is always there. Every other 
 
 ## Sound
 
-One sample of recorded sound is written to the volume control on every second line, 7,850 a second, while the picture is being drawn. To make time for it, two lines share their colours. A picture and its sound share a 2K slice.
+One sample of recorded sound is written to the volume control on every second line, 7,850 a second, while the picture is being drawn. To make time for it, two lines share their colours. A picture and its sound share a 2K slice. *Duck and Cover* and *Big Buck Bunny* have the films' own sound, and a clip of yours keeps its own. The other films have a piano made for this project. [How the sound is made ready](COMPARE.md#the-sound).
 
 ## Four kinds of picture
 
