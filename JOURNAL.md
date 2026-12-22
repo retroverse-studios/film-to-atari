@@ -20,7 +20,7 @@ Michael asked for the project to be set up and for the galloping horse to play o
 
 **Steady colours.** For the horse this was already solved: the sky and grass are painted in the same bands on every picture. A real film will still need it.
 
-**Still grass.** Michael tried the horse: "That looks good." He asked for a version with the grass lines held still, to compare. In the third picture all four feet are off the ground, so its grass has no legs in it. Every picture gets that grass, with its own legs drawn on top. A few specks near the feet still change. Both versions are built; he has not chosen yet.
+**Still grass.** Michael tried the horse: "That looks good." He asked for a version with the grass lines held still, to compare. In the third picture all four feet are off the ground, so its grass has no legs in it. Every picture gets that grass, with its own legs drawn on top. A few specks near the feet still change. He chose the moving grass: it feels like a shadow, and the still grass feels sharper. The still version stays in the build as a comparison.
 
 **The model's mistakes**
 
