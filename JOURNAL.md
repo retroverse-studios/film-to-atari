@@ -43,3 +43,20 @@ Michael asked about sound: from Song to Atari, an AtariVox, or MovieCart's hardw
 **What it costs.** A picture and its sound fill a 2K slice, so 512K holds about 21 seconds at 12 pictures a second, or 25 at 10.
 
 **Films.** Looked at early films for the first real one. The Serpentine Dance films suit the console best: one bright moving shape on a dark ground. Not chosen yet.
+
+## 2026-12-22, later still: five films and three horses
+
+Michael asked for all of the films to go on the page, and for the horse three ways: silent, with hoofbeats and with a song. So the song version is now public after all, under the song's own licence.
+
+**Steady colours.** Each row's two colours start from the last picture's and change only when they have to. The Serpentine Dance keeps its hand-painted colours. The others were black and white, and the colours are the model's.
+
+**Gertie was the hard one.** McCay's thin lines vanish in 40 blocks. Filling in her outline from the front gave a green bottle, and from the side a green hill. Drawing the lines thicker lost her among the rocks. What works is a close view of her dance, filled in, with the lines of her arms and feet left open. In 76 of the 240 drawings the outline has gaps that let the sky in, so those show the drawing before.
+
+**Music.** Michael offered two ways: Canturía, his own music tool, if it can do instrumentals, or public domain music. The model had already started on the second. A small program plays five tunes from the days of the films, or older, on a piano that is slightly out of tune, stretched so that each one ends with its film. Canturía is still open for another day.
+
+**The model's mistakes**
+
+- Two tools that needed each other would not start, and six new cartridge tests failed because the emulator has to be told the type of a cartridge over 32K. The cartridges were right.
+- On the page, the caption under the chosen film was pale grey on white.
+
+**Not known yet.** The tests show that the right samples arrive at the right time. They cannot say whether it sounds good.

@@ -35,7 +35,18 @@ code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; }
 .screen canvas { height: calc(100% * 212 / 192); }
 
 .do { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; padding-top: 22px; }
-.do p { margin: 0; color: var(--muted); flex: 1 1 300px; }
+.now { margin-top: 20px; min-height: 92px; } .now h2 { margin: 0 0 4px; } .now p { margin: 0; max-width: 66ch; color: var(--muted); }
+.which { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.which button[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #111; }
+.pick { margin-top: 34px; scroll-margin-top: 12px; }
+.films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.films button { display: block; text-align: left; padding: 0; border: 3px solid var(--line); background: #1a1513; font-weight: 400; }
+.films button:hover { border-color: var(--muted); background: #1a1513; }
+.films button[aria-pressed=true] { border-color: var(--hot); background: #1a1513; color: var(--text); }
+.films img { display: block; width: 100%; height: auto; aspect-ratio: 10 / 7; image-rendering: pixelated; }
+.films span { display: block; padding: 0 14px 12px; color: var(--muted); font-size: 15px; }
+.films strong { display: block; padding: 11px 14px 2px; font: 700 21px/1.15 var(--head); }
+.facts + p { margin-top: 24px; }
 button, .btn { font: 700 16px var(--body); min-height: 46px; padding: 10px 20px; border: 2px solid var(--hot); background: none; color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
 .btn { background: var(--hot); color: #111; } .btn:hover { background: #fff; border-color: #fff; color: #111; }
 button:hover { background: #2a2420; }
@@ -53,4 +64,4 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 15px
 .doc { padding-top: 34px; padding-bottom: 50px; } .doc h1 { font-size: clamp(32px, 4.6vw, 48px); }
 .doc article { max-width: 70ch; } .doc h2 { margin-top: 1.5em; } .doc h3 { margin: 1.4em 0 .3em; }
 
-@media (max-width: 760px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .top p { font-size: 17px; } }
+@media (max-width: 760px) { .facts, .films { grid-template-columns: repeat(2, minmax(0, 1fr)); } .films { gap: 12px; } .films strong { font-size: 18px; padding: 9px 10px 2px; } .films span { padding: 0 10px 10px; } .top p { font-size: 17px; } }

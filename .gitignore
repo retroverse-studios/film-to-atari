@@ -9,7 +9,11 @@ journal-raw/
 build/
 *.bin
 *.a26
-# except the one the web page plays
-!site/horse.bin
+# except the ones the web page plays
+!site/carts/*.bin
+._*
 
 node_modules/
+
+# the films as downloaded: tools/film.mjs fetches them
+films/sources/

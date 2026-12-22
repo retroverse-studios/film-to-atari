@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Film to Atari: a film on an ordinary Atari 2600 cartridge</title>
-<meta name="description" content="Muybridge's galloping horse, photographed in 1878, playing from a 32K Atari 2600 cartridge with no extra chip in it. Watch it here or save the file.">
+<title>Film to Atari: old films on ordinary Atari 2600 cartridges</title>
+<meta name="description" content="Six films from 1878 to 1914, playing from Atari 2600 cartridge files with a piano and no extra chip. Watch them here or save the files.">
 <meta property="og:title" content="Film to Atari">
-<meta property="og:description" content="A galloping horse from 1878, playing from an ordinary Atari 2600 cartridge.">
+<meta property="og:description" content="Six films from 1878 to 1914, playing from ordinary Atari 2600 cartridges, with a piano.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://film-to-atari.retroverse.studio/">
 <meta property="og:image" content="https://film-to-atari.retroverse.studio/img/card.png">
@@ -15,54 +15,64 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="bar"><div class="in"><a class="home" href="index.html">Film to Atari</a><a href="#how">How it works</a><a href="#next">What's next</a><a href="https://2600-goggles.retroverse.studio/">2600 Goggles</a></div></header>
+<header class="bar"><div class="in"><a class="home" href="index.html">Film to Atari</a><a href="#films">Films</a><a href="#how">How it works</a><a href="#next">What's next</a><a href="https://2600-goggles.retroverse.studio/">2600 Goggles</a></div></header>
 <main>
 <div class="in top">
-  <h1>A film on an ordinary Atari&nbsp;2600 cartridge</h1>
-  <p>Eadweard Muybridge photographed this horse in 1878. Here it gallops from a 32K cartridge file, and the console's own processor draws every line.</p>
+  <h1>Old films on ordinary Atari&nbsp;2600 cartridges</h1>
+  <p>Six films from 1878 to 1914. The console's own processor draws every line and plays the piano, with no extra chip to help.</p>
 </div>
-<div class="scene"><div class="screen">
-  <img src="img/first.png" width="160" height="192" alt="A horse and rider at full gallop, in black against a banded sunset">
+<div class="scene" id="scene"><div class="screen">
+  <img id="first" src="img/first.png" width="160" height="192" alt="A horse and rider at full gallop, in black against a banded sunset">
   <canvas id="live" hidden aria-hidden="true"></canvas>
 </div></div>
-<div class="in do">
-  <button type="button" id="hold" hidden>Pause</button>
-  <a class="btn" href="horse.bin" download="horse.bin">Save the cartridge</a>
-  <p id="msg" role="status">This is the cartridge itself, running in an emulator on the page.</p>
+<div class="in">
+  <div class="do">
+    <button type="button" id="hold" hidden>Pause</button>
+    <button type="button" id="sound" hidden aria-pressed="true">Sound: on</button>
+    <a class="btn" id="save" href="carts/horse.bin" download="horse.bin">Save this cartridge (32K)</a>
+  </div>
+  <div class="now" role="status"><h2 id="title">The Horse in Motion, 1878</h2><p id="msg">Eadweard Muybridge. Eleven photographs, one full stride, in 192 lines. No sound.</p></div>
+  <div class="which" id="which" role="group" aria-label="Versions of the horse" hidden></div>
+  <h2 class="pick" id="films">Choose a film</h2>
+  <div class="films" id="list"></div>
 </div>
 
 <section id="how"><div class="in">
   <h2>How it works</h2>
-  <p>Each of the eleven photographs is turned into a picture the console can draw. The cartridge holds the pictures one after another, with a small program that shows them in turn and starts again.</p>
-  <div class="strip" tabindex="0" role="group" aria-label="All eleven pictures"><img src="img/horse.png" width="1760" height="192" alt="The eleven pictures side by side, one full stride"></div>
+  <p>Each frame of a film becomes a picture the console can draw. The cartridge holds the pictures one after another, with a small program that shows them in turn and starts again.</p>
+  <div class="strip" tabindex="0" role="group" aria-label="All eleven pictures of the horse"><img src="img/stride.png" width="1760" height="192" alt="The eleven pictures of the horse side by side, one full stride"></div>
   <dl class="facts">
-    <div><dt>40 × 192</dt><dd>blocks across and lines down, filling the screen</dd></div>
-    <div><dt>2 colours</dt><dd>on each line, which can change on the next</dd></div>
-    <div><dt>2K</dt><dd>of the cartridge for each picture, and 2K for the program</dd></div>
+    <div><dt>40 × 96</dt><dd>blocks in a picture with sound. The silent horse has 192 lines</dd></div>
+    <div><dt>2 colours</dt><dd>on each row, which can change on the next</dd></div>
     <div><dt>12 a second</dt><dd>pictures, each on screen for five TV frames</dd></div>
+    <div><dt>7,850</dt><dd>samples of sound a second, each one of 16 levels</dd></div>
   </dl>
+  <p class="after">Drawing a picture takes nearly all the processor's time. Making each row two lines tall leaves a moment on every second line, enough to set the volume once. Do that 7,850 times a second and it is a recording. The picture has half as many rows, which shows less once it moves.</p>
+  <p>A picture and its sound take 2K. The biggest cartridge of this kind holds 512K, which is about 20 seconds.</p>
 </div></section>
 
 <section id="play"><div class="in">
   <h2>Playing the file</h2>
-  <p>Open <code>horse.bin</code> in <a href="https://stella-emu.github.io/">Stella</a>, the free Atari 2600 emulator. For a real console, copy it to a flash cartridge that takes 3E files. The horse starts by itself. There is no sound yet.</p>
+  <p>Open a saved file in <a href="https://stella-emu.github.io/">Stella</a>, the free Atari 2600 emulator. The film starts by itself. For a real console you need a flash cartridge that takes 3E files, and one with room: the films with a piano are 256K or 512K.</p>
 </div></section>
 
 <section id="next"><div class="in">
   <h2>Your own clip, later</h2>
-  <p>The plan is for this page to take a clip of up to about 30 seconds, turn it into a cartridge and play it, all on your computer. That part is not built yet.</p>
+  <p>The plan is for this page to take a clip of up to about 20 seconds, turn it into a cartridge and play it, all on your computer. That part is not built yet.</p>
 </div></section>
 
 <section id="before"><div class="in">
   <h2>Who did it first</h2>
   <p><a href="https://github.com/lodefmode/moviecart">MovieCart</a> by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a card in a cartridge with a small processor of its own. <a href="https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/">Bad Apple</a> showed a film on an ordinary cartridge. None of their code is used here.</p>
-  <p>The photographs are from <a href="https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg">The Horse in Motion</a>, which is in the public domain. The sunset colours are ours. <a href="https://picture-cart.retroverse.studio/">Picture Cart</a> converts each picture, and the emulator on this page is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner (<a href="licences.txt">licences</a>).</p>
+  <p>The films, all marked public domain on Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg"><i>The Horse in Motion</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Loie_Fuller_-_Vue_Lumi%C3%A8re_No_76_-_Serpentine_Dance_-_1896.ogv"><i>Serpentine Dance</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Le_Voyage_dans_la_Lune_(Georges_M%C3%A9li%C3%A8s,_1902).ogv"><i>A Trip to the Moon</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Edwin_Stanton_Porter_The_Great_Train_Robbery_(1903)_-_Final_Scene.webm"><i>The Great Train Robbery</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Fantasmagorie1908FirstCartoonEver-swh448fld1g.ogv"><i>Fantasmagorie</i></a> and <a href="https://commons.wikimedia.org/wiki/File:Gertie_the_Dinosaur.ogv"><i>Gertie the Dinosaur</i></a>. Any sound added to those copies was left out.</p>
+  <p>The piano plays <i>Daisy Bell</i>, <i>In the Good Old Summer Time</i>, <i>When Johnny Comes Marching Home</i>, <i>It's a Long Way to Tipperary</i> and <i>Sur le Pont d'Avignon</i>, all out of copyright, from the notes in our <a href="https://two-voices.retroverse.studio/">Two Voices</a> cartridges. <i>Pole Ten</i> is ours, from <a href="https://third-voice.retroverse.studio/">Third Voice</a>, and may be shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+  <p><a href="https://picture-cart.retroverse.studio/">Picture Cart</a> converted the horse and gave the rest their start. The emulator on this page is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner (<a href="licences.txt">licences</a>).</p>
 </div></section>
 
 <section id="made"><div class="in">
   <h2>Who made this, and how</h2>
   <p>I am Michael Borck. I have watched the Atari 2600 scene for years and I am not an expert on the machine. The people above are.</p>
-  <p>The cartridge, the code and this page were made with the help of generative AI models, under my direction. <a href="ai-use.html">How AI is used here</a> has the details, and the <a href="journal.html">journal</a> records what was asked, tried and decided.</p>
+  <p>The cartridges, the piano, the code and this page were made with the help of generative AI models, under my direction. <a href="ai-use.html">How AI is used here</a> has the details, and the <a href="journal.html">journal</a> records what was asked, tried and decided.</p>
 </div></section>
 </main>
 <footer><div class="in">A <a href="https://retroverse.studio/">RetroVerse Studios</a> project. Not made or approved by Atari. <a href="https://github.com/retroverse-studios/film-to-atari">Source on GitHub</a>.</div></footer>
