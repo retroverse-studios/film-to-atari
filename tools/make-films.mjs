@@ -1,6 +1,6 @@
 // The films in films/films.json as cartridges with their music or speech: build/<id>.bin, and what each one
 // sounds like: build/<id>.wav. The same without flicker: build/<id>-steady.bin.
-// And in three more looks: build/<id>-edges.bin, -two-tone.bin and -cells.bin. And as a film
+// And in the other looks: build/<id>-bold.bin, -edges.bin, -two-tone.bin, -shaded.bin and -cells.bin. And as a film
 // for MovieCart: build/<id>-moviecart.mvc. Name some to make only those.
 import { LOT, RATE } from '../src/film.js';
 import { toLevels } from '../src/sound.js';

@@ -32,34 +32,40 @@
   "title": "Serpentine Dance",
   "year": "about 1899",
   "by": "the Lumière company",
-  "bare": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
   "versions": [
    {
     "id": "dance",
-    "name": "Tuned for this film",
-    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time, and these are the film’s own colours, as near as the console has them.",
-    "what": "Settings chosen for this film: its own colours, made stronger, two to each pair of lines.",
+    "name": "Two-tone",
+    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
+    "what": "The film’s own light and dark colour on each pair of lines.",
     "kb": 512
    },
    {
     "id": "dance-steady",
-    "name": "Tuned, steady",
-    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time, and these are the film’s own colours, as near as the console has them.",
-    "what": "Settings chosen for this film: its own colours, made stronger, two to each pair of lines. Steady means no flicker. You see fine dark lines instead, and half the dots.",
+    "name": "Two-tone, steady",
+    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
+    "what": "The film’s own light and dark colour on each pair of lines. Steady means no flicker. You see fine dark lines instead, and half the dots.",
+    "kb": 512
+   },
+   {
+    "id": "dance-bold",
+    "name": "Bold",
+    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
+    "what": "Two colours and big shapes, orange on black.",
     "kb": 512
    },
    {
     "id": "dance-edges",
     "name": "Edges",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
-    "what": "Only the outlines.",
+    "what": "Only the outlines, orange on black.",
     "kb": 512
    },
    {
-    "id": "dance-two-tone",
-    "name": "Two-tone",
+    "id": "dance-shaded",
+    "name": "Shaded",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
-    "what": "The film’s own light and dark colour on each pair of lines.",
+    "what": "One colour, with dots for the tones between, orange on black.",
     "kb": 512
    },
    {
@@ -87,27 +93,26 @@
   "title": "A Trip to the Moon",
   "year": 1902,
   "by": "Georges Méliès",
-  "bare": "The Moon comes closer, and the rocket lands in its eye.",
   "versions": [
    {
     "id": "moon",
-    "name": "Tuned for this film",
-    "about": "The Moon comes closer, and the rocket lands in its eye. The film is black and white: the yellow is ours.",
-    "what": "Settings chosen for this film: the grain cleaned away, and yellow on black.",
+    "name": "Bold",
+    "about": "The Moon comes closer, and the rocket lands in its eye.",
+    "what": "Two colours and big shapes, yellow on black.",
     "kb": 512
    },
    {
     "id": "moon-steady",
-    "name": "Tuned, steady",
-    "about": "The Moon comes closer, and the rocket lands in its eye. The film is black and white: the yellow is ours.",
-    "what": "Settings chosen for this film: the grain cleaned away, and yellow on black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
+    "name": "Bold, steady",
+    "about": "The Moon comes closer, and the rocket lands in its eye.",
+    "what": "Two colours and big shapes, yellow on black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 512
    },
    {
     "id": "moon-edges",
     "name": "Edges",
     "about": "The Moon comes closer, and the rocket lands in its eye.",
-    "what": "Only the outlines.",
+    "what": "Only the outlines, yellow on black.",
     "kb": 512
    },
    {
@@ -115,6 +120,13 @@
     "name": "Two-tone",
     "about": "The Moon comes closer, and the rocket lands in its eye.",
     "what": "The film’s own light and dark colour on each pair of lines.",
+    "kb": 512
+   },
+   {
+    "id": "moon-shaded",
+    "name": "Shaded",
+    "about": "The Moon comes closer, and the rocket lands in its eye.",
+    "what": "One colour, with dots for the tones between, yellow on black.",
     "kb": 512
    },
    {
@@ -142,27 +154,26 @@
   "title": "The Great Train Robbery",
   "year": 1903,
   "by": "Edwin S. Porter",
-  "bare": "The last shot, in which the outlaw fires at the audience. Shortened.",
   "versions": [
    {
     "id": "train",
-    "name": "Tuned for this film",
-    "about": "The last shot, in which the outlaw fires at the audience. Shortened, and the colour is ours.",
-    "what": "Settings chosen for this film: orange on black, with the contrast of each frame evened out.",
+    "name": "Bold",
+    "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
+    "what": "Two colours and big shapes, orange on black.",
     "kb": 256
    },
    {
     "id": "train-steady",
-    "name": "Tuned, steady",
-    "about": "The last shot, in which the outlaw fires at the audience. Shortened, and the colour is ours.",
-    "what": "Settings chosen for this film: orange on black, with the contrast of each frame evened out. Steady means no flicker. You see fine dark lines instead, and half the dots.",
+    "name": "Bold, steady",
+    "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
+    "what": "Two colours and big shapes, orange on black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 256
    },
    {
     "id": "train-edges",
     "name": "Edges",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
-    "what": "Only the outlines.",
+    "what": "Only the outlines, orange on black.",
     "kb": 256
    },
    {
@@ -170,6 +181,13 @@
     "name": "Two-tone",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
     "what": "The film’s own light and dark colour on each pair of lines.",
+    "kb": 256
+   },
+   {
+    "id": "train-shaded",
+    "name": "Shaded",
+    "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
+    "what": "One colour, with dots for the tones between, orange on black.",
     "kb": 256
    },
    {
@@ -200,23 +218,23 @@
   "versions": [
    {
     "id": "fantasmagorie",
-    "name": "Tuned for this film",
+    "name": "Edges",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
-    "what": "Settings chosen for this film: only the thin white lines kept, on plain black.",
+    "what": "Only the outlines, white on black.",
     "kb": 512
    },
    {
     "id": "fantasmagorie-steady",
-    "name": "Tuned, steady",
+    "name": "Edges, steady",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
-    "what": "Settings chosen for this film: only the thin white lines kept, on plain black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
+    "what": "Only the outlines, white on black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 512
    },
    {
-    "id": "fantasmagorie-edges",
-    "name": "Edges",
+    "id": "fantasmagorie-bold",
+    "name": "Bold",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
-    "what": "Only the outlines.",
+    "what": "Two colours and big shapes, white on black.",
     "kb": 512
    },
    {
@@ -224,6 +242,13 @@
     "name": "Two-tone",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
     "what": "The film’s own light and dark colour on each pair of lines.",
+    "kb": 512
+   },
+   {
+    "id": "fantasmagorie-shaded",
+    "name": "Shaded",
+    "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
+    "what": "One colour, with dots for the tones between, white on black.",
     "kb": 512
    },
    {
@@ -251,27 +276,26 @@
   "title": "Gertie the Dinosaur",
   "year": 1914,
   "by": "Winsor McCay",
-  "bare": "Gertie dances, in McCay’s own drawings.",
   "versions": [
    {
     "id": "gertie",
-    "name": "Tuned for this film",
-    "about": "Gertie dances. These are McCay’s own lines, turned from black on white to green on black.",
-    "what": "Settings chosen for this film: a negative, with the uneven light taken out, in green on black.",
+    "name": "Bold",
+    "about": "Gertie dances, in McCay’s own drawings.",
+    "what": "Two colours and big shapes, green on black.",
     "kb": 512
    },
    {
     "id": "gertie-steady",
-    "name": "Tuned, steady",
-    "about": "Gertie dances. These are McCay’s own lines, turned from black on white to green on black.",
-    "what": "Settings chosen for this film: a negative, with the uneven light taken out, in green on black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
+    "name": "Bold, steady",
+    "about": "Gertie dances, in McCay’s own drawings.",
+    "what": "Two colours and big shapes, green on black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 512
    },
    {
     "id": "gertie-edges",
     "name": "Edges",
     "about": "Gertie dances, in McCay’s own drawings.",
-    "what": "Only the outlines.",
+    "what": "Only the outlines, green on black.",
     "kb": 512
    },
    {
@@ -279,6 +303,13 @@
     "name": "Two-tone",
     "about": "Gertie dances, in McCay’s own drawings.",
     "what": "The film’s own light and dark colour on each pair of lines.",
+    "kb": 512
+   },
+   {
+    "id": "gertie-shaded",
+    "name": "Shaded",
+    "about": "Gertie dances, in McCay’s own drawings.",
+    "what": "One colour, with dots for the tones between, green on black.",
     "kb": 512
    },
    {
@@ -309,23 +340,23 @@
   "versions": [
    {
     "id": "duck",
-    "name": "Tuned for this film",
+    "name": "Bold",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
-    "what": "Settings chosen for this film: a negative, with the uneven light taken out, in green on black.",
+    "what": "Two colours and big shapes, green on black.",
     "kb": 512
    },
    {
     "id": "duck-steady",
-    "name": "Tuned, steady",
+    "name": "Bold, steady",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
-    "what": "Settings chosen for this film: a negative, with the uneven light taken out, in green on black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
+    "what": "Two colours and big shapes, green on black. Steady means no flicker. You see fine dark lines instead, and half the dots.",
     "kb": 512
    },
    {
     "id": "duck-edges",
     "name": "Edges",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
-    "what": "Only the outlines.",
+    "what": "Only the outlines, green on black.",
     "kb": 512
    },
    {
@@ -333,6 +364,13 @@
     "name": "Two-tone",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
     "what": "The film’s own light and dark colour on each pair of lines.",
+    "kb": 512
+   },
+   {
+    "id": "duck-shaded",
+    "name": "Shaded",
+    "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
+    "what": "One colour, with dots for the tones between, green on black.",
     "kb": 512
    },
    {
@@ -359,33 +397,46 @@
   "title": "Big Buck Bunny",
   "year": 2008,
   "by": "the Blender Foundation",
-  "own": "two-tone",
   "versions": [
    {
     "id": "bunny",
     "name": "Two-tone",
-    "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "about": "The rabbit stops to smell the flowers. Eight seconds, with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
     "what": "The film’s own light and dark colour on each pair of lines.",
     "kb": 256
    },
    {
     "id": "bunny-steady",
     "name": "Two-tone, steady",
-    "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "about": "The rabbit stops to smell the flowers. Eight seconds, with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
     "what": "The film’s own light and dark colour on each pair of lines. Steady means no flicker. You see fine dark lines instead, and half the dots.",
+    "kb": 256
+   },
+   {
+    "id": "bunny-bold",
+    "name": "Bold",
+    "about": "The rabbit stops to smell the flowers. Eight seconds, with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "what": "Two colours and big shapes, white on black.",
     "kb": 256
    },
    {
     "id": "bunny-edges",
     "name": "Edges",
-    "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
-    "what": "Only the outlines.",
+    "about": "The rabbit stops to smell the flowers. Eight seconds, with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "what": "Only the outlines, white on black.",
+    "kb": 256
+   },
+   {
+    "id": "bunny-shaded",
+    "name": "Shaded",
+    "about": "The rabbit stops to smell the flowers. Eight seconds, with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "what": "One colour, with dots for the tones between, white on black.",
     "kb": 256
    },
    {
     "id": "bunny-cells",
     "name": "Colour cells",
-    "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "about": "The rabbit stops to smell the flowers. Eight seconds, with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
     "what": "Four colours on each pair of lines, shared out among blocks of 8 dots. The idea is from MovieCart, but this runs on an ordinary cartridge.",
     "kb": 256
    },
@@ -393,7 +444,7 @@
     "id": "bunny-moviecart",
     "name": "MovieCart",
     "movie": true,
-    "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "about": "The rabbit stops to smell the flowers. Eight seconds, with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
     "what": "A colour for every 8 dots, 96 lines and 30 pictures a second. This file plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.",
     "kb": 1920
    }

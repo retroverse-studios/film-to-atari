@@ -16,6 +16,15 @@ export const LOOKS = [
 // Colours to choose from: [name, paper, ink], the console's own numbers
 export const INKS = [['Green on black', 0, 204], ['Yellow on black', 0, 30], ['White on black', 0, 14], ['Orange on black', 0, 42], ['Blue on black', 0, 156], ['Yellow on blue', 130, 30], ['Black on cream', 254, 240]];
 
+// For the looks that keep the clip's own colours: a black and white clip in one colour, light to dark, as old films
+// were often dyed. [name, the colour that white becomes]
+export const TINTS = [['None', null], ['Amber', [255, 190, 90]], ['Blue', [125, 170, 255]], ['Green', [130, 230, 140]], ['Rose', [255, 150, 170]]];
+export function tint(f, [, to]) {
+  if (!to) return f; const out = new Uint8Array(f.length);
+  for (let i = 0; i < f.length; i += 3) { const v = (f[i] * 0.299 + f[i + 1] * 0.587 + f[i + 2] * 0.114) / 255; for (let c = 0; c < 3; c++) out[i + c] = Math.round(v * to[c]); }
+  return out;
+}
+
 const at = (sorted, part) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * part))];
 // The cut between dark and light that best makes two groups (Nobuyuki Otsu's method, 1979), 0 to 255
 export function parting(greys) {

@@ -73,8 +73,8 @@ async function movies(name, size, ids) {
       ok(await c.js(`document.getElementById("live").hidden && document.getElementById("save").getAttribute("href") === "carts/${id}.mvc" && document.documentElement.scrollWidth <= innerWidth`), t + 'the file to save is its own');
       await c.js('document.getElementById("hold").click()'); await c.wait(300); const a = await grab(); await c.wait(300); ok(a === (await grab()), t + 'Pause holds it'); await c.js('document.getElementById("hold").click()'); await c.wait(400); ok(a !== (await grab()), t + 'Play carries on');
       if (shots) await c.shot(path.join(shots, `${name}-${id}.png`));
-      await c.js(`document.querySelector('#which [data-id="${film}-edges"]').click()`); ok(await c.until(`document.getElementById("scene").dataset.playing === "${film}-edges" && document.getElementById("stage").hidden && !document.getElementById("live").hidden`, 15000), t + 'back to a cartridge'); await c.wait(1200);
-      const cart = await listen(c, film + '-edges'); ok(cart.mid > 0.8, `${t}then the cartridge's sound (${cart.mid.toFixed(2)})`);
+      await c.js(`document.querySelector('#which [data-id="${film}-cells"]').click()`); ok(await c.until(`document.getElementById("scene").dataset.playing === "${film}-cells" && document.getElementById("stage").hidden && !document.getElementById("live").hidden`, 15000), t + 'back to a cartridge'); await c.wait(1200);
+      const cart = await listen(c, film + '-cells'); ok(cart.mid > 0.8, `${t}then the cartridge's sound (${cart.mid.toFixed(2)})`);
     }
     ok(!c.errors.length, name + ', MovieCart: no errors ' + c.errors.join(' '));
   } finally { await c.close(); }
@@ -116,7 +116,7 @@ async function others(name, size, ids) {
   try {
     await c.until('document.getElementById("scene")?.dataset.playing === "horse"', 15000);
     for (const id of ids) {
-      const t = `${name}, ${id}: `, film = id.startsWith('horse') ? 'horse' : id.replace(/-(steady|cells|edges|two-tone)$/, '');
+      const t = `${name}, ${id}: `, film = id.startsWith('horse') ? 'horse' : id.replace(/-(steady|cells|edges|two-tone|bold|shaded)$/, '');
       await c.js(`document.querySelector('#list [data-id="${film}"]').click()`); if (film !== id) await c.js(`document.querySelector('#which [data-id="${id}"]').click()`);
       if (id === ids[0]) { ok(await c.js(`document.getElementById("reel").getAttribute("src") === "film/${film}.mp4"`), t + 'its film comes with it'); await alone(c); }
       ok(await c.until(`document.getElementById("scene").dataset.playing === "${id}" && !document.getElementById("hold").disabled`, 15000), t + 'it starts'); await c.wait(1200);
@@ -151,7 +151,7 @@ async function visit(name, size) {
     ok(c.asked.every((u) => u.startsWith(home) || /^(data|blob):/.test(u)), name + ': nothing asked for outside'); ok(!c.errors.length, name + ': no errors ' + c.errors.join(' '));
   } finally { await c.close(); }
 }
-try { await Promise.all([visit('desk', { width: 1280, height: 900 }), visit('phone', { width: 390, height: 844, mobile: true }), others('desk', { width: 1280, height: 900 }, ['dance', 'moon', 'horse-gallop', 'horse-song']), others('phone', { width: 390, height: 844, mobile: true }, ['train', 'fantasmagorie', 'gertie', 'moon-steady']), others('desk', { width: 1280, height: 900 }, ['duck', 'gertie-steady', 'bunny', 'bunny-cells', 'train-cells', 'gertie-edges', 'dance-two-tone'])]);
+try { await Promise.all([visit('desk', { width: 1280, height: 900 }), visit('phone', { width: 390, height: 844, mobile: true }), others('desk', { width: 1280, height: 900 }, ['dance', 'moon', 'horse-gallop', 'horse-song']), others('phone', { width: 390, height: 844, mobile: true }, ['train', 'fantasmagorie', 'gertie', 'moon-steady']), others('desk', { width: 1280, height: 900 }, ['duck', 'gertie-steady', 'bunny', 'bunny-cells', 'train-cells', 'gertie-edges', 'dance-bold', 'duck-shaded'])]);
   await Promise.all([movies('desk', { width: 1280, height: 900 }, ['dance', 'duck', 'moon', 'train']), movies('phone', { width: 390, height: 844, mobile: true }, ['bunny', 'gertie', 'fantasmagorie'])]);
   await Promise.all([beside('desk', { width: 1280, height: 900 }, ['horse', 'dance', 'train-edges', 'moon-moviecart']), beside('phone', { width: 390, height: 844, mobile: true }, ['horse', 'bunny'])]); } finally { server.close(); }
 for (const f of fs.readdirSync('site/carts').filter((n) => /^[^.].*\.(bin|mvc)$/.test(n))) ok(fs.readFileSync('site/carts/' + f).equals(fs.readFileSync('build/' + f)), f + ' on the page is the one tested');

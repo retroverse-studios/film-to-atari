@@ -105,7 +105,7 @@ try {
       wrong(),
     ]);
     await Promise.all([
-      make('desk, MP4, cells', DESK, clip('cells.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), { before: async (c) => { await set(c, 'long', '2'); await settle(c); await c.js('document.querySelector("#looks [data-id=cells]").click()'); }, after(m, _, t) { ok(m.kind === 'cells' && m.names[0] === 'cells-cells.bin', t + 'the cells kind'); } }),
+      make('desk, MP4, cells', DESK, clip('cells.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), { before: async (c) => { await set(c, 'long', '2'); await settle(c); await c.js('document.querySelector("#looks [data-id=cells]").click()'); await set(c, 'tint', '2'); }, after(m, _, t) { ok(m.pics.some((p) => p.ink.some((v) => v >= 16)), t + 'a tint gives a grey clip a colour'); ok(m.kind === 'cells' && m.names[0] === 'cells-cells.bin', t + 'the cells kind'); } }),
       movie('desk, MovieCart, tall', DESK, clip('tall.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), 'movie').then((m) => { const f = (hz) => { const a = m.levels.slice(2000, 18000); return Math.hypot(...[Math.cos, Math.sin].map((g) => a.reduce((s, v, i) => s + (v - 7.5) * g((2 * Math.PI * hz * i) / MOVIE.rate), 0))); }; ok(f(440) > 8 * Math.max(f(415), f(466)), 'MovieCart: the tone is still 440 Hz'); }),
       movie('phone, whole film, two-tone', PHONE, clip('two.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), 'two-tone'),
       movie('desk, whole film, cells', DESK, clip('many.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an'), 'cells'),
