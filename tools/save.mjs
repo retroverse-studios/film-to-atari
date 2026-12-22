@@ -4,7 +4,7 @@
 // build/<name>.json, the pictures themselves, for the test.
 import fs from 'node:fs';
 import { PALETTE } from '../../picture-cart/src/core/palette.js';
-import { buildLinesFilm, buildSoundFilm, buildWideFilm, WIDE, RATE } from '../src/film.js';
+import { buildLinesFilm, buildMiniFilm, buildSoundFilm, MINI, buildWideFilm, WIDE, RATE } from '../src/film.js';
 import { seen } from '../src/steady.js';
 import { HOLD } from './film.mjs';
 import { HOLD as HORSE } from './horse.mjs';
@@ -22,10 +22,13 @@ const dots = (p) => Buffer.from(Array.from(p.bits, (b, i) => { const r = Math.fl
 // The steady kind is shown as it is on the screen, with a line on and a line off in every column
 const lined = (p) => Buffer.from(Array.from(p.bits, (b, i) => { const y = Math.floor(i / WIDE.wide), r = y >> 1, own = (((i % WIDE.wide) >> 3) & 1) === (y & 1); return PALETTE[(b && own ? p.ink[r] : p.paper[r]) >> 1]; }).flat());
 
-export function save(name, pics, levels, lines) {
-  const sharp = pics[0].kind !== 'full', rom = lines ? buildLinesFilm(pics, levels, { hold: HOLD }) : sharp ? buildWideFilm(pics, levels, { hold: HOLD }) : buildSoundFilm(pics, levels, { hold: HORSE });
+// Mini MovieCart: a cell is lit on one of the two lines of its row, in every other TV frame
+const celled = (p) => Buffer.from(Array.from({ length: WIDE.wide * WIDE.lines }, (_, i) => { const x = i % MINI.wide, y = Math.floor(i / MINI.wide), r = y >> 1; return seen(0, ((x >> 3) & 1) === (y & 1) && p.bits[r * MINI.wide + x] ? p.ink[r * 12 + (x >> 3)] : 0); }).flat());
+
+export function save(name, pics, levels, kind = 'wide') {
+  const sharp = pics[0].kind !== 'full', rom = kind === 'lines' ? buildLinesFilm(pics, levels, { hold: HOLD }) : kind === 'mini' ? buildMiniFilm(pics, levels, { hold: HOLD }) : sharp ? buildWideFilm(pics, levels, { hold: HOLD }) : buildSoundFilm(pics, levels, { hold: HORSE });
   fs.mkdirSync('build', { recursive: true });
-  fs.writeFileSync(`build/${name}.bin`, rom); wav(levels, `build/${name}.wav`); fs.writeFileSync(`build/${name}.rgb`, Buffer.concat(pics.map(lines ? lined : sharp ? dots : blocks)));
-  if (sharp) fs.writeFileSync(`build/${name}.json`, JSON.stringify(pics.map((p) => [p.paper, p.ink, p.bits].map((l) => Buffer.from(l).toString('base64')))));
+  fs.writeFileSync(`build/${name}.bin`, rom); wav(levels, `build/${name}.wav`); fs.writeFileSync(`build/${name}.rgb`, Buffer.concat(pics.map(kind === 'lines' ? lined : kind === 'mini' ? celled : sharp ? dots : blocks)));
+  if (sharp) fs.writeFileSync(`build/${name}.json`, JSON.stringify(pics.map((p) => [p.paper ?? [], p.ink, p.bits].map((l) => Buffer.from(l).toString('base64')))));
   console.log(`build/${name}.bin: ${pics.length} pictures, ${(levels.length / RATE).toFixed(1)} seconds, ${rom.length / 1024}K`);
 }

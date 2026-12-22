@@ -10,6 +10,7 @@ import path from 'node:path';
 import { execFileSync as run } from 'node:child_process';
 import { chrome } from '../../picture-cart/tools/chrome.mjs';
 import { RATE } from '../src/film.js';
+import { MOVIE, readField } from '../src/moviecart.js';
 import { watchWide } from '../test/watch.mjs';
 
 const TYPES = { html: 'text/html', css: 'text/css', svg: 'image/svg+xml', js: 'text/javascript' }, [given, shots] = process.argv.slice(2);
@@ -28,12 +29,12 @@ async function make(name, size, file, how) {
   try {
     await c.choose(file); ok(await ready(c), t + 'the clip opens'); await how.before?.(c, t); await settle(c);
     const sums = await c.js(`[...document.querySelectorAll('#looks button')].map((b)=>[...b.querySelectorAll('canvas')].map((v)=>v.toDataURL().length+v.toDataURL().slice(-60)).join())`);
-    ok(new Set(sums).size === 4, t + 'the four looks differ');
+    ok(new Set(sums).size === 7, t + 'the seven looks differ');
     await c.js('document.getElementById("make").click()'); ok(await c.until('window.made && document.getElementById("done").hidden === false', 60000), t + 'it makes a cartridge');
-    const made = await c.js('({pics:made.pics.map((p)=>({ink:[...p.ink],paper:[...p.paper],bits:[...p.bits].join("")})),levels:[...made.levels],lines:made.lines,name:made.name,say:document.getElementById("result").textContent})');
-    await c.js('document.getElementById("save").click()'); const saved = path.join(c.saved, made.name); for (let i = 0; i < 50 && !fs.existsSync(saved); i++) await c.wait(100);
+    const made = await c.js('({pics:made.pics.map((p)=>({ink:[...p.ink],paper:[...(p.paper??[])],bits:[...p.bits].join("")})),levels:[...made.levels],kind:made.kind,name:made.name,say:document.getElementById("result").textContent})');
+    await c.js('document.getElementById("save").click()'); const saved = path.join(c.saved, made.name); for (let i = 0; i < 200 && !fs.existsSync(saved); i++) await c.wait(100);
     const rom = new Uint8Array(fs.readFileSync(saved)), pics = made.pics.map((p) => ({ ...p, bits: Uint8Array.from(p.bits, Number) }));
-    let r = null; try { r = await watchWide(rom, pics, Uint8Array.from(made.levels), 4, 4, made.lines); } catch (e) { console.log(e.message); }
+    let r = null; try { r = await watchWide(rom, pics, Uint8Array.from(made.levels), 4, 4, made.kind); } catch (e) { console.log(e.message); }
     ok(r, `${t}${made.name}, ${rom.length / 1024}K, plays right in the emulator (${pics.length} pictures)`); how.after?.(made, pics, t);
     ok(await c.until('document.getElementById("hold").textContent === "Pause" && !document.getElementById("hold").hidden', 15000), t + 'and on the page');
     ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll');
@@ -42,6 +43,24 @@ async function make(name, size, file, how) {
 }
 const tone = (levels, hz) => { const a = levels.slice(1000, 9000); return Math.hypot(...[Math.cos, Math.sin].map((g) => a.reduce((s, v, i) => s + (v - 7.5) * g((2 * Math.PI * hz * i) / RATE), 0))) / a.length; };
 const middle = (p) => { let s = 0, n = 0; p.bits.forEach((b, i) => { if (b) { s += i % 96; n++; } }); return s / n; };
+// A MovieCart file: read back, both fields of a picture must hold all of its dots, and nothing else
+async function movie(name, size, file, tall) {
+  const c = await chrome(home + 'make.html', size), t = name + ': ', L = tall ? 192 : 96;
+  try {
+    await c.choose(file); await ready(c); await set(c, 'movie'); if (!tall) await set(c, 'shape', 'wide'); await settle(c); ok(await c.js('document.getElementById("looks").hidden && !document.getElementById("shown").closest("[hidden]")'), t + 'the page changes over');
+    await c.js('document.getElementById("make").click()'); ok(await c.until('window.made && document.getElementById("done").hidden === false', 60000), t + 'it makes a file');
+    const made = await c.js('({ink:made.pics.map((p)=>[...p.ink]),bits:made.pics.map((p)=>[...p.bits].join("")),levels:[...made.levels],name:made.name})');
+    await c.js('document.getElementById("save").click()'); const saved = path.join(c.saved, made.name), long = made.bits.length * 2 * MOVIE.field; for (let i = 0; i < 200 && !(fs.existsSync(saved) && fs.statSync(saved).size === long); i++) await c.wait(100);
+    const b = new Uint8Array(fs.readFileSync(saved)), top = (192 - L) / 2; let wrong = b.length === long ? 0 : 1, lit = 0;
+    made.bits.forEach((bits, i) => { const [a, z] = [0, 1].map((k) => readField(b.subarray((i * 2 + k) * 4096, (i * 2 + k + 1) * 4096))); if (a.number !== i * 2 || z.number !== i * 2 + 1) wrong++;
+      for (let y = 1; y < 192; y++) for (let x = 0; x < 80; x++) { const q = y - top, want = q >= 0 && q < L && bits[q * 80 + x] === '1' ? made.ink[i][q * 10 + (x >> 3)] : 0; lit += want > 0; if ((a.dots[y * 80 + x] || z.dots[y * 80 + x]) !== want || (a.dots[y * 80 + x] && z.dots[y * 80 + x])) wrong++; }
+      if ([...a.sound, ...z.sound].some((v, k) => v !== made.levels[i * 524 + k])) wrong++; });
+    ok(!wrong && lit > 1000, `${t}${made.name}, ${made.bits.length} pictures, every dot and sample is in the file (${wrong} wrong)`);
+    const a = await c.js('document.getElementById("stage").toDataURL()'); await c.wait(700); ok(a !== await c.js('document.getElementById("stage").toDataURL()'), t + 'it plays on the page');
+    await c.js('document.getElementById("hold").click()'); await c.wait(300); const h = await c.js('document.getElementById("stage").toDataURL()'); await c.wait(400); ok(h === await c.js('document.getElementById("stage").toDataURL()'), t + 'Pause holds it');
+    ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll'); ok(!c.errors.length, t + 'no errors ' + c.errors.join(' ')); return made;
+  } finally { await c.close(); }
+}
 async function wrong() {
   const c = await chrome(home + 'make.html', DESK), f = path.join(tmp, 'notes.mp4'); fs.writeFileSync(f, 'not a film');
   try { await c.choose(f); ok(await c.until('/cannot open notes.mp4/.test(document.getElementById("say").textContent)', 10000), 'a file that is not a film: it says so'); ok(await c.js('document.getElementById("work").hidden'), 'and offers nothing to make');
@@ -59,8 +78,13 @@ try {
     const moves = (_, pics, t) => { const x = pics.map(middle); ok(x.at(-1) - x[3] > 15 && x.every(Number.isFinite), t + `the ball crosses the picture (${x[3].toFixed(0)} to ${x.at(-1).toFixed(0)})`); };
     await Promise.all([
       make('desk, MP4, sharp', DESK, clip('My ball.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), { before: (c) => set(c, 'long', '2'), after(m, pics, t) { moves(m, pics, t); ok(m.name === 'my-ball.bin', t + 'named after the clip'); ok(tone(m.levels, 440) > 8 * Math.max(tone(m.levels, 415), tone(m.levels, 466)), t + 'the tone is still 440 Hz'); } }),
-      make('phone, WebM, steady', PHONE, clip('ball.webm', '-c:v', 'libvpx', '-c:a', 'libopus'), { before: async (c) => { await set(c, 'long', '2'); await set(c, 'fine'); await set(c, 'sound', '0'); await set(c, 'ink', '1'); await settle(c); await c.js('document.querySelector("#looks [data-id=shaded]").click()'); }, after(m, pics, t) { ok(m.lines && m.name === 'ball-steady.bin', t + 'the steady kind'); ok(new Set(m.levels).size > 8, t + 'the piano plays'); } }),
+      make('phone, WebM, steady', PHONE, clip('ball.webm', '-c:v', 'libvpx', '-c:a', 'libopus'), { before: async (c) => { await set(c, 'long', '2'); await set(c, 'fine'); await set(c, 'sound', '0'); await set(c, 'ink', '1'); await settle(c); await c.js('document.querySelector("#looks [data-id=shaded]").click()'); }, after(m, pics, t) { ok(m.kind === 'lines' && m.name === 'ball-steady.bin', t + 'the steady kind'); ok(new Set(m.levels).size > 8, t + 'the piano plays'); } }),
       wrong(),
+    ]);
+    await Promise.all([
+      make('desk, MP4, mini', DESK, clip('mini.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), { before: async (c) => { await set(c, 'long', '2'); await settle(c); await c.js('document.querySelector("#looks [data-id=mini]").click()'); }, after(m, _, t) { ok(m.kind === 'mini' && m.name === 'mini-mini.bin', t + 'the mini kind'); } }),
+      movie('desk, MovieCart, tall', DESK, clip('tall.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), true).then((m) => { const f = (hz) => { const a = m.levels.slice(2000, 18000); return Math.hypot(...[Math.cos, Math.sin].map((g) => a.reduce((s, v, i) => s + (v - 7.5) * g((2 * Math.PI * hz * i) / MOVIE.rate), 0))); }; ok(f(440) > 8 * Math.max(f(415), f(466)), 'MovieCart: the tone is still 440 Hz'); }),
+      movie('phone, MovieCart, wide', PHONE, clip('wide.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an'), false),
     ]);
   }
 } finally { server.close(); fs.rmSync(tmp, { recursive: true, force: true }); }

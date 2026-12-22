@@ -18,31 +18,40 @@
 <header class="bar"><div class="in"><a class="home" href="index.html">Film to Atari</a><a href="index.html#films">Films</a><a href="make.html" aria-current="page">Make a film</a><a href="index.html#how">How it works</a><a href="https://2600-goggles.retroverse.studio/">2600 Goggles</a></div></header>
 <main class="in maker">
   <h1>Your own clip on an Atari&nbsp;2600</h1>
-  <p class="lead">Up to 17 seconds, with its own sound. The clip stays on your computer.</p>
+  <p class="lead">Up to 17 seconds with its own sound, or up to 5 minutes for a MovieCart. The clip stays on your computer.</p>
   <div class="drop" id="drop"><label class="btn" for="file">Choose a clip</label><input type="file" id="file" accept="video/*,.mp4,.webm,.mov,.m4v,.ogv"><span>or drop one here. MP4 and WebM usually work.</span></div>
   <p id="say" role="status"></p>
 
   <div id="work" hidden>
   <fieldset id="set">
     <legend class="away">The film</legend>
+    <h2>What to make</h2>
+    <div class="ways">
+      <label><input type="radio" name="what" id="cart" value="cart" checked><span><strong>A cartridge</strong> Up to 17 seconds, for an ordinary cartridge or an emulator.</span></label>
+      <label><input type="radio" name="what" id="movie" value="movie"><span><strong>A MovieCart file</strong> Up to 5 minutes, with a colour for every 8 dots. It plays in Stella, or on a <a href="https://github.com/lodefmode/moviecart">MovieCart</a>, a cartridge with its own processor by Lodef Mode.</span></label>
+    </div>
     <h2>Which part</h2>
     <div class="row wide" id="yours"><canvas width="380" height="260" role="img" aria-label="Near the start"></canvas><canvas width="380" height="260" role="img" aria-label="In the middle"></canvas><canvas width="380" height="260" role="img" aria-label="Near the end"></canvas></div>
     <div class="knobs">
       <label>Start <output id="fromsay"></output><input type="range" id="from" min="0" max="1" step="0.1" value="0"></label>
-      <label>Length<select id="long"><option value="17">17 seconds (512K)</option><option value="8.4">8 seconds (256K)</option><option value="4.2">4 seconds (128K)</option><option value="2">2 seconds (64K)</option></select></label>
+      <label class="for-movie" hidden>Length<select id="longer"><option value="10">10 seconds (2 MB)</option><option value="30">30 seconds (7 MB)</option><option value="60">1 minute (14 MB)</option><option value="180">3 minutes (42 MB)</option><option value="300">5 minutes (70 MB)</option></select></label>
+      <label class="for-movie" hidden>Shape<select id="shape"><option value="tall">Tall: fills the height, sides cut off</option><option value="wide">Wide: smaller on the screen</option></select></label>
+      <label class="for-cart">Length<select id="long"><option value="17">17 seconds (512K)</option><option value="8.4">8 seconds (256K)</option><option value="4.2">4 seconds (128K)</option><option value="2">2 seconds (64K)</option></select></label>
       <label>Zoom<input type="range" id="zoom" min="0" max="3" step="0.05" value="1"></label>
       <label>Left and right<input type="range" id="across" min="0" max="1" step="0.01" value="0.5"></label>
       <label>Up and down<input type="range" id="down" min="0" max="1" step="0.01" value="0.5"></label>
     </div>
-    <h2>Choose a look</h2>
-    <div class="looks" id="looks" role="group" aria-label="Looks"></div>
+    <div class="for-movie" hidden><h2>How it will look</h2><div class="row wide" id="shown"><canvas role="img" aria-label="Near the start, as a MovieCart film"></canvas><canvas role="img" aria-label="In the middle, as a MovieCart film"></canvas><canvas role="img" aria-label="Near the end, as a MovieCart film"></canvas></div></div>
+    <h2 class="for-cart">Choose a look</h2>
+    <div class="looks for-cart" id="looks" role="group" aria-label="Looks"></div>
     <div class="knobs">
       <label>Less or more detail<input type="range" id="detail" min="-2" max="2" step="0.5" value="0"></label>
       <label id="inks">Colours<select id="ink"></select></label>
       <label class="tick"><input type="checkbox" id="round"> Swap light and dark</label>
     </div>
-    <h2>On the screen</h2>
-    <div class="ways">
+    <h2 class="for-cart">On the screen</h2>
+    <p id="dark" hidden>Mini MovieCart shows a quarter of its dots at a time, so it is darker than the others and flickers more.</p>
+    <div class="ways" id="ways">
       <label><input type="radio" name="kind" id="flick" value="wide" checked><span><strong>Sharp</strong> Twice the dots, but it flickers on a television.</span></label>
       <label><input type="radio" name="kind" id="fine" value="lines"><span><strong>Steady</strong> No flicker. You see fine dark lines instead.</span></label>
     </div>
@@ -52,11 +61,13 @@
   </div>
 
   <div id="done" hidden>
-    <h2>Your cartridge</h2>
-    <div class="scene sharp"><div class="screen"><canvas id="live" aria-label="The cartridge playing"></canvas></div></div>
+    <h2 id="yourfilm">Your cartridge</h2>
+    <div class="scene sharp" id="screen"><div class="screen"><canvas id="live" aria-label="The cartridge playing"></canvas></div></div>
+    <div class="theatre" id="theatre" hidden><canvas id="stage" role="img" aria-label="The MovieCart film playing"></canvas></div>
     <div class="do"><button type="button" id="hold">Pause</button><button type="button" id="mute" aria-pressed="true">Sound: on</button><a class="btn" id="save" href="#">Save</a></div>
     <p id="result"></p>
-    <p>Open the file in <a href="https://stella-emu.github.io/">Stella</a>, or put it on a flash cartridge that takes 3E files of that size. If you share it, use a clip that is yours or out of copyright.</p>
+    <p id="plays-movie" hidden>This page draws the film from the file. To see it on a console, open the file in <a href="https://stella-emu.github.io/">Stella</a>, or copy it to a MovieCart. An ordinary cartridge cannot hold it. If you share it, use a clip that is yours or out of copyright.</p>
+    <p id="plays">Open the file in <a href="https://stella-emu.github.io/">Stella</a>, or put it on a flash cartridge that takes 3E files of that size. If you share it, use a clip that is yours or out of copyright.</p>
   </div>
 </main>
 <footer><div class="in">Made with the help of generative AI models: <a href="ai-use.html">how AI is used here</a>. A <a href="https://retroverse.studio/">RetroVerse Studios</a> project. Not made or approved by Atari. <a href="https://github.com/retroverse-studios/film-to-atari">Source on GitHub</a>.</div></footer>

@@ -3,6 +3,8 @@
 import { execFileSync as run } from 'node:child_process';
 import fs from 'node:fs';
 import { steady } from '../src/steady.js';
+import { maker } from '../src/looks.js';
+import { WORK } from '../src/prepare.js';
 import { WIDE } from '../src/film.js';
 
 export const FILMS = JSON.parse(fs.readFileSync('films/films.json', 'utf8')), HOLD = 4;
@@ -14,7 +16,8 @@ export async function source(film) {
     fs.mkdirSync('films/sources', { recursive: true });
     const r = await fetch(film.from, { headers: { 'user-agent': 'film-to-atari/1.0' } });
     if (!r.ok) throw new Error(`${film.id}: ${r.status} from ${film.from}`);
-    fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+    const got = Buffer.from(await r.arrayBuffer()); if (!film.zip) fs.writeFileSync(file, got);
+    else { fs.writeFileSync(file + '.zip', got); fs.writeFileSync(file, run('unzip', ['-p', file + '.zip', '*.mp4'], { maxBuffer: 1 << 30 })); fs.rmSync(file + '.zip'); }
   }
   return file;
 }
@@ -30,15 +33,16 @@ function frames(file, film, scale, format, size) {
     return Array.from({ length: Math.floor(all.length / size) }, (_, i) => new Uint8Array(all.subarray(i * size, (i + 1) * size)));
   });
 }
-// rows: true for the steady kind (src/lines.asm)
-export async function pictures(film, rows) {
-  const file = await source(film);
+// kind: 'wide', 'lines' (steady) or 'mini'. how: the look, one of those in src/looks.js that need nothing set by hand
+export async function pictures(film, kind = 'wide') {
+  const file = await source(film), rows = kind === 'lines';
+  if (film.how) { const all = frames(file, film, `${WORK.wide}:${WORK.lines}:flags=area`, 'rgb24', WORK.wide * WORK.lines * 3); return all.map(maker(kind === 'mini' ? 'mini' : film.how, [0.1, 0.5, 0.9].map((p) => all[Math.floor(all.length * p)]), { rows })); }
   return steady(frames(file, film, `${WIDE.wide}:${WIDE.lines}:flags=area`, 'rgb24', WIDE.wide * WIDE.lines * 3), { ...film.look, rows });
 }
-// The film's own sound, for one with speech: `length` samples from -1 to 1
+// The film's own sound, for one with speech or music: `length` samples from -1 to 1
 export async function voice(film, length, rate) {
-  const file = await source(film), all = film.cuts.map(([from, long]) => run('ffmpeg', ['-v', 'error', '-ss', String(from), '-t', String(long + 1), '-i', file, '-ac', '1', '-af', `highpass=f=180,afftdn=nr=12,treble=g=7:f=2200,acompressor=threshold=-24dB:ratio=4:attack=5:release=80:makeup=6,aresample=${Math.round(rate)}:filter_size=64`, '-f', 'f32le', '-'], { maxBuffer: 1 << 28 }));
-  if (all.length !== 1) throw new Error('speech from one cut only, so far');
+  const file = await source(film), all = film.cuts.map(([from, long]) => run('ffmpeg', ['-v', 'error', '-ss', String(from), '-t', String(long + 1), '-i', file, '-ac', '1', '-af', `${film.music ? 'highpass=f=120,treble=g=4:f=2200,acompressor=threshold=-24dB:ratio=3:attack=10:release=200:makeup=4' : 'highpass=f=180,afftdn=nr=12,treble=g=7:f=2200,acompressor=threshold=-24dB:ratio=4:attack=5:release=80:makeup=6'},aresample=${Math.round(rate)}:filter_size=64`, '-f', 'f32le', '-'], { maxBuffer: 1 << 28 }));
+  if (all.length !== 1) throw new Error('sound from one cut only, so far');
   const wave = new Float32Array(all[0].buffer.slice(all[0].byteOffset, all[0].byteOffset + length * 4)); if (wave.length < length) throw new Error('the sound is too short');
   return wave;
 }

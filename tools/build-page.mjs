@@ -11,7 +11,7 @@ import { FILMS, original } from './film.mjs';
 fs.mkdirSync('site/carts', { recursive: true });
 const list = []; for (const p of PROGRAMME) {
   const f = FILMS.find((q) => q.id === p.id), versions = (p.versions ?? [{ id: p.id, about: p.about }]).map((v) => { fs.copyFileSync(`build/${v.id}.bin`, `site/carts/${v.id}.bin`); return { ...v, kb: fs.statSync(`build/${v.id}.bin`).size / 1024 }; });
-  const sharp = p.id !== 'horse', [w, h] = sharp ? [96, 116] : [40, 192], each = w * h * 3, n = { horse: 6, dance: 40, moon: 215, train: 17, fantasmagorie: 98, gertie: 38, duck: 60 }[p.id], still = n * each;
+  const sharp = p.id !== 'horse', [w, h] = sharp ? [96, 116] : [40, 192], each = w * h * 3, n = { horse: 6, dance: 40, moon: 215, train: 17, fantasmagorie: 98, gertie: 38, duck: 60, bunny: 30 }[p.id], still = n * each;
   run('magick', ['-size', `${w}x${h}`, '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '384x264!', '-strip', `site/img/${p.id}.png`], { input: fs.readFileSync(`build/${sharp ? p.id : 'horse-gallop'}.rgb`).subarray(still, still + each) });
   if (f) await original(f, n, `site/img/${p.id}-film.jpg`);
   list.push({ ...p, about: undefined, versions, sharp, tune: f?.tune && `${f.tune.name}, ${f.tune.by}` });

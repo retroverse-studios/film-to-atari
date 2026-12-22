@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Film to Atari: old films on ordinary Atari 2600 cartridges</title>
-<meta name="description" content="Seven films from 1878 to 1951, playing from Atari 2600 cartridge files with sound and no extra chip. Watch them here or save the files.">
+<meta name="description" content="Eight films from 1878 to 2008, playing from Atari 2600 cartridge files with sound and no extra chip. Watch them here or save the files.">
 <meta property="og:title" content="Film to Atari">
-<meta property="og:description" content="Seven films from 1878 to 1951, playing from ordinary Atari 2600 cartridges, with sound.">
+<meta property="og:description" content="Eight films from 1878 to 2008, playing from ordinary Atari 2600 cartridges, with sound.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://film-to-atari.retroverse.studio/">
 <meta property="og:image" content="https://film-to-atari.retroverse.studio/img/card.png">
@@ -19,7 +19,7 @@
 <main>
 <div class="in top">
   <h1>Old films on ordinary Atari&nbsp;2600 cartridges</h1>
-  <p>Seven films from 1878 to 1951. The console's own processor draws every line and plays the sound, with no extra chip to help. <a href="make.html">Make one from your own clip</a>.</p>
+  <p>Eight films from 1878 to 2008. The console's own processor draws every line and plays the sound, with no extra chip to help. <a href="make.html">Make one from your own clip</a>.</p>
 </div>
 <div class="scene" id="scene"><div class="screen">
   <img id="first" src="img/first.png" width="160" height="192" alt="A horse and rider at full gallop, in black against a banded sunset">
@@ -53,6 +53,7 @@
   </dl>
   <p class="after">The console has two small sprites. Shown three times each, they cover half of a picture 96 pixels wide. So one TV frame draws half of its columns and the next frame draws the rest, 60 times a second, and your eye joins them. It flickers a little, as <a href="https://github.com/lodefmode/moviecart">MovieCart</a> films do.</p>
   <p>Each film also comes in a steady version. It draws half of the columns on one line and the rest on the line below, so nothing flickers. You see fine dark lines instead, and it has half the dots.</p>
+  <p><i>Big Buck Bunny</i> comes in a third version, Mini MovieCart, with a colour for every 8 dots. The processor has time for three such colours on a line, so it takes two frames and two lines to go round them all. Each dot is lit a quarter of the time, which makes it darker and adds flicker.</p>
   <p>On a television these films fill the middle of the screen, about 60% of its width. They are shown larger here.</p>
   <p>On every second line there is just enough time left to set the volume once. Do that 7,850 times a second and it is a recording.</p>
   <p>A picture and its sound take 2K. The biggest cartridge of this kind holds 512K, which is 17 seconds.</p>
@@ -67,13 +68,15 @@
   <h2>What we learned</h2>
   <p>We wanted to get closer to MovieCart. It sends the console about 150K a second from its card. An ordinary cartridge runs out at 512K, so these films use about 30K a second and last 17 seconds at most.</p>
   <p>Bold shapes in few colours work best: the turtle, the dinosaur, the outlaw, the horse. Grain and fine shading get lost, so most of the work is preparing a film before it is converted.</p>
-  <p>The page for <a href="make.html">your own clips</a> comes from that. It offers four looks, bold, lines, shaded and colour, and shows your clip in all of them, because no one look suits every film.</p>
+  <p>The page for <a href="make.html">your own clips</a> comes from that. It shows your clip in seven looks, because no one look suits every film.</p>
+  <p>That page can also save a MovieCart file of up to 5 minutes. It plays in Stella, or on a MovieCart, but not from an ordinary cartridge.</p>
 </div></section>
 
 <section id="before"><div class="in">
   <h2>Who did it first</h2>
-  <p><a href="https://github.com/lodefmode/moviecart">MovieCart</a> by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a card in a cartridge with a small processor of its own. <a href="https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/">Bad Apple</a> showed a film on an ordinary cartridge. None of their code is used here.</p>
+  <p><a href="https://github.com/lodefmode/moviecart">MovieCart</a> by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a card in a cartridge with a small processor of its own. <a href="https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/">Bad Apple</a> showed a film on an ordinary cartridge. None of their code is used here: our page writes MovieCart files with a program of its own, from the layout of the files.</p>
   <p>The early films, all marked public domain on Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg"><i>The Horse in Motion</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Loie_Fuller_-_Vue_Lumi%C3%A8re_No_76_-_Serpentine_Dance_-_1896.ogv"><i>Serpentine Dance</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Le_Voyage_dans_la_Lune_(Georges_M%C3%A9li%C3%A8s,_1902).ogv"><i>A Trip to the Moon</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Edwin_Stanton_Porter_The_Great_Train_Robbery_(1903)_-_Final_Scene.webm"><i>The Great Train Robbery</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Fantasmagorie1908FirstCartoonEver-swh448fld1g.ogv"><i>Fantasmagorie</i></a> and <a href="https://commons.wikimedia.org/wiki/File:Gertie_the_Dinosaur.ogv"><i>Gertie the Dinosaur</i></a>. Any sound added to those copies was left out. <a href="https://archive.org/details/DuckandC1951"><i>Duck and Cover</i></a> is from the Internet Archive, which also marks it public domain.</p>
+  <p><i>Big Buck Bunny</i> is (c) copyright 2008, Blender Foundation / <a href="https://www.bigbuckbunny.org/">www.bigbuckbunny.org</a>, shared under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. We cut out eight seconds and redrew them in the console's colours. The music is from the film, by Jan Morgenstern. The same licence covers our three cartridges of it.</p>
   <p>The piano plays <i>Daisy Bell</i>, <i>In the Good Old Summer Time</i>, <i>When Johnny Comes Marching Home</i>, <i>It's a Long Way to Tipperary</i> and <i>Sur le Pont d'Avignon</i>, all out of copyright, from the notes in our <a href="https://two-voices.retroverse.studio/">Two Voices</a> cartridges. <i>Pole Ten</i> is ours, from <a href="https://third-voice.retroverse.studio/">Third Voice</a>, and may be shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
   <p><a href="https://picture-cart.retroverse.studio/">Picture Cart</a> converted the horse, and its 96-pixel picture is how the other films are drawn. The emulator on this page is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner (<a href="licences.txt">licences</a>).</p>
 </div></section>

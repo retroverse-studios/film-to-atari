@@ -110,3 +110,17 @@ Michael came back with two of the three things left undone: "add a convertor for
 **What it cannot do.** It opens what the browser can play. The old copy of *Duck and Cover* used for this project is an MP4 that Chrome will not show, and the page says so.
 
 **Two faults found by looking at the page.** On a phone the steady picture had some lines twice as thick as others. And a sharp film on Pause lost half of its columns when the window changed size, which had been so since the sharp films went up. Both are fixed, and there is a check for each.
+
+## 2026-12-22: three more looks, MovieCart files and a rabbit
+
+Michael asked why MovieCart's quality is out of reach on an ordinary cartridge. After the answer he asked for MovieCart files as an option, if they play in Stella, and for three more looks: edges, two-tone and "miniMovieCart". He brought a Python test and then a JavaScript version of them from another session.
+
+**What was taken from the other session.** The three looks. The JavaScript was close to what this project needed, so its method was kept and made to give dots and colour numbers in place of a finished picture. Tried on six films with nothing set by hand, edges kept whole outlines where our own lines look broke up. Its notes also describe a picture house that converts ordinary video as it plays. That suits our other project, the All-Day Picture House, and was left for it.
+
+**Mini MovieCart does fit, at a price.** Those notes say that a colour for every 8 dots cannot be done on an ordinary cartridge. All of them on every line cannot. Three of twelve can, so the cells take turns, and each is lit a quarter of the time. The picture is dark and flickers more than the others.
+
+**MovieCart files.** Our own writer, from the layout of the files, as MovieCart's code has a licence that this project's could not carry. Its picture is half the width of the screen and the full height, so the page offers a tall shape and a wide one.
+
+**Big Buck Bunny.** Michael asked for it. It is the first film here that is not old. Its licence allows this with a credit, which is on the page. The scene was picked by trying four parts of the film in every look.
+
+**The model's mistakes.** The page showed a new film before its Save button was ready, which a test caught. On a phone the MovieCart film ran off the side, which a picture of the page showed.

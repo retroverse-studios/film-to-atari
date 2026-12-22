@@ -15,10 +15,11 @@ Each frame of a film becomes a picture of 96 by 116 pixels, with two colours of 
 | *Fantasmagorie*, Émile Cohl, 1908 | 512K, 14 seconds | *Sur le Pont d'Avignon* |
 | *Duck and Cover*, for the US government, 1951 | 512K, 17 seconds | The narrator, from the film |
 | *Gertie the Dinosaur*, Winsor McCay, 1914 | 512K, 17 seconds | *It's a Long Way to Tipperary* |
+| *Big Buck Bunny*, Blender Foundation, 2008 | 256K, 8 seconds | The film's own music |
 
-Every film but the horse also comes in a steady version, without flicker.
+Every film but the horse also comes in a steady version, without flicker. *Big Buck Bunny* has a third, with a colour for every 8 dots.
 
-**Your own clip.** [The page](https://film-to-atari.retroverse.studio/make.html) takes a video, shows it in four looks (bold, lines, shaded and colour), and makes a cartridge of up to 17 seconds with its own sound, a piano tune or none. The clip stays on your computer. Bold shapes in few colours come out best.
+**Your own clip.** [The page](https://film-to-atari.retroverse.studio/make.html) takes a video, shows it in seven looks (bold, lines, shaded, colour, edges, two-tone and Mini MovieCart), and makes a cartridge of up to 17 seconds with its own sound, a piano tune or none. It can instead save a MovieCart file (`.mvc`) of up to 5 minutes, to play in Stella or on a [MovieCart](https://github.com/lodefmode/moviecart). The clip stays on your computer. Bold shapes in few colours come out best.
 
 ## Building it
 
@@ -40,12 +41,15 @@ make player   # after a change to src/film.asm (needs dasm)
 | [`src/sound.asm`](src/sound.asm) | A second one, which also plays recorded sound: the horse with hoofbeats |
 | [`src/wide.asm`](src/wide.asm) | The sharp one, 96 pixels wide with sound: the other films |
 | [`src/lines.asm`](src/lines.asm) | The steady one, without flicker |
+| [`src/mini.asm`](src/mini.asm) | The one with a colour for every 8 dots |
+| [`src/cells.js`](src/cells.js) | The looks edges, two-tone and Mini MovieCart, and the pictures in a MovieCart file |
+| [`src/moviecart.js`](src/moviecart.js) | Writes MovieCart files |
 | [`src/film.js`](src/film.js) | Joins converted pictures, and sound, into a cartridge |
 | [`src/sound.js`](src/sound.js) | Turns sound into the console's 16 levels, and makes the hoofbeats |
 | [`tools/horse.mjs`](tools/horse.mjs) | Cuts out, converts and colours the horse |
 | [`films/films.json`](films/films.json) | For each film: where it is from, which seconds, its colours and its tune |
 | [`src/steady.js`](src/steady.js) | Turns film frames into pictures whose colours do not flicker |
-| [`src/prepare.js`](src/prepare.js), [`src/looks.js`](src/looks.js), [`src/clip-sound.js`](src/clip-sound.js) | For your own clip: cleans up the frames, sets up the four looks, and readies the sound |
+| [`src/prepare.js`](src/prepare.js), [`src/looks.js`](src/looks.js), [`src/clip-sound.js`](src/clip-sound.js) | For your own clip: cleans up the frames, sets up the looks, and readies the sound |
 | [`src/piano.js`](src/piano.js) | Plays the tunes, and the gunshots |
 | [`site/`](site/), [`page/page.js`](page/page.js), [`page/make.js`](page/make.js) | The web pages, and the scripts that play the films and make one from a clip |
 | [`test/`](test/), [`tools/`](tools/) | The checks, and the scripts that build things |
@@ -59,27 +63,31 @@ The last 2K of the cartridge holds the program and is always there. Every other 
 
 One sample of recorded sound is written to the volume control on every second line, 7,850 a second, while the picture is being drawn. To make time for it, two lines share their colours. A picture and its sound share a 2K slice.
 
-## Three kinds of picture
+## Four kinds of picture
 
 | | Pixels | On the screen |
 | --- | --- | --- |
 | The horse | 40 × 192 | Fills it, in wide blocks. No flicker |
 | The other films, sharp | 96 × 116 | The middle 60% of the width. Flickers |
 | The other films, steady | 96 × 58 | The same size, with fine dark lines. No flicker |
+| Mini MovieCart | 96 × 58, a colour for every 8 | The same size. Darker, and flickers more |
 
 The sharp kind is drawn with the console's two sprites, three copies of each. That is only half the picture's columns, so one TV frame shows half of them and the next frame the rest, and the eye joins them. A dot is therefore seen half way between its colour and the background, and the converter chooses colours with that in mind. The web page shows the average of each two frames.
 
 The steady kind puts half of the columns on one line and the rest on the line below. The sprites move 8 pixels to and fro on every line, once with a sideways move timed to the end of the line, a trick from Andrew Towers's notes on the hardware. Every TV frame is then the same. It needs half the dots, and a column has a dark line between each two lit ones.
 
+A MovieCart shows five cells of 8 dots on a line, each with a colour of its own, because the processor in the cartridge hands the console its numbers ready to use. Here the console has to look each one up. That leaves time for three cells on a line, with a sample of sound on every second one. Mini MovieCart has twelve cells to a row, so they take turns: two lines, over two TV frames. A dot is lit a quarter of the time.
+
 The biggest cartridge of this kind, 512K, holds 17 seconds at 15 pictures a second.
 
 ## Credits
 
-- [MovieCart](https://github.com/lodefmode/moviecart) by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a microSD card through a small processor in the cartridge. It came first and does far more. It splits its columns between two frames, and seeing how sharp that looks is why the films here do too. None of its code is used here.
-- The steady picture rests on [Andrew Towers's TIA hardware notes](https://www.atarihq.com/danb/files/TIA_HW_Notes.txt). The four looks use Nobuyuki Otsu's way of parting light from dark (1979) and Björn Ottosson's Oklab colours (2020), and the sound filters are from Robert Bristow-Johnson's *Audio EQ Cookbook*.
+- [MovieCart](https://github.com/lodefmode/moviecart) by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a microSD card through a small processor in the cartridge. It came first and does far more. It splits its columns between two frames, and seeing how sharp that looks is why the films here do too. None of its code is used here. `src/moviecart.js` was written from the layout of its files.
+- The steady picture rests on [Andrew Towers's TIA hardware notes](https://www.atarihq.com/danb/files/TIA_HW_Notes.txt). The first four looks use Nobuyuki Otsu's way of parting light from dark (1979) and Björn Ottosson's Oklab colours (2020), edges uses John Canny's edge finder (1986), and Mini MovieCart uses Robert Floyd and Louis Steinberg's way of sharing out errors (1976). The sound filters are from Robert Bristow-Johnson's *Audio EQ Cookbook*.
 - [Bad Apple for the 2600](https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/) showed a film on an ordinary cartridge with 3E bank switching.
 - The horse is from Muybridge's *The Horse in Motion* (1878), in the public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg). The sunset colours are ours.
 - *Duck and Cover* is from the [Internet Archive](https://archive.org/details/DuckandC1951), which marks it public domain.
+- *Big Buck Bunny* is (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). We cut out eight seconds and redrew them in the console's colours. The music is from the film, by Jan Morgenstern.
 - The other five films are marked public domain on Wikimedia Commons, and [`films/films.json`](films/films.json) links to each one. Any sound added to those copies was left out.
 - The piano tunes are out of copyright, and the notes come from our [Two Voices](https://two-voices.retroverse.studio/) cartridges. *Pole Ten* is from [Third Voice](https://third-voice.retroverse.studio/).
 - Picture Cart converts each picture, and its [credits](https://github.com/retroverse-studios/picture-cart#credits) name the people whose work it rests on. [6502.ts](https://github.com/6502ts/6502.ts) by Christian Speckner is the emulator on the page and in the tests, and [dasm](https://dasm-assembler.github.io/) assembles the program.
@@ -92,4 +100,4 @@ The code and the words here were written by generative AI models under my direct
 
 ## Licence
 
-[MIT](LICENSE) for everything written here, except the ten seconds of *Pole Ten* in `site/carts/horse-song.bin`, which is [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This project is not made or approved by Atari.
+[MIT](LICENSE) for everything written here, except the ten seconds of *Pole Ten* in `site/carts/horse-song.bin`, which is [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), and the *Big Buck Bunny* cartridges and pictures in `site/`, which are [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). This project is not made or approved by Atari.

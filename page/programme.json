@@ -156,5 +156,33 @@
    }
   ],
   "sharp": true
+ },
+ {
+  "id": "bunny",
+  "title": "Big Buck Bunny",
+  "year": 2008,
+  "by": "the Blender Foundation",
+  "mini": true,
+  "versions": [
+   {
+    "id": "bunny",
+    "name": "Sharp, flickers on a TV",
+    "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "kb": 256
+   },
+   {
+    "id": "bunny-steady",
+    "name": "Steady, fine lines",
+    "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "kb": 256
+   },
+   {
+    "id": "bunny-mini",
+    "name": "Mini MovieCart, a colour for every 8 dots",
+    "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
+    "kb": 256
+   }
+  ],
+  "sharp": true
  }
 ]

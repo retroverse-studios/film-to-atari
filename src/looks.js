@@ -1,12 +1,19 @@
-// The four looks the web page offers for a clip, and how each sets itself up from a few of the
-// clip's frames. A look is { prepare: for prepare.js, look: for steady.js }.
-import { greyOf, preparer } from './prepare.js';
+// The looks the web page offers for a clip, and how each sets itself up from a few of the clip's
+// frames. setUp() is for the first four: { prepare: for prepare.js, look: for steady.js }. The
+// others are in cells.js. maker() gives any of them as a function from frame to picture.
+import { greyOf, preparer, WORK } from './prepare.js';
+import { steadier } from './steady.js';
+import { cells, edges, twoTone } from './cells.js';
+import { MINI, WIDE } from './film.js';
 
 export const LOOKS = [
   { id: 'bold', name: 'Bold', about: 'Two colours, big shapes' },
   { id: 'lines', name: 'Lines', about: 'Only the outlines' },
   { id: 'shaded', name: 'Shaded', about: 'One colour, with dots for the tones between' },
   { id: 'colour', name: 'Colour', about: 'The clip’s own colours' },
+  { id: 'edges', name: 'Edges', about: 'Fine outlines, best for drawings' },
+  { id: 'two-tone', name: 'Two-tone', about: 'The clip’s own light and dark colour on each line' },
+  { id: 'mini', name: 'Mini MovieCart', about: 'A colour for every 8 dots. Dark, and it flickers' },
 ];
 // Colours to choose from: [name, paper, ink], the console's own numbers
 export const INKS = [['Green on black', 0, 204], ['Yellow on black', 0, 30], ['White on black', 0, 14], ['Orange on black', 0, 42], ['Blue on black', 0, 156], ['Yellow on blue', 130, 30], ['Black on cream', 254, 240]];
@@ -41,4 +48,14 @@ export function setUp(id, samples, { detail = 0, ink = INKS[0], round = false } 
   // A black and white clip has a faint tint that would be made strong, so it gets greys
   let strong = 0, n = 0; for (const f of samples) for (let i = 0; i < f.length; i += 21) { strong += Math.max(f[i], f[i + 1], f[i + 2]) - Math.min(f[i], f[i + 1], f[i + 2]); n++; }
   return { prepare: { clean: true, negate: round }, look: { ...tones, ...(strong / n < 12 ? { ink: 0, paper: 0 } : { colour: 1.5 }) } };
+}
+
+// frame of 192 x 232 pixels of RGB in, picture out, for buildWideFilm() or, for mini, buildMiniFilm().
+// rows: true for buildLinesFilm()
+export function maker(id, samples, { rows = false, ...how } = {}) {
+  const size = { from: [WORK.wide, WORK.lines], to: [WIDE.wide, WIDE.lines] }, [, paper, ink] = how.ink ?? INKS[0];
+  if (id === 'edges') return edges({ ...size, ...how, rows, paper, ink });
+  if (id === 'two-tone') return twoTone({ ...size, ...how, rows });
+  if (id === 'mini') return cells({ ...size, ...how, to: [MINI.wide, MINI.rows] });
+  const s = setUp(id, samples, how), first = preparer(s.prepare), next = steadier({ ...s.look, rows }); return (f) => next(first(f));
 }

@@ -12,5 +12,6 @@ export const PROGRAMME = [
   { id: 'fantasmagorie', title: 'Fantasmagorie', year: 1908, by: 'Émile Cohl', about: 'One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.' },
   { id: 'gertie', title: 'Gertie the Dinosaur', year: 1914, by: 'Winsor McCay', about: 'Gertie dances. These are McCay’s own lines, turned from black on white to green on black.' },
   { id: 'duck', title: 'Duck and Cover', year: 1951, by: 'Archer Productions, for the US government', about: 'Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.' },
+  { id: 'bunny', title: 'Big Buck Bunny', year: 2008, by: 'the Blender Foundation', mini: true, about: 'The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.' },
 ];
-for (const p of PROGRAMME) p.versions ??= [{ id: p.id, name: 'Sharp, flickers on a TV', about: p.about }, { id: p.id + '-steady', name: 'Steady, fine lines', about: p.about }];
+for (const p of PROGRAMME) p.versions ??= [{ id: p.id, name: 'Sharp, flickers on a TV', about: p.about }, { id: p.id + '-steady', name: 'Steady, fine lines', about: p.about }, ...(p.mini ? [{ id: p.id + '-mini', name: 'Mini MovieCart, a colour for every 8 dots', about: p.about }] : [])];

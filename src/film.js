@@ -5,6 +5,7 @@
 // buildSoundFilm()  the same detail, but colours change every second line, with recorded sound (src/sound.asm)
 // buildWideFilm()   96 pixels wide in the middle of the screen, flickering, with sound (src/wide.asm)
 // buildLinesFilm()  the same without the flicker, half the columns on each line (src/lines.asm)
+// buildMiniFilm()   a colour for every 8 dots, a quarter of the columns at a time (src/mini.asm)
 import { PACK } from '../../picture-cart/src/core/pack.js';
 import { settle } from '../../picture-cart/src/core/settle.js';
 import { PLAYERS } from './player.js';
@@ -110,4 +111,23 @@ export function buildLinesFilm(pics, sound, { hold = 4 } = {}) {
     for (let f = 0; f < hold; f++) for (let i = 0; i < LOT; i++) rom[f * 256 + (i < rows ? rows - 1 - i : LOT - 1 - (i - rows))] = level(sound[(k * hold + f) * LOT + i]);
     return rom;
   }), hold, PLAYERS.lines);
+}
+
+// Pictures from cells.js: { ink: a colour for each of 12 cells in 58 rows, bits: 96 x 58 }
+export const MINI = { wide: 96, rows: 58, duty: 0.25 };
+const CELLED = Object.fromEntries([...[0, 1, 2, 3].flatMap((p) => [0, 1].map((k) => p * 256 + LOT + k * 58)), ...[4, 5, 6, 7].flatMap((p) => [0, 1, 2, 3].map((k) => p * 256 + k * 58))].map((a, i) => [(i < 12 ? 'D' : 'K') + (i % 12), a]));
+// settle() knows a table of dots as C0, C1 ...
+const known = (n) => Object.fromEntries(Object.entries(CELLED).filter(([k]) => k[0] === n).map(([k, a]) => [n === 'D' ? 'C' + k.slice(1) : k, a]));
+export function buildMiniFilm(pics, sound, { hold = 4 } = {}) {
+  checkWide(pics, sound, hold);
+  return join(pics.map((pic, k) => {
+    const rom = new Uint8Array(SLICE), { rows, wide } = MINI;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < 12; c++) {
+      let b = 0; for (let x = 0; x < 8; x++) b = (b << 1) | pic.bits[r * wide + c * 8 + x];
+      rom[CELLED['D' + c] + rows - 1 - r] = b; rom[CELLED['K' + c] + rows - 1 - r] = pic.ink[r * 12 + c];
+    }
+    settle(rom, known('D'), rows);
+    for (let f = 0; f < hold; f++) for (let i = 0; i < LOT; i++) rom[f * 256 + (i < rows ? rows - 1 - i : LOT - 1 - (i - rows))] = level(sound[(k * hold + f) * LOT + i]);
+    return rom;
+  }), hold, PLAYERS.mini);
 }
