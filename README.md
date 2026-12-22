@@ -21,6 +21,8 @@ Every film but the horse also comes in a steady version, without flicker. Each a
 
 **Your own clip.** [The page](https://film-to-atari.retroverse.studio/make.html) takes a video, shows it in six looks (bold, edges, two-tone, shaded, Mini MovieCart and MovieCart), and adds its own sound, a piano tune or none. From any of the first five it makes one cartridge of up to 17 seconds, a set of cartridges of up to 5 minutes in all, or a whole film. A whole film can be 10 minutes long. It is a MovieCart file (`.mvc`), to play in Stella or on a [MovieCart](https://github.com/lodefmode/moviecart). The sixth look, with the most colour and detail, is only for whole films. The clip stays on your computer. Bold shapes in few colours come out best.
 
+**[The ways compared](COMPARE.md):** sharp, steady, Mini MovieCart and MovieCart side by side, and why they differ.
+
 ## Building it
 
 You need Node, ImageMagick, ffmpeg, and [Picture Cart](https://github.com/retroverse-studios/picture-cart) in a folder beside this one with its packages installed (`npm ci`).
@@ -53,6 +55,7 @@ make player   # after a change to src/film.asm (needs dasm)
 | [`src/piano.js`](src/piano.js) | Plays the tunes, and the gunshots |
 | [`site/`](site/), [`page/page.js`](page/page.js), [`page/make.js`](page/make.js) | The web pages, and the scripts that play the films and make one from a clip |
 | [`test/`](test/), [`tools/`](tools/) | The checks, and the scripts that build things |
+| [`COMPARE.md`](COMPARE.md) | How the ways of showing a film are alike and differ |
 | [`JOURNAL.md`](JOURNAL.md) | What was asked, tried and decided |
 
 ## How it fits

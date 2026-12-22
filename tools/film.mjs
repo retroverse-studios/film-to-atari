@@ -4,6 +4,7 @@ import { execFileSync as run } from 'node:child_process';
 import fs from 'node:fs';
 import { steady } from '../src/steady.js';
 import { maker } from '../src/looks.js';
+import { cells } from '../src/cells.js';
 import { WORK } from '../src/prepare.js';
 import { WIDE } from '../src/film.js';
 
@@ -47,6 +48,11 @@ export async function voice(film, length, rate) {
   if (all.length !== 1) throw new Error('sound from one cut only, so far');
   const wave = new Float32Array(all[0].buffer.slice(all[0].byteOffset, all[0].byteOffset + length * 4)); if (wave.length < length) throw new Error('the sound is too short');
   return wave;
+}
+// Picture `n` of a film in MovieCart's own look, in its tall shape, for the page that compares them
+export async function movieFrame(film, n) {
+  const [w, h, x, y] = film.crop.split(':').map(Number), wide = Math.round(h * 0.736), size = [160, 192], raw = run('ffmpeg', ['-v', 'error', '-threads', '1', '-ss', String(film.cuts[0][0] + n / PER_SECOND), '-i', await source(film), '-frames:v', '1', '-vf', `crop=${wide}:${h}:${x + Math.round((w - wide) * 0.7)}:${y},scale=160:192:flags=area`, '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-']);
+  return cells({ from: size, to: [80, 192] })(new Uint8Array(raw));
 }
 // Where the picture suddenly goes white, in seconds: gunshots
 export async function flashes(film) {

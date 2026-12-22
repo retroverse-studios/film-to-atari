@@ -5,7 +5,8 @@ import { execFileSync as run } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PROGRAMME } from '../page/programme.mjs';
-import { FILMS, original } from './film.mjs';
+import { FILMS, movieFrame, original } from './film.mjs';
+import { seen } from '../src/steady.js';
 
 // The programme, with how big each cartridge is
 fs.mkdirSync('site/carts', { recursive: true });
@@ -14,6 +15,10 @@ const list = []; for (const p of PROGRAMME) {
   const sharp = p.id !== 'horse', [w, h] = sharp ? [96, 116] : [40, 192], each = w * h * 3, n = { horse: 6, dance: 40, moon: 215, train: 17, fantasmagorie: 98, gertie: 38, duck: 60, bunny: 30 }[p.id], still = n * each;
   run('magick', ['-size', `${w}x${h}`, '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '384x264!', '-strip', `site/img/${p.id}.png`], { input: fs.readFileSync(`build/${sharp ? p.id : 'horse-gallop'}.rgb`).subarray(still, still + each) });
   if (f) for (const { id } of versions.slice(2)) run('magick', ['-size', `${w}x${h}`, '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '384x264!', '-strip', `site/img/${id}.png`], { input: fs.readFileSync(`build/${id}.rgb`).subarray(still, still + each) });
+  if (p.id === 'bunny') {                                  // two more for compare.html
+    run('magick', ['-size', `${w}x${h}`, '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '384x464!', '-resize', '384x264!', '-strip', 'site/img/bunny-steady.png'], { input: fs.readFileSync('build/bunny-steady.rgb').subarray(still, still + each) });
+    const m = await movieFrame(f, n); run('magick', ['-size', '80x192', '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '320x384!', '-filter', 'box', '-resize', '283x384!', '-strip', 'site/img/bunny-moviecart.png'], { input: Buffer.from(Array.from(m.bits, (b, i) => seen(0, b ? m.ink[Math.floor(i / 80) * 10 + ((i % 80) >> 3)] : 0)).flat()) });
+  }
   if (f) await original(f, n, `site/img/${p.id}-film.jpg`);
   list.push({ ...p, about: undefined, versions, sharp, tune: f?.tune && `${f.tune.name}, ${f.tune.by}` });
 }

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film on a 2600, compared · Film to Atari</title>
+<meta name="description" content="There are several ways to show a film on an Atari 2600, and this project uses most of them. This page says how they are alike, how they differ, and what each one costs.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><div class="in"><a class="home" href="index.html">Film to Atari</a><a href="compare.html">Compare</a><a href="ai-use.html">How AI is used</a><a href="journal.html">Journal</a></div></header>
+<div class="ground" aria-hidden="true"></div>
+<main class="in doc"><h1>Film on a 2600, compared</h1>
+<article>
+<p>There are several ways to show a film on an Atari 2600, and this project uses most of them. This page says how they are alike, how they differ, and what each one costs.</p>
+<h2 id="the-machine">The machine</h2>
+<p>The console has two chips that matter here.</p>
+<ul>
+<li><strong>The 6507</strong> is the processor, a cheaper version of the 6502. It runs at about 1.19 MHz.</li>
+<li><strong>The TIA</strong>, the Television Interface Adaptor, makes the picture and the sound. It has no memory for a picture. It knows only what to draw on the line the TV's beam is on now.</li>
+</ul>
+<p>So the program has to keep up with the beam. While the beam crosses the screen once, the 6507 gets 76 ticks of its clock. Fetching a number from the cartridge and handing it to the TIA takes about 7 of them. That is ten or so numbers a line for everything: dots, colours and sound.</p>
+<p>A sprite is 8 dots wide and has one colour at a time. All the films here but the horse are built from the TIA's two sprites, each shown up to three times on a line.</p>
+<h2 id="the-same-frame-each-way">The same frame, each way</h2>
+<table>
+<tbody>
+<tr>
+<td><img src="img/bunny-film.jpg" alt="The rabbit in the film" /></td>
+<td><strong>The film.</strong> <em>Big Buck Bunny</em></td>
+</tr>
+<tr>
+<td><img src="img/bunny.png" alt="The rabbit in light and dark bands of colour" /></td>
+<td><strong>Two-tone, sharp.</strong> One light and one dark colour on each pair of lines</td>
+</tr>
+<tr>
+<td><img src="img/bunny-steady.png" alt="The same with fine dark lines" /></td>
+<td><strong>Two-tone, steady.</strong> The same colours, with no flicker</td>
+</tr>
+<tr>
+<td><img src="img/bunny-edges.png" alt="Only the outlines of the rabbit" /></td>
+<td><strong>Edges, sharp.</strong> Only the outlines</td>
+</tr>
+<tr>
+<td><img src="img/bunny-mini.png" alt="The rabbit in dim dots of many colours" /></td>
+<td><strong>Mini MovieCart.</strong> A colour for every 8 dots</td>
+</tr>
+<tr>
+<td><img src="img/bunny-moviecart.png" alt="The rabbit in finer, brighter dots of many colours" /></td>
+<td><strong>MovieCart.</strong> A colour for every 8 dots, with far more lines</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-look-and-a-player-are-two-things">A look and a player are two things</h2>
+<p>A <strong>look</strong> is how a frame is turned into dots and colours: bold, edges, two-tone or shaded. A <strong>player</strong> is the program that puts them on the screen. The first three players below run on an ordinary cartridge. MovieCart brings its own hardware.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sharp</th>
+<th>Steady</th>
+<th>Mini MovieCart</th>
+<th>MovieCart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extra chip in the cartridge</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Who fetches the numbers</td>
+<td>The 6507</td>
+<td>The 6507</td>
+<td>The 6507</td>
+<td>The cartridge's processor</td>
+</tr>
+<tr>
+<td>Dots</td>
+<td>96 × 116</td>
+<td>96 × 58</td>
+<td>96 × 58</td>
+<td>80 × 192</td>
+</tr>
+<tr>
+<td>Colours</td>
+<td>Two on each pair of lines</td>
+<td>Two on each pair of lines</td>
+<td>One for every 8 dots of a row, on black</td>
+<td>One for every 8 dots of a line</td>
+</tr>
+<tr>
+<td>Blocks of 8 dots drawn on a line</td>
+<td>6 of 12</td>
+<td>6 of 12</td>
+<td>3 of 12</td>
+<td>5 of 10</td>
+</tr>
+<tr>
+<td>Each dot is lit</td>
+<td>In every other TV frame</td>
+<td>In every frame, on one line of two</td>
+<td>In every other frame, on one line of two</td>
+<td>In every other frame</td>
+</tr>
+<tr>
+<td>Flicker</td>
+<td>Some</td>
+<td>None</td>
+<td>The most</td>
+<td>Some</td>
+</tr>
+<tr>
+<td>New pictures a second</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>Up to 30 in our files</td>
+</tr>
+<tr>
+<td>Sound samples a second</td>
+<td>About 7,850</td>
+<td>About 7,850</td>
+<td>About 7,850</td>
+<td>About 15,700</td>
+</tr>
+<tr>
+<td>Longest</td>
+<td>17 seconds in 512K</td>
+<td>17 seconds</td>
+<td>17 seconds</td>
+<td>A full-length film</td>
+</tr>
+<tr>
+<td>File</td>
+<td><code>.bin</code></td>
+<td><code>.bin</code></td>
+<td><code>.bin</code></td>
+<td><code>.mvc</code></td>
+</tr>
+</tbody>
+</table>
+<p>The horse has a player of its own, with 40 × 192 wide blocks that fill the screen.</p>
+<h2 id="what-they-share">What they share</h2>
+<ul>
+<li>They draw half or a quarter of the picture at a time and leave your eye to join the parts.</li>
+<li>They play a recording by setting the TIA's volume thousands of times a second. It has 16 levels.</li>
+<li>They can carry a clip's own sound, speech included.</li>
+</ul>
+<h2 id="why-moviecart-looks-better">Why MovieCart looks better</h2>
+<p>MovieCart, by Lodef Mode, has a processor and a memory card in the cartridge. It writes each number straight into the program the 6507 is running, just before it is needed. The 6507 no longer has to look anything up, which saves 2 ticks on every number. On one line it hands over 12 numbers, which is more than the 6507 could fetch alone.</p>
+<p>The card also has room for them. MovieCart uses about 150K a second. That would fill our biggest cartridge in about three and a half seconds.</p>
+<h2 id="where-mini-moviecart-came-from">Where Mini MovieCart came from</h2>
+<p>It is not an earlier version of MovieCart, and Lodef Mode did not make it. The name and the idea came up while this project was being planned: MovieCart's way with colour, with fewer lines so that it needs less data.</p>
+<p>The 6507 has time for three coloured blocks on a line, and the picture is 12 blocks wide. So the blocks take turns, over two lines and two TV frames. That is why it is darker and flickers more. A colour for every 8 dots is MovieCart's idea.</p>
+<h2 id="which-to-choose">Which to choose</h2>
+<ul>
+<li><strong>To run on the console with no extra chip:</strong> sharp, steady or Mini MovieCart. Two-tone suits most films, and edges suits drawings.</li>
+<li><strong>If flicker bothers you:</strong> steady.</li>
+<li><strong>For colour on an ordinary cartridge:</strong> Mini MovieCart.</li>
+<li><strong>For a whole film, or the best picture:</strong> MovieCart's own look. It needs Stella or a MovieCart.</li>
+</ul>
+<p>Any look can be saved as a whole film. The file is then a MovieCart file, as an ordinary cartridge file stops at 512K. <a href="https://film-to-atari.retroverse.studio/make.html">Try them on your own clip</a>.</p>
+<h2 id="where-to-read-more">Where to read more</h2>
+<ul>
+<li>The players: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/wide.asm"><code>src/wide.asm</code></a> is sharp, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/lines.asm"><code>src/lines.asm</code></a> steady and <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/mini.asm"><code>src/mini.asm</code></a> Mini MovieCart. Every tick is counted in the comments.</li>
+<li>The looks: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/looks.js"><code>src/looks.js</code></a>, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/steady.js"><code>src/steady.js</code></a> and <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/cells.js"><code>src/cells.js</code></a>.</li>
+<li>The layout of a MovieCart file: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/moviecart.js"><code>src/moviecart.js</code></a>.</li>
+<li><a href="https://github.com/lodefmode/moviecart">MovieCart</a> itself, and <a href="https://film-to-atari.retroverse.studio/#methods">whose methods the looks use</a>.</li>
+</ul>
+
+</article></main>
+<footer><div class="in">Made from <code>COMPARE.md</code> in the <a href="https://github.com/retroverse-studios/film-to-atari">repository</a>. A <a href="https://retroverse.studio/">RetroVerse Studios</a> project.</div></footer>
+</body>
+</html>

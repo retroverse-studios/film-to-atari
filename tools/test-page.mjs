@@ -35,8 +35,8 @@ async function nearest(c, rgb, sharp) {
   const got = raw(['-', '-filter', 'box', '-resize', `${bw}x${bh}!`], Buffer.from((await c.send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true })).data, 'base64'));
   const grey = (b, i) => b[i] * 0.3 + b[i + 1] * 0.59 + b[i + 2] * 0.11, a = []; for (let y = 2; y < h - 2; y++) for (let x = 0; x < w; x++) a.push(grey(got, ((y + top) * bw + x + left) * 3));
   const flat = (l) => { const m = l.reduce((s, v) => s + v, 0) / l.length, d = l.map((v) => v - m), n = Math.hypot(...[d.reduce((s, v) => s + v * v, 0) ** 0.5]); return d.map((v) => v / (n || 1)); }, A = flat(a);
-  // Picture k, or for a sharp film the moment it changes to `then`: 8 columns from one, 8 from the other
-  const each = w * h * 3, count = rgb.length / each, unlike = (k, then = k, side = 0) => { const b = []; for (let y = 2; y < h - 2; y++) for (let x = 0; x < w; x++) b.push(grey(rgb, (((x >> 3) & 1) === side ? k : then) * each + (y * w + x) * 3)); return 1 - flat(b).reduce((s, v, i) => s + v * A[i], 0); };
+  // Picture k, or for a sharp film the moment it changes to `then`: 8 columns from one, 8 from the other, or 16 and 16 for Mini MovieCart
+  const each = w * h * 3, count = rgb.length / each, unlike = (k, then = k, side = 0) => { const b = []; for (let y = 2; y < h - 2; y++) for (let x = 0; x < w; x++) b.push(grey(rgb, (((x >> (sharp === 'mini' ? 4 : 3)) & 1) === side ? k : then) * each + (y * w + x) * 3)); return 1 - flat(b).reduce((s, v, i) => s + v * A[i], 0); };
   let best = [-1, 2]; for (let k = 0; k < count; k++) { const off = unlike(k); if (off < best[1]) best = [k, off]; }
   const [k] = best, by = (n) => (k + n + count) % count;
   if (sharp) for (const [from, to] of [[by(-1), k], [k, by(1)]]) for (const side of [0, 1]) best[1] = Math.min(best[1], unlike(from, to, side));
@@ -68,13 +68,13 @@ async function others(name, size, ids) {
       const t = `${name}, ${id}: `, film = id.startsWith('horse') ? 'horse' : id.replace(/-(steady|mini|edges|two-tone)$/, '');
       await c.js(`document.querySelector('#list [data-id="${film}"]').click()`); if (film !== id) await c.js(`document.querySelector('#which [data-id="${id}"]').click()`);
       ok(await c.until(`document.getElementById("scene").dataset.playing === "${id}" && !document.getElementById("hold").disabled`, 15000), t + 'it starts'); await c.wait(1200);
-      const rgb = fs.readFileSync(`build/${id}.rgb`), seen = new Set(), offs = []; for (let i = 0; i < 7; i++) { const [k, off] = await nearest(c, rgb, film !== 'horse'); seen.add(k); offs.push(off); await c.wait(90); }
+      const rgb = fs.readFileSync(`build/${id}.rgb`), seen = new Set(), offs = []; for (let i = 0; i < 7; i++) { const [k, off] = await nearest(c, rgb, film !== 'horse' && (id.endsWith('-mini') ? 'mini' : true)); seen.add(k); offs.push(off); await c.wait(90); }
       offs.sort((a, b) => a - b);                            // the middle one: a busy computer drops a frame now and then. On a phone thin lines are shrunk unevenly
       ok(seen.size > 2 && offs[3] < (size.mobile ? 0.1 : 0.02), `${t}it shows its pictures (${[...seen].join(' ')}; ${offs[3].toFixed(3)} unlike, at worst ${offs[6].toFixed(3)})`);
       const like = await listen(c, id); ok(like.mid > 0.8, `${t}the sound is right (${like.mid.toFixed(2)}, worst piece ${like.worst.toFixed(2)})`);
       ok(await c.js(film === 'horse' ? 'document.getElementById("pair").hidden' : `!document.getElementById("pair").hidden && ["was", "is"].every((n) => { const i = document.getElementById(n); return i.complete && i.naturalWidth && i.src.includes("/${film}"); })`), t + 'the frame beside the original is its own');
       if (film !== 'horse') {
-        await c.js('document.getElementById("hold").click()'); await c.wait(300); await c.js('dispatchEvent(new Event("resize"))'); await c.wait(300); const [k, off] = await nearest(c, rgb, true);
+        await c.js('document.getElementById("hold").click()'); await c.wait(300); await c.js('dispatchEvent(new Event("resize"))'); await c.wait(300); const [k, off] = await nearest(c, rgb, id.endsWith('-mini') ? 'mini' : true);
         ok(off < (size.mobile ? 0.12 : 0.05), `${t}on Pause, after the window changes size, the picture is whole (${k}, ${off.toFixed(3)})`); await c.js('document.getElementById("hold").click()'); await c.wait(300);
       }
       if (shots) await c.shot(path.join(shots, `${name}-${id}.png`));
