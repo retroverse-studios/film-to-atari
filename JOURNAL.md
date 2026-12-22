@@ -134,3 +134,5 @@ Michael asked why MovieCart's quality is out of reach on an ordinary cartridge. 
 **The old films in the new looks.** Michael assumed the films on the front page had been made again with the new methods. Only the rabbit had. The six others now come in edges, two-tone and Mini MovieCart too, beside the versions set by hand. In two-tone the dancer he had found "just like a swirl" is a clear shape.
 
 **Credits for methods.** He asked whose edge detector it was. It is John Canny's. The names were in the README and not on the front page, and some were missing from both: Sobel and Feldman, Bayer, and Lloyd. They are in both places now.
+
+**Where it arrived.** Michael found two-tone with sound "very watchable" and Mini MovieCart "not bad for 6507 for colour", with MovieCart there for anyone who wants the best picture. "Happy where we have arrived." At his request the page now says at the start how long a clip can be and keep its sound.
