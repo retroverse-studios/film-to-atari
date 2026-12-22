@@ -31,3 +31,15 @@ Michael asked for the project to be set up and for the galloping horse to play o
 **The page.** Michael asked whether the project needed a landing page, and had already pointed film-to-atari.retroverse.studio at GitHub Pages. The model suggested a small one that plays the real cartridge, with room for the clip converter later. He said yes to the page, the public repo and a link from 2600 Goggles. The sky and grass on the page use the film's own colours on the film's own lines, so they carry on past the edges of the screen.
 
 **Next.** Find the biggest file the Harmony and the UnoCart take, then the command that turns a clip into a cartridge.
+
+## 2026-12-22, later: sound
+
+Michael asked about sound: from Song to Atari, an AtariVox, or MovieCart's hardware? He had been talking it over in another session and brought the notes here. None of that hardware is needed. He wants to make a silent movie, and had an idea for finding the time: give up some detail in each picture and let the movement fill it in.
+
+**It works, in the emulator.** With 96 rows of two lines each, there is time for a sample of recorded sound on every second line, 7,850 a second. The other session's notes had called this the hard one that might not work. The colours change once a row, and the sample goes where they were. The samples have to be evenly spaced through the lines with no picture as well, or the 60 frames a second would be heard as a hum, so the program counts out every line and uses no timer. The horse looks much the same at half the detail.
+
+**To compare:** the horse in full detail, the horse in 96 rows with hoofbeats, and a ten-second one with part of *Pole Ten*, the Last Spur song, to show a real recording. The song version stays on Michael's machine: the songs have a licence of their own.
+
+**What it costs.** A picture and its sound fill a 2K slice, so 512K holds about 21 seconds at 12 pictures a second, or 25 at 10.
+
+**Films.** Looked at early films for the first real one. The Serpentine Dance films suit the console best: one bright moving shape on a dark ground. Not chosen yet.

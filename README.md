@@ -14,6 +14,7 @@ You need Node, ImageMagick, and [Picture Cart](https://github.com/retroverse-stu
 
 ```
 make          # build/horse.bin, and build/horse-still-grass.bin
+make sound    # build/horse-gallop.bin, the horse with hoofbeats
 make page     # site/, the web page (also needs ../landing-kit and pandoc)
 make test     # checks every pixel in an emulator, then tries the page in Chrome
 make serve    # http://localhost:8604
@@ -23,7 +24,9 @@ make player   # after a change to src/film.asm (needs dasm)
 | Path | What it is |
 | --- | --- |
 | [`src/film.asm`](src/film.asm) | The program on the cartridge |
-| [`src/film.js`](src/film.js) | Joins converted pictures into a cartridge |
+| [`src/sound.asm`](src/sound.asm) | A second one, which plays recorded sound under a picture of 96 rows |
+| [`src/film.js`](src/film.js) | Joins converted pictures, and sound, into a cartridge |
+| [`src/sound.js`](src/sound.js) | Turns sound into the console's 16 levels, and makes the hoofbeats |
 | [`tools/horse.mjs`](tools/horse.mjs) | Cuts out, converts and colours the horse |
 | [`site/`](site/), [`page/page.js`](page/page.js) | The web page, and the script that plays the cartridge on it |
 | [`test/`](test/), [`tools/`](tools/) | The checks, and the scripts that build things |
@@ -32,6 +35,10 @@ make player   # after a change to src/film.asm (needs dasm)
 ## How it fits
 
 The last 2K of the cartridge holds the program and is always there. Every other 2K slice holds one picture as plain data, and the program switches in the slice it wants. A picture can stay on screen for any number of TV frames at no cost.
+
+## Sound
+
+The second player gives up half the detail from top to bottom: 96 rows, each two lines tall. That leaves time to write one sample of recorded sound to the volume control every second line, 7,850 a second, while the picture is being drawn. A picture and its sound share a 2K slice. This is an experiment and is not on the web page yet.
 
 ## Credits
 

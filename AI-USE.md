@@ -5,14 +5,15 @@ Some people in the Atari 2600 scene would rather not use or support things made 
 ## What generative AI models did
 
 - **Research and plan.** Looked into how films have been shown on a 2600 before, worked out what would fit on a cartridge, and wrote the plan from conversations with me.
-- **Cartridge program.** Wrote the 6502 assembly in [`src/film.asm`](src/film.asm). The part that draws a picture is from Picture Cart, which was also made with AI help.
+- **Cartridge program.** Wrote the 6502 assembly in [`src/film.asm`](src/film.asm). The part that draws a picture is from Picture Cart, which was also made with AI help. Wrote a second program, [`src/sound.asm`](src/sound.asm), that plays recorded sound as it draws.
 - **Code.** Wrote the program that joins pictures into a cartridge, the one that prepares the horse, the web page, and the tests.
 - **Art.** Chose the sunset colours behind the horse. Designed the page and its icon.
+- **Sound.** Wrote the program that makes the hoofbeats.
 - **Text.** Wrote the page's words, the README, the journal and this file.
 
 ## What I did
 
-I wanted a film on the console without an extra processor in the cartridge. I chose an ordinary cartridge over MovieCart's hardware, and saw the simple way to make it: convert the film one frame at a time with Picture Cart, which I already had, and join the frames. I watched the horse with moving grass and with still grass, and picked the moving one. [`JOURNAL.md`](JOURNAL.md) records the decisions as they happen.
+I wanted a film on the console without an extra processor in the cartridge. I chose an ordinary cartridge over MovieCart's hardware, and saw the simple way to make it: convert the film one frame at a time with Picture Cart, which I already had, and join the frames. When we came to sound, I suggested giving up some detail in each picture to make time for it, since the movement fills in the rest. I watched the horse with moving grass and with still grass, and picked the moving one. [`JOURNAL.md`](JOURNAL.md) records the decisions as they happen.
 
 ## What AI did not make
 
@@ -23,7 +24,7 @@ I wanted a film on the console without an extra processor in the cartridge. I ch
 
 I check the work by playing it: in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600. That is the plan for each stage of this project. I also have an UnoCart and a Wi-Fi cartridge and will test on those next. I do not review the code line by line; the automated checks below do that job.
 
-`make test` plays the horse in an emulator (6502.ts), three times round. On every TV frame, every pixel must match the converted picture, the pictures must come in order and stay for the right time, and the frame must be exactly 262 lines, the length an NTSC television expects. Films of random dots and colours go through the same check, with a small allowance for dots changed on purpose so that emulators recognise the cartridge. Another test changes one dot and confirms the check notices. If Stella is installed, it is asked what type of cartridge the horse is.
+`make test` plays the horse in an emulator (6502.ts), three times round. On every TV frame, every pixel must match the converted picture, the pictures must come in order and stay for the right time, and the frame must be exactly 262 lines, the length an NTSC television expects. Films of random dots and colours go through the same check, with a small allowance for dots changed on purpose so that emulators recognise the cartridge. For films with sound, every sample that reaches the sound chip must be the right one and arrive exactly two lines after the last. Another test changes one dot and confirms the check notices. If Stella is installed, it is asked what type of cartridge the horse is.
 
 It then opens the page in Chrome with no window, at desk and phone sizes. It checks that the horse on the screen is showing the film's own pictures, that Pause and Play work, that every inside link is there, and that the page asks no other site for anything.
 
