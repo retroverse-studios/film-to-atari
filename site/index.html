@@ -31,7 +31,7 @@
     <button type="button" id="sound" hidden aria-pressed="true">Sound: on</button>
     <a class="btn" id="save" href="carts/horse.bin" download="horse.bin">Save this cartridge (32K)</a>
   </div>
-  <div class="now" role="status"><h2 id="title">The Horse in Motion, 1878</h2><p id="msg">Eadweard Muybridge. Eleven photographs, one full stride, in 192 lines. No sound.</p></div>
+  <div class="now" role="status"><h2 id="title">The Horse in Motion, 1878</h2><p id="msg">Eadweard Muybridge. Eleven photographs, one full stride. No sound.</p></div>
   <div class="which" id="which" role="group" aria-label="Versions of the horse" hidden></div>
   <h2 class="pick" id="films">Choose a film</h2>
   <div class="films" id="list"></div>
@@ -42,13 +42,15 @@
   <p>Each frame of a film becomes a picture the console can draw. The cartridge holds the pictures one after another, with a small program that shows them in turn and starts again.</p>
   <div class="strip" tabindex="0" role="group" aria-label="All eleven pictures of the horse"><img src="img/stride.png" width="1760" height="192" alt="The eleven pictures of the horse side by side, one full stride"></div>
   <dl class="facts">
-    <div><dt>40 × 96</dt><dd>blocks in a picture with sound. The silent horse has 192 lines</dd></div>
-    <div><dt>2 colours</dt><dd>on each row, which can change on the next</dd></div>
-    <div><dt>12 a second</dt><dd>pictures, each on screen for five TV frames</dd></div>
+    <div><dt>96 × 116</dt><dd>pixels in a film with a piano. The horse has 40 × 192, and fills the screen</dd></div>
+    <div><dt>2 colours</dt><dd>on each pair of lines, which can change on the next</dd></div>
+    <div><dt>15 a second</dt><dd>pictures. The horse has 12</dd></div>
     <div><dt>7,850</dt><dd>samples of sound a second, each one of 16 levels</dd></div>
   </dl>
-  <p class="after">Drawing a picture takes nearly all the processor's time. Making each row two lines tall leaves a moment on every second line, enough to set the volume once. Do that 7,850 times a second and it is a recording. The picture has half as many rows, which shows less once it moves.</p>
-  <p>A picture and its sound take 2K. The biggest cartridge of this kind holds 512K, which is about 20 seconds.</p>
+  <p class="after">The console has two small sprites. Shown three times each, they cover half of a picture 96 pixels wide. So one TV frame draws half of its columns and the next frame draws the rest, 60 times a second, and your eye joins them. It flickers a little, as <a href="https://github.com/lodefmode/moviecart">MovieCart</a> films do.</p>
+  <p>On a television these films fill the middle of the screen, about 60% of its width. They are shown larger here.</p>
+  <p>On every second line there is just enough time left to set the volume once. Do that 7,850 times a second and it is a recording.</p>
+  <p>A picture and its sound take 2K. The biggest cartridge of this kind holds 512K, which is 17 seconds.</p>
 </div></section>
 
 <section id="play"><div class="in">
@@ -58,7 +60,7 @@
 
 <section id="next"><div class="in">
   <h2>Your own clip, later</h2>
-  <p>The plan is for this page to take a clip of up to about 20 seconds, turn it into a cartridge and play it, all on your computer. That part is not built yet.</p>
+  <p>The plan is for this page to take a clip of up to about 17 seconds, turn it into a cartridge and play it, all on your computer. That part is not built yet.</p>
 </div></section>
 
 <section id="before"><div class="in">
@@ -66,7 +68,7 @@
   <p><a href="https://github.com/lodefmode/moviecart">MovieCart</a> by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a card in a cartridge with a small processor of its own. <a href="https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/">Bad Apple</a> showed a film on an ordinary cartridge. None of their code is used here.</p>
   <p>The films, all marked public domain on Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg"><i>The Horse in Motion</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Loie_Fuller_-_Vue_Lumi%C3%A8re_No_76_-_Serpentine_Dance_-_1896.ogv"><i>Serpentine Dance</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Le_Voyage_dans_la_Lune_(Georges_M%C3%A9li%C3%A8s,_1902).ogv"><i>A Trip to the Moon</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Edwin_Stanton_Porter_The_Great_Train_Robbery_(1903)_-_Final_Scene.webm"><i>The Great Train Robbery</i></a>, <a href="https://commons.wikimedia.org/wiki/File:Fantasmagorie1908FirstCartoonEver-swh448fld1g.ogv"><i>Fantasmagorie</i></a> and <a href="https://commons.wikimedia.org/wiki/File:Gertie_the_Dinosaur.ogv"><i>Gertie the Dinosaur</i></a>. Any sound added to those copies was left out.</p>
   <p>The piano plays <i>Daisy Bell</i>, <i>In the Good Old Summer Time</i>, <i>When Johnny Comes Marching Home</i>, <i>It's a Long Way to Tipperary</i> and <i>Sur le Pont d'Avignon</i>, all out of copyright, from the notes in our <a href="https://two-voices.retroverse.studio/">Two Voices</a> cartridges. <i>Pole Ten</i> is ours, from <a href="https://third-voice.retroverse.studio/">Third Voice</a>, and may be shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
-  <p><a href="https://picture-cart.retroverse.studio/">Picture Cart</a> converted the horse and gave the rest their start. The emulator on this page is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner (<a href="licences.txt">licences</a>).</p>
+  <p><a href="https://picture-cart.retroverse.studio/">Picture Cart</a> converted the horse, and its 96-pixel picture is how the other films are drawn. The emulator on this page is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner (<a href="licences.txt">licences</a>).</p>
 </div></section>
 
 <section id="made"><div class="in">

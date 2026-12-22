@@ -9,13 +9,13 @@
    {
     "id": "horse",
     "name": "Silent",
-    "about": "Eleven photographs, one full stride, in 192 lines. No sound.",
+    "about": "Eleven photographs, one full stride. No sound.",
     "kb": 32
    },
    {
     "id": "horse-gallop",
     "name": "Hoofbeats",
-    "about": "The same stride in 96 rows, with a hoofbeat as each foot lands.",
+    "about": "The same stride, with a hoofbeat as each foot lands.",
     "kb": 32
    },
    {
@@ -25,7 +25,7 @@
     "kb": 256
    }
   ],
-  "side": null
+  "sharp": false
  },
  {
   "id": "dance",
@@ -40,7 +40,7 @@
     "kb": 512
    }
   ],
-  "side": "#000",
+  "sharp": true,
   "tune": "Daisy Bell, Harry Dacre, 1892"
  },
  {
@@ -56,7 +56,7 @@
     "kb": 512
    }
   ],
-  "side": "linear-gradient(#001c88 0.000% 20.833%,#183b9d 20.833% 40.625%,#2d57b0 40.625% 60.417%,#183b9d 60.417% 80.208%,#001c88 80.208% 100.000%)",
+  "sharp": true,
   "tune": "In the Good Old Summer Time, George Evans, 1902"
  },
  {
@@ -68,11 +68,11 @@
   "versions": [
    {
     "id": "train",
-    "about": "The last shot, in which the outlaw fires at the audience. Shortened, and the colours are ours.",
+    "about": "The last shot, in which the outlaw fires at the audience. Shortened, and the colour is ours.",
     "kb": 256
    }
   ],
-  "side": "#000",
+  "sharp": true,
   "tune": "When Johnny Comes Marching Home, Patrick S. Gilmore, 1863"
  },
  {
@@ -88,7 +88,7 @@
     "kb": 512
    }
   ],
-  "side": "#000",
+  "sharp": true,
   "tune": "Sur le Pont d'Avignon, French, traditional"
  },
  {
@@ -100,11 +100,11 @@
   "versions": [
    {
     "id": "gertie",
-    "about": "Gertie dances. McCay drew in thin black lines, too thin for the console, so here the drawing is filled in.",
+    "about": "Gertie dances. These are McCay’s own lines. The film is black and white: the sky and sand are ours.",
     "kb": 512
    }
   ],
-  "side": "linear-gradient(#75b5ef 0.000% 28.125%,#84c8fc 28.125% 55.208%,#ecc860 55.208% 64.583%,#dfb755 64.583% 72.917%,#d2a44a 72.917% 82.292%,#c3903d 82.292% 91.667%,#b47a30 91.667% 100.000%)",
+  "sharp": true,
   "tune": "It's a Long Way to Tipperary, Jack Judge and Harry Williams, 1912"
  }
 ]

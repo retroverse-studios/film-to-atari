@@ -1,4 +1,4 @@
-// The horse in 96 rows with recorded sound, to compare with build/horse.bin:
+// The horse with recorded sound, to compare with build/horse.bin:
 //   build/horse-gallop.bin   hoofbeats made by src/sound.js, 32K
 //   build/horse-song.bin     a recording, if you name one:
 //                            node tools/horse-sound.mjs song.mp3 [start] [seconds]
@@ -6,7 +6,7 @@
 import { execFileSync as run } from 'node:child_process';
 import { screen } from '../../picture-cart/src/core/cart.js';
 import { save } from './save.mjs';
-import { halve, LOT, RATE } from '../src/film.js';
+import { pair, LOT, RATE } from '../src/film.js';
 import { toLevels, gallop } from '../src/sound.js';
 import { horse, HOLD } from './horse.mjs';
 
@@ -18,7 +18,7 @@ if (import.meta.filename === process.argv[1]) {
   const pics = horse(), [song, start = '0', seconds = '10'] = process.argv.slice(2);
   save('horse-gallop', pics, hooves());
   const strip = Buffer.alloc(1760 * 192 * 4);
-  pics.forEach((p, k) => { const s = Buffer.from(screen(halve(p))); for (let y = 0; y < 192; y++) s.copy(strip, (y * 11 + k) * 640, y * 640, (y + 1) * 640); });
+  pics.forEach((p, k) => { const s = Buffer.from(screen(pair(p))); for (let y = 0; y < 192; y++) s.copy(strip, (y * 11 + k) * 640, y * 640, (y + 1) * 640); });
   run('magick', ['-size', '1760x192', '-depth', '8', 'rgba:-', 'build/horse-gallop.png'], { input: strip });
   if (song) {
     const count = Math.round((Number(seconds) * RATE) / EACH / 11) * 11, n = count * EACH;

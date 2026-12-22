@@ -4,18 +4,18 @@
 
 **[Watch them, or save the cartridges](https://film-to-atari.retroverse.studio/)**
 
-Each frame of a film becomes a picture of 40 blocks by 96 rows, with two colours of its own on every row. The console's own processor draws them and plays recorded sound at the same time. The cartridge needs no extra chips. It uses 3E bank switching, a common way of fitting more than 4K on a cartridge.
+Each frame of a film becomes a picture of 96 by 116 pixels, with two colours of its own on every pair of lines. The console's own processor draws them and plays recorded sound at the same time. The cartridge needs no extra chips. It uses 3E bank switching, a common way of fitting more than 4K on a cartridge.
 
 | Film | Cartridge | Sound |
 | --- | --- | --- |
-| *The Horse in Motion*, Eadweard Muybridge, 1878 | 32K, 32K and 256K | None (in 192 lines), hoofbeats, or part of a song |
-| *Serpentine Dance*, the Lumière company, about 1899 | 512K, 20 seconds | *Daisy Bell* on a piano |
+| *The Horse in Motion*, Eadweard Muybridge, 1878 | 32K, 32K and 256K | None, hoofbeats, or part of a song |
+| *Serpentine Dance*, the Lumière company, about 1899 | 512K, 17 seconds | *Daisy Bell* on a piano |
 | *A Trip to the Moon*, Georges Méliès, 1902 | 512K, 15 seconds | *In the Good Old Summer Time* |
 | *The Great Train Robbery*, Edwin S. Porter, 1903 | 256K, 8 seconds | *When Johnny Comes Marching Home*, and gunshots |
-| *Fantasmagorie*, Émile Cohl, 1908 | 512K, 15 seconds | *Sur le Pont d'Avignon* |
-| *Gertie the Dinosaur*, Winsor McCay, 1914 | 512K, 20 seconds | *It's a Long Way to Tipperary* |
+| *Fantasmagorie*, Émile Cohl, 1908 | 512K, 14 seconds | *Sur le Pont d'Avignon* |
+| *Gertie the Dinosaur*, Winsor McCay, 1914 | 512K, 17 seconds | *It's a Long Way to Tipperary* |
 
-Still to come: a command that turns a clip of up to about 20 seconds into a cartridge, and the same thing on the web page, in the browser.
+Still to come: a command that turns a clip of up to about 17 seconds into a cartridge, and the same thing on the web page, in the browser.
 
 ## Building it
 
@@ -34,13 +34,13 @@ make player   # after a change to src/film.asm (needs dasm)
 | Path | What it is |
 | --- | --- |
 | [`src/film.asm`](src/film.asm) | The program on the cartridge |
-| [`src/sound.asm`](src/sound.asm) | A second one, which plays recorded sound under a picture of 96 rows |
+| [`src/sound.asm`](src/sound.asm) | A second one, which also plays recorded sound: the horse with hoofbeats |
+| [`src/wide.asm`](src/wide.asm) | The sharp one, 96 pixels wide with sound: the other films |
 | [`src/film.js`](src/film.js) | Joins converted pictures, and sound, into a cartridge |
 | [`src/sound.js`](src/sound.js) | Turns sound into the console's 16 levels, and makes the hoofbeats |
 | [`tools/horse.mjs`](tools/horse.mjs) | Cuts out, converts and colours the horse |
 | [`films/films.json`](films/films.json) | For each film: where it is from, which seconds, its colours and its tune |
 | [`src/steady.js`](src/steady.js) | Turns film frames into pictures whose colours do not flicker |
-| [`src/fill.js`](src/fill.js) | Fills in a creature drawn as an outline: Gertie |
 | [`src/piano.js`](src/piano.js) | Plays the tunes, and the gunshots |
 | [`site/`](site/), [`page/page.js`](page/page.js) | The web page, and the script that plays the cartridge on it |
 | [`test/`](test/), [`tools/`](tools/) | The checks, and the scripts that build things |
@@ -52,11 +52,22 @@ The last 2K of the cartridge holds the program and is always there. Every other 
 
 ## Sound
 
-The second player gives up half the detail from top to bottom: 96 rows, each two lines tall. That leaves time to write one sample of recorded sound to the volume control every second line, 7,850 a second, while the picture is being drawn. A picture and its sound share a 2K slice, so the biggest cartridge of this kind, 512K, holds about 20 seconds.
+One sample of recorded sound is written to the volume control on every second line, 7,850 a second, while the picture is being drawn. To make time for it, two lines share their colours. A picture and its sound share a 2K slice.
+
+## Two kinds of picture
+
+| | Pixels | On the screen |
+| --- | --- | --- |
+| The horse | 40 × 192 | Fills it, in wide blocks. No flicker |
+| The other films | 96 × 116 | The middle 60% of the width. Flickers |
+
+The sharp kind is drawn with the console's two sprites, three copies of each. That is only half the picture's columns, so one TV frame shows half of them and the next frame the rest, and the eye joins them. A dot is therefore seen half way between its colour and the background, and the converter chooses colours with that in mind. The web page shows the average of each two frames.
+
+The biggest cartridge of this kind, 512K, holds 17 seconds at 15 pictures a second.
 
 ## Credits
 
-- [MovieCart](https://github.com/lodefmode/moviecart) by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a microSD card through a small processor in the cartridge. It came first and does far more. None of its code is used here.
+- [MovieCart](https://github.com/lodefmode/moviecart) by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a microSD card through a small processor in the cartridge. It came first and does far more. It splits its columns between two frames, and seeing how sharp that looks is why the films here do too. None of its code is used here.
 - [Bad Apple for the 2600](https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/) showed a film on an ordinary cartridge with 3E bank switching.
 - The horse is from Muybridge's *The Horse in Motion* (1878), in the public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg). The sunset colours are ours.
 - The other five films are marked public domain on Wikimedia Commons, and [`films/films.json`](films/films.json) links to each one. Any sound added to those copies was left out.

@@ -2,8 +2,9 @@
 ; Like src/film.asm, there is one copy, in the last 2K of the cartridge, and each 2K slice
 ; holds a picture. Here the slice also holds the sound that goes with the picture.
 ;
-; A picture is 40 blocks wide and 96 rows tall. A row is two lines, with two colours of its own.
-; Drawing a row leaves time for one sample of sound: a number from 0 to 15 written straight to
+; A picture is 40 blocks wide and 192 lines tall, each line with dots of its own. The two colours
+; change every second line: these 96 pairs of lines are called rows here.
+; Drawing two lines leaves time for one sample of sound: a number from 0 to 15 written straight to
 ; the volume. A TV frame is 262 lines, so it plays 131 samples, 7,860 a second, and every one
 ; has to be exactly two lines after the last, or the picture's 60 frames a second can be heard
 ; as a hum. So nothing here waits on a timer. The lines with no picture are counted out too.
@@ -33,15 +34,23 @@ next    = $84           ; and the next one's
 ROWS    = 96
 LOT     = 131
 
-PAPER   = $F000         ; 96 bytes each, bottom row first, and none crosses a page
+; 96 bytes each, bottom row first. Some cross a page, which makes a load a cycle late. The dots
+; have room for that; a sample may come one cycle in 152 late, which is far too little to hear.
+PAPER   = $F000
 INK     = $F060
-B0      = $F100
-B1      = $F160
-B2      = $F200
-B3      = $F260
-B4      = $F300
-B5      = $F360
-SOUND   = $F400
+B0      = $F0C0         ; B: the first line of a row
+B1      = $F120
+B2      = $F180
+B3      = $F1E0
+B4      = $F240
+B5      = $F2A0
+C0      = $F300         ; C: the second
+C1      = $F360
+C2      = $F3C0
+C3      = $F420
+C4      = $F480
+C5      = $F4E0
+SOUND   = $F540
 
 ; Two lines, with a sample at the start of the second. Leaves off at cycle 10 of that line.
         MAC PAIR
@@ -172,17 +181,17 @@ Row     sta WSYNC
         sta WSYNC
         lda (sound),y   ; 5
         sta AUDV0       ; 8
-        lda B0,y
+        lda C0,y
         sta PF0         ; 15
-        lda B1,y
+        lda C1,y
         sta PF1         ; 22
-        lda B2,y
+        lda C2,y
         sta PF2         ; 29
-        lda B3,y
+        lda C3,y
         sta PF0         ; 36
-        lda B4,y
+        lda C4,y
         sta PF1         ; 43
-        lda B5,y
+        lda C5,y
         sta PF2         ; 50
         dey
         ldx INK,y       ; ready for the next row. After the last one these are not used

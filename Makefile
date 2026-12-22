@@ -4,7 +4,7 @@
 #   make page      the web page: site/ (needs ../landing-kit and pandoc for its AI statement and journal)
 #   make test      plays cartridges in an emulator and checks every pixel, then tries the page in Chrome
 #   make serve     look at the page at http://localhost:8604
-#   make player    rebuilds the cartridge program after a change to src/film.asm or sound.asm (needs dasm)
+#   make player    rebuilds the cartridge program after a change to src/film.asm, sound.asm or wide.asm (needs dasm)
 #
 # You need Node, ImageMagick, ffmpeg, and ../picture-cart beside this folder with its packages installed.
 
@@ -23,7 +23,7 @@ sound: all
 # Each at the same time as the others with make -j
 FILMS = dance moon train fantasmagorie gertie
 films: all $(FILMS:%=build/%.bin) build/horse-song.bin
-$(FILMS:%=build/%.bin): build/%.bin: films/films.json tools/make-films.mjs tools/save.mjs tools/film.mjs src/steady.js src/fill.js src/piano.js src/sound.js src/film.js src/player.js
+$(FILMS:%=build/%.bin): build/%.bin: films/films.json tools/make-films.mjs tools/save.mjs tools/film.mjs src/steady.js src/piano.js src/sound.js src/film.js src/player.js
 	node tools/make-films.mjs $*
 build/horse-song.bin: tools/horse-sound.mjs tools/save.mjs src/sound.js src/film.js src/player.js
 	node tools/horse-sound.mjs ../third-voice/songs/last-spur/pole-ten.mp3 12 10.1
@@ -34,7 +34,7 @@ page: films
 
 test: test-cart test-page
 test-cart: films
-	node --test test/film.test.mjs test/horse.test.mjs test/sound.test.mjs test/whole.test.mjs
+	node --test test/film.test.mjs test/horse.test.mjs test/sound.test.mjs test/wide.test.mjs test/whole.test.mjs
 test-page: page
 	node tools/test-page.mjs
 

@@ -7,27 +7,32 @@ import path from 'node:path';
 import { PROGRAMME } from '../page/programme.mjs';
 import { FILMS } from './film.mjs';
 
-// The programme: how big each cartridge is, and the colours beside the screen, which are the
-// film's own if the darker colour of every row stays the same all through it
-const hex = (b, i) => '#' + b.subarray(i, i + 3).toString('hex');
-function beside(id) {
-  const rgb = fs.readFileSync(`build/${id}.rgb`), rows = Array.from({ length: 96 }, (_, r) => { const seen = {}; for (let k = 0; k < rgb.length; k += 11520) for (const x of [0, 39]) { const c = hex(rgb, k + (r * 40 + x) * 3); seen[c] = (seen[c] ?? 0) + 1; } return Object.entries(seen).sort((a, b) => b[1] - a[1])[0][0]; });
-  const bands = []; rows.forEach((c, r) => { if (bands.at(-1)?.[0] !== c) bands.push([c, r]); });
-  return `linear-gradient(${bands.map(([c, r], i) => `${c} ${((r / 96) * 100).toFixed(3)}% ${(((bands[i + 1]?.[1] ?? 96) / 96) * 100).toFixed(3)}%`).join(',')})`;
-}
+// The programme, with how big each cartridge is
 fs.mkdirSync('site/carts', { recursive: true });
 const list = PROGRAMME.map((p) => {
   const f = FILMS.find((q) => q.id === p.id), versions = (p.versions ?? [{ id: p.id, about: p.about }]).map((v) => { fs.copyFileSync(`build/${v.id}.bin`, `site/carts/${v.id}.bin`); return { ...v, kb: fs.statSync(`build/${v.id}.bin`).size / 1024 }; });
-  const rgb = fs.readFileSync(`build/${p.id === 'horse' ? 'horse-gallop' : p.id}.rgb`), still = { horse: 6, dance: 0, moon: 172, train: 11, fantasmagorie: 172, gertie: 36 }[p.id] * 11520;
-  run('magick', ['-size', '40x96', '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '320x224!', '-strip', `site/img/${p.id}.png`], { input: rgb.subarray(still, still + 11520) });
-  return { ...p, about: undefined, versions, side: ['horse', 'moon', 'gertie'].includes(p.id) ? (p.id === 'horse' ? null : beside(p.id)) : '#000', tune: f && `${f.tune.name}, ${f.tune.by}` };
+  const sharp = p.id !== 'horse', [w, h] = sharp ? [96, 116] : [40, 192], each = w * h * 3, still = { horse: 6, dance: 40, moon: 215, train: 17, fantasmagorie: 208, gertie: 38 }[p.id] * each;
+  run('magick', ['-size', `${w}x${h}`, '-depth', '8', 'rgb:-', '-filter', 'point', '-resize', '384x264!', '-strip', `site/img/${p.id}.png`], { input: fs.readFileSync(`build/${sharp ? p.id : 'horse-gallop'}.rgb`).subarray(still, still + each) });
+  return { ...p, about: undefined, versions, sharp, tune: f && `${f.tune.name}, ${f.tune.by}` };
 });
 fs.writeFileSync('page/programme.json', JSON.stringify(list, null, 1) + '\n');
 
 const cart = path.resolve('../picture-cart'), used = new Set(), empty = cart + '/src/empty.js';
+// The emulator's afterglow keeps the brighter of two frames. For a film that shows half its columns
+// at a time that leaves stripes, so here it gives the average of this frame and the last, in light.
+const swap = (text, pairs) => pairs.reduce((s, [a, b]) => { if (!s.includes(a)) throw new Error('6502.ts has changed: ' + a); return s.replace(a, () => b); }, text);
+const average = { name: 'average', setup(b) {
+  b.onLoad({ filter: /driver\/video\/shader\.js$/ }, ({ path: p }) => ({ contents: swap(fs.readFileSync(p, 'utf8'), [[/float decayed = previous[\s\S]*?return max\(new, decayed\);/.exec(fs.readFileSync(p, 'utf8'))?.[0] ?? 'float decayed', 'return pow(mix(pow(new, 2.2), pow(previous, 2.2), u_PhosphorLevel), 1.0 / 2.2);']]) }));
+  b.onLoad({ filter: /PhosphorProcessor\.js$/ }, ({ path: p }) => ({ contents: swap(fs.readFileSync(p, 'utf8'), [
+    ['gl.bindTexture(gl.TEXTURE_2D, this._texture0);', 'gl.bindTexture(gl.TEXTURE_2D, this._last);'],
+    ['const t = this._texture1;', 'gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0); gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, this._width, this._height, 0); const t = this._texture1;'],
+    ['if (this._texture1)\n            gl.deleteTexture(this._texture1);\n        this._texture0 =', 'if (this._texture1)\n            gl.deleteTexture(this._texture1);\n        if (this._last) gl.deleteTexture(this._last);\n        this._last = gl.createTexture();\n        this._texture0 ='],
+    ['of [this._texture0, this._texture1]', 'of [this._last, this._texture0, this._texture1]'],
+  ]) }));
+} };
 const { build } = (await import(cart + '/node_modules/esbuild/lib/main.js')).default;
 for (const [from, to] of [['page/page.js', 'page.js'], [cart + '/src/worker.js', 'worker.js']]) {
-  const r = await build({ entryPoints: [from], outfile: 'site/' + to, bundle: true, minify: true, format: 'iife', metafile: true, legalComments: 'inline', nodePaths: [cart + '/node_modules'], alias: { fs: empty, path: empty, crypto: empty } });
+  const r = await build({ entryPoints: [from], outfile: 'site/' + to, bundle: true, minify: true, format: 'iife', metafile: true, legalComments: 'inline', plugins: [average], nodePaths: [cart + '/node_modules'], alias: { fs: empty, path: empty, crypto: empty } });
   for (const i of Object.keys(r.metafile.inputs)) { const m = i.match(/^.*node_modules\/((?:@[^/]+\/)?[^/]+)/); if (m) used.add(path.resolve(m[0])); }
 }
 fs.writeFileSync('site/licences.txt', [...used].sort().map((d) => {

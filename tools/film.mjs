@@ -2,10 +2,10 @@
 // The films are fetched once into films/sources/, which is not in git. Needs ffmpeg.
 import { execFileSync as run } from 'node:child_process';
 import fs from 'node:fs';
-import { steady, shapes, WIDE, ROWS } from '../src/steady.js';
-import { fill } from '../src/fill.js';
+import { steady } from '../src/steady.js';
+import { WIDE } from '../src/film.js';
 
-export const FILMS = JSON.parse(fs.readFileSync('films/films.json', 'utf8')), HOLD = 5;
+export const FILMS = JSON.parse(fs.readFileSync('films/films.json', 'utf8')), HOLD = 4;
 const PER_SECOND = 3579545 / 3 / 76 / 262 / HOLD;            // pictures, at the console's own speed
 
 export async function source(film) {
@@ -27,20 +27,7 @@ function frames(file, film, scale, format, size) {
 }
 export async function pictures(film) {
   const file = await source(film);
-  if (!film.fill) return steady(frames(file, film, `${WIDE}:${ROWS}:flags=area`, 'rgb24', WIDE * ROWS * 3), film.look);
-  const w = 240, h = 240, tries = frames(file, film, `${w}:${h}`, 'gray', w * h).map((g) => fill(g, w, h, film.fill.in, film.fill.sky));
-  // A creature stays about the same size. A drawing where none of the tries does shows the one before
-  const sizes = tries.flatMap((t) => (t[0] ? [t[0].size] : [])).sort((a, b) => a - b), usual = sizes[sizes.length >> 1];
-  const good = tries.map((t) => t.filter((m) => m.size > usual * 0.88 && m.size < usual * 1.16).sort((a, b) => Math.abs(a.size - usual) - Math.abs(b.size - usual))[0]?.mask);
-  let last = good.find(Boolean), missed = 0;
-  const masks = good.map((m) => {
-    if (m) last = m; else missed++;
-    const out = new Float32Array(WIDE * ROWS), part = (w / WIDE) * (h / ROWS);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out[Math.floor((y * ROWS) / h) * WIDE + Math.floor((x * WIDE) / w)] += last[y * w + x] / part;
-    return out;
-  });
-  if (missed) console.log(`${film.id}: ${missed} of ${masks.length} drawings could not be filled in, and show the one before`);
-  return shapes(masks, film.look);
+  return steady(frames(file, film, `${WIDE.wide}:${WIDE.lines}:flags=area`, 'rgb24', WIDE.wide * WIDE.lines * 3), film.look);
 }
 // Where the picture suddenly goes white, in seconds: gunshots
 export async function flashes(film) {

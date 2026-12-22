@@ -33,6 +33,10 @@ code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; }
 .screen { position: relative; height: 100%; aspect-ratio: 53 / 36; margin: 0 auto; overflow: hidden; }
 .screen img, .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .screen canvas { height: calc(100% * 212 / 192); }
+/* The sharp films fill 96 of the screen's 160 pixels and 116 of its 192 lines. Shown larger here. */
+.scene.sharp { background: #000; }
+.sharp .screen canvas { transform-origin: 50% 45.28%; transform: scale(1.6); }
+.sharp .screen img { object-fit: contain; }
 
 .do { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: center; padding-top: 22px; }
 .now { margin-top: 20px; min-height: 92px; } .now h2 { margin: 0 0 4px; } .now p { margin: 0; max-width: 66ch; color: var(--muted); }
@@ -43,7 +47,7 @@ code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; }
 .films button { display: block; text-align: left; padding: 0; border: 3px solid var(--line); background: #1a1513; font-weight: 400; }
 .films button:hover { border-color: var(--muted); background: #1a1513; }
 .films button[aria-pressed=true] { border-color: var(--hot); background: #1a1513; color: var(--text); }
-.films img { display: block; width: 100%; height: auto; aspect-ratio: 10 / 7; image-rendering: pixelated; }
+.films img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; image-rendering: pixelated; }
 .films span { display: block; padding: 0 14px 12px; color: var(--muted); font-size: 15px; }
 .films strong { display: block; padding: 11px 14px 2px; font: 700 21px/1.15 var(--head); }
 .facts + p { margin-top: 24px; }

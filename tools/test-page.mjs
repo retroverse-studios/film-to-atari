@@ -25,12 +25,21 @@ async function screen(c) {
   for (let k = 0; k < 11; k++) { let off = 0; for (let y = 1; y < 191; y++) for (let x = 0; x < 40; x++) { const a = (y * 160 + x * 4 + 2) * 3, b = (y * 1760 + k * 160 + x * 4 + 2) * 3; if (Math.abs(seen[a] - film[b]) + Math.abs(seen[a + 1] - film[b + 1]) + Math.abs(seen[a + 2] - film[b + 2]) > 90) off++; } if (off / 7600 < best[1]) best = [k, off / 7600]; }
   return best;
 }
-// The same for a film with sound: the share of blocks that differ from the nearest of its pictures
-async function nearest(c, rgb) {
+// The same for a film with sound: which of its pictures the screen is most like, and how unlike it
+// is: 0 is the same. The page shows the average of two TV frames of a sharp film, so when
+// the picture changes there is half of each.
+async function nearest(c, rgb, sharp) {
   const clip = await c.js('(()=>{const r=document.querySelector(".screen").getBoundingClientRect();return{x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:2}})()');
-  const seen = raw(['-', '-filter', 'point', '-resize', '160x192!'], Buffer.from((await c.send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true })).data, 'base64'));
-  let best = [-1, 1]; const each = 11520;
-  for (let k = 0; k < rgb.length / each; k++) { let off = 0; for (let y = 1; y < 95; y++) for (let x = 0; x < 40; x++) { const a = ((y * 2 + 1) * 160 + x * 4 + 2) * 3, b = k * each + (y * 40 + x) * 3; if (Math.abs(seen[a] - rgb[b]) + Math.abs(seen[a + 1] - rgb[b + 1]) + Math.abs(seen[a + 2] - rgb[b + 2]) > 90) off++; } if (off / 3760 < best[1]) best = [k, off / 3760]; }
+  // The page shows a sharp film 1.6 times larger: 96 of 160 x 1.6, and 116 of 192 x 1.6, of the box
+  const [w, h] = sharp ? [96, 116] : [40, 192], [bw, bh] = sharp ? [100, 120] : [40, 192], left = (bw - w) / 2, top = (bh - h) / 2;
+  const got = raw(['-', '-filter', 'box', '-resize', `${bw}x${bh}!`], Buffer.from((await c.send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true })).data, 'base64'));
+  const grey = (b, i) => b[i] * 0.3 + b[i + 1] * 0.59 + b[i + 2] * 0.11, a = []; for (let y = 2; y < h - 2; y++) for (let x = 0; x < w; x++) a.push(grey(got, ((y + top) * bw + x + left) * 3));
+  const flat = (l) => { const m = l.reduce((s, v) => s + v, 0) / l.length, d = l.map((v) => v - m), n = Math.hypot(...[d.reduce((s, v) => s + v * v, 0) ** 0.5]); return d.map((v) => v / (n || 1)); }, A = flat(a);
+  // Picture k, or for a sharp film the moment it changes to `then`: 8 columns from one, 8 from the other
+  const each = w * h * 3, count = rgb.length / each, unlike = (k, then = k, side = 0) => { const b = []; for (let y = 2; y < h - 2; y++) for (let x = 0; x < w; x++) b.push(grey(rgb, (((x >> 3) & 1) === side ? k : then) * each + (y * w + x) * 3)); return 1 - flat(b).reduce((s, v, i) => s + v * A[i], 0); };
+  let best = [-1, 2]; for (let k = 0; k < count; k++) { const off = unlike(k); if (off < best[1]) best = [k, off]; }
+  const [k] = best, by = (n) => (k + n + count) % count;
+  if (sharp) for (const [from, to] of [[by(-1), k], [k, by(1)]]) for (const side of [0, 1]) best[1] = Math.min(best[1], unlike(from, to, side));
   return best;
 }
 // Keeps what the page sends to the loudspeaker
@@ -59,8 +68,9 @@ async function others(name, size, ids) {
       const t = `${name}, ${id}: `, film = id.startsWith('horse') ? 'horse' : id;
       await c.js(`document.querySelector('#list [data-id="${film}"]').click()`); if (film === 'horse') await c.js(`document.querySelector('#which [data-id="${id}"]').click()`);
       ok(await c.until(`document.getElementById("scene").dataset.playing === "${id}" && !document.getElementById("hold").disabled`, 15000), t + 'it starts'); await c.wait(1200);
-      const rgb = fs.readFileSync(`build/${id}.rgb`), seen = new Set(); let worst = 0; for (let i = 0; i < 4; i++) { const [k, off] = await nearest(c, rgb); seen.add(k); worst = Math.max(worst, off); await c.wait(150); }
-      ok(seen.size > 1 && worst < 0.04, `${t}it shows its pictures (${[...seen].join(' ')}; ${(worst * 100).toFixed(1)}% of blocks off at worst)`);
+      const rgb = fs.readFileSync(`build/${id}.rgb`), seen = new Set(), offs = []; for (let i = 0; i < 7; i++) { const [k, off] = await nearest(c, rgb, film !== 'horse'); seen.add(k); offs.push(off); await c.wait(90); }
+      offs.sort((a, b) => a - b);                            // the middle one: a busy computer drops a frame now and then. On a phone thin lines are shrunk unevenly
+      ok(seen.size > 2 && offs[3] < (size.mobile ? 0.1 : 0.02), `${t}it shows its pictures (${[...seen].join(' ')}; ${offs[3].toFixed(3)} unlike, at worst ${offs[6].toFixed(3)})`);
       const like = await listen(c, id); ok(like.mid > 0.8, `${t}the sound is right (${like.mid.toFixed(2)}, worst piece ${like.worst.toFixed(2)})`);
       if (shots) await c.shot(path.join(shots, `${name}-${id}.png`));
     }

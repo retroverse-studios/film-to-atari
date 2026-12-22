@@ -2,14 +2,15 @@
 // Picture Cart's convert() returns for kind 'full'. No file access here, so a page can use it.
 //
 // buildFilm()       192 lines of detail, silent (src/film.asm)
-// buildSoundFilm()  96 rows of detail, with recorded sound (src/sound.asm)
+// buildSoundFilm()  the same detail, but colours change every second line, with recorded sound (src/sound.asm)
+// buildWideFilm()   96 pixels wide in the middle of the screen, flickering, with sound (src/wide.asm)
 import { PACK } from '../../picture-cart/src/core/pack.js';
 import { settle } from '../../picture-cart/src/core/settle.js';
 import { PLAYERS } from './player.js';
 
 const SLICE = 2048, NAMES = ['PAPER', 'INK', 'B0', 'B1', 'B2', 'B3', 'B4', 'B5'];
 const TABLES = Object.fromEntries(NAMES.map((n, i) => [n, i * 256]));
-const HALF = Object.fromEntries(NAMES.map((n, i) => [n, (i >> 1) * 256 + (i & 1) * 96])), SOUND = 0x400;
+const PAIRED = Object.fromEntries([...NAMES, 'C0', 'C1', 'C2', 'C3', 'C4', 'C5'].map((n, i) => [n, i * 96])), SOUND = 14 * 96;
 export const MOST = 255;                                    // 512K, less the program's own slice
 
 // Sound: samples of 0 to 15, one every two TV lines, whichever of them have a picture
@@ -42,7 +43,7 @@ export function buildFilm(pics, { hold = 4 } = {}) {
   }), hold, PLAYERS.film);
 }
 
-// Each row is two lines alike. In a picture made for 192 lines, the first of each two is used.
+// Each two lines share their colours. In a picture where they differ, the first line's are used.
 // sound: LOT * hold samples for each picture, one after another
 export function buildSoundFilm(pics, sound, { hold = 5 } = {}) {
   check(pics, hold, LONGEST);
@@ -50,8 +51,9 @@ export function buildSoundFilm(pics, sound, { hold = 5 } = {}) {
   return join(pics.map((pic, k) => {
     const rom = new Uint8Array(SLICE), full = new Uint8Array(SLICE);
     PACK.full(full, TABLES, pic);
-    for (const n of NAMES) for (let r = 0; r < ROWS; r++) rom[HALF[n] + r] = full[TABLES[n] + r * 2 + 1];   // bottom row first
-    settle(rom, HALF, ROWS);
+    // Bottom row first. B: the first line of each two. C: the second
+    for (const n of NAMES) for (let r = 0; r < ROWS; r++) { rom[PAIRED[n] + r] = full[TABLES[n] + r * 2 + 1]; if (n[0] === 'B') rom[PAIRED['C' + n[1]] + r] = full[TABLES[n] + r * 2]; }
+    settle(rom, PAIRED, ROWS);
     for (let f = 0; f < hold; f++) for (let i = 0; i < LOT; i++) {
       const v = sound[(k * hold + f) * LOT + i]; if (!(v >= 0 && v <= 15)) throw new Error('a sample is 0 to 15, not ' + v);
       // The program plays the picture's 96 samples backwards from 95, then the rest backwards from 130
@@ -62,7 +64,28 @@ export function buildSoundFilm(pics, sound, { hold = 5 } = {}) {
 }
 
 // The picture buildSoundFilm() shows for `pic`
-export function halve(pic) {
-  const top = (list, wide) => list.map((_, i) => list[((i / wide) & ~1) * wide + (i % wide)]);
-  return { ...pic, ink: top(pic.ink, 1), paper: top(pic.paper, 1), bits: top(pic.bits, pic.wide) };
+export function pair(pic) {
+  const top = (list) => list.map((_, y) => list[y & ~1]);
+  return { ...pic, ink: top(pic.ink), paper: top(pic.paper) };
+}
+
+// Sharp pictures: { ink, paper: 58 colours, bits: 96 x 116 }
+export const WIDE = { wide: 96, lines: 116, rows: 58, longest: 4 };
+const COLUMNS = Object.fromEntries(['PAPER', 'INK', ...['U', 'L'].flatMap((h) => Array.from({ length: 12 }, (_, c) => h + c))].map((n, i) => [n, 4 * LOT + i * WIDE.rows]));
+export function buildWideFilm(pics, sound, { hold = 4 } = {}) {
+  if (!Number.isInteger(hold) || hold < 1 || hold > WIDE.longest) throw new Error(`a picture stays 1 to ${WIDE.longest} TV frames, not ${hold}`);
+  if (sound.length !== pics.length * hold * LOT) throw new Error(`${pics.length * hold * LOT} samples wanted, not ${sound.length}`);
+  return join(pics.map((pic, k) => {
+    const rom = new Uint8Array(SLICE), { rows, wide } = WIDE;
+    for (let r = 0; r < rows; r++) {
+      const i = rows - 1 - r; rom[COLUMNS.PAPER + i] = pic.paper[r]; rom[COLUMNS.INK + i] = pic.ink[r];
+      for (const [half, h] of [['U', 0], ['L', 1]]) for (let c = 0; c < 12; c++) { let b = 0; for (let x = 0; x < 8; x++) b = (b << 1) | pic.bits[(r * 2 + h) * wide + c * 8 + x]; rom[COLUMNS[half + c] + i] = b; }
+    }
+    settle(rom, COLUMNS, rows);
+    for (let f = 0; f < hold; f++) for (let i = 0; i < LOT; i++) {
+      const v = sound[(k * hold + f) * LOT + i]; if (!(v >= 0 && v <= 15)) throw new Error('a sample is 0 to 15, not ' + v);
+      rom[f * LOT + (i < rows ? rows - 1 - i : LOT - 1 - (i - rows))] = v;
+    }
+    return rom;
+  }), hold, PLAYERS.wide);
 }

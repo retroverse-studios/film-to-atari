@@ -1,10 +1,13 @@
 // Writes a film with sound: build/<name>.bin, the cartridge; build/<name>.wav, the sound as the
-// console plays it; and build/<name>.rgb, the pictures as 40 x 96 blocks of red, green and blue,
-// which the tests and the web page read.
+// console plays it; build/<name>.rgb, the pictures as the eye sees them, 40 x 192 blocks
+// or 96 x 116 pixels of red, green and blue, for the tests and the web page; and for a sharp film
+// build/<name>.json, the pictures themselves, for the test.
 import fs from 'node:fs';
 import { PALETTE } from '../../picture-cart/src/core/palette.js';
-import { buildSoundFilm, RATE } from '../src/film.js';
+import { buildSoundFilm, buildWideFilm, RATE } from '../src/film.js';
+import { seen } from '../src/steady.js';
 import { HOLD } from './film.mjs';
+import { HOLD as HORSE } from './horse.mjs';
 
 function wav(levels, to) {
   const data = Buffer.from(levels.map((v) => v * 17)), h = Buffer.alloc(44);
@@ -12,11 +15,14 @@ function wav(levels, to) {
   h.writeUInt32LE(Math.round(RATE), 24); h.writeUInt32LE(Math.round(RATE), 28); h.writeUInt16LE(1, 32); h.writeUInt16LE(8, 34); h.write('data', 36); h.writeUInt32LE(data.length, 40);
   fs.writeFileSync(to, Buffer.concat([h, data]));
 }
-const blocks = (p) => Buffer.from(Array.from({ length: 40 * 96 }, (_, i) => { const y = Math.floor(i / 40) * 2; return PALETTE[(p.bits[y * 40 + (i % 40)] ? p.ink[y] : p.paper[y]) >> 1]; }).flat());
+const blocks = (p) => Buffer.from(Array.from({ length: 40 * 192 }, (_, i) => { const y = Math.floor(i / 40), c = y & ~1; return PALETTE[(p.bits[y * 40 + (i % 40)] ? p.ink[c] : p.paper[c]) >> 1]; }).flat());
+
+const dots = (p) => Buffer.from(Array.from(p.bits, (b, i) => { const r = Math.floor(i / 192); return seen(p.paper[r], b ? p.ink[r] : p.paper[r]); }).flat());
 
 export function save(name, pics, levels) {
-  const rom = buildSoundFilm(pics, levels, { hold: HOLD });
+  const sharp = pics[0].kind !== 'full', rom = sharp ? buildWideFilm(pics, levels, { hold: HOLD }) : buildSoundFilm(pics, levels, { hold: HORSE });
   fs.mkdirSync('build', { recursive: true });
-  fs.writeFileSync(`build/${name}.bin`, rom); wav(levels, `build/${name}.wav`); fs.writeFileSync(`build/${name}.rgb`, Buffer.concat(pics.map(blocks)));
+  fs.writeFileSync(`build/${name}.bin`, rom); wav(levels, `build/${name}.wav`); fs.writeFileSync(`build/${name}.rgb`, Buffer.concat(pics.map(sharp ? dots : blocks)));
+  if (sharp) fs.writeFileSync(`build/${name}.json`, JSON.stringify(pics.map((p) => [p.paper, p.ink, p.bits].map((l) => Buffer.from(l).toString('base64')))));
   console.log(`build/${name}.bin: ${pics.length} pictures, ${(levels.length / RATE).toFixed(1)} seconds, ${rom.length / 1024}K`);
 }

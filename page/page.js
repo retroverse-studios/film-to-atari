@@ -10,14 +10,16 @@ while (typeof Stellerator !== 'function' && 'default' in Stellerator) Stellerato
 const $ = (id) => document.getElementById(id), LOUD = 0.6;
 let tv = null, going = false, sound = true, film = FILMS[0], version = film.versions[0], turn = 0;
 
-// Plain dots and no afterglow, so that the colours meet the ones beside the screen
+// Plain dots. The other films flicker: each shows half its columns in one frame and half in the
+// next. For those the level is set to a half in start(), which here means the average of the last
+// two frames, as an eye sees it (see tools/build-page.mjs)
 const mount = () => new Stellerator($('live'), 'worker.js', { keyboardTarget: $('live'), fullscreenViaKeyboard: false, pauseViaKeyboard: false, resetViaKeyboard: false, enableGamepad: false, enableTouch: false, paddleViaMouse: false, tvEmulation: 'none', scalingMode: 'none', phosphorLevel: 0, scanlineLevel: 0, volume: LOUD });
 
 function show() {
   $('title').textContent = `${film.title}, ${film.year}`;
   $('msg').textContent = `${film.by[0].toUpperCase() + film.by.slice(1)}. ${version.about}${film.tune ? ` The piano plays ${film.tune}.` : ''}`;
   $('save').href = `carts/${version.id}.bin`; $('save').download = version.id + '.bin'; $('save').textContent = `Save this cartridge (${version.kb}K)`;
-  $('scene').style.background = film.side ?? '';
+  $('scene').classList.toggle('sharp', film.sharp);
   $('sound').hidden = version.id === 'horse';
   for (const b of $('list').children) b.setAttribute('aria-pressed', b.dataset.id === film.id);
   $('which').hidden = film.versions.length < 2;
@@ -33,7 +35,7 @@ async function start() {
   try {
     const got = await fetch(`carts/${id}.bin`); if (!got.ok) throw new Error('the cartridge did not arrive');
     const rom = new Uint8Array(await got.arrayBuffer()); if (mine !== turn) return;     // another was chosen meanwhile
-    $('live').hidden = false; tv ||= mount();
+    $('live').hidden = false; tv ||= mount(); tv.setPhosphorLevel(film.sharp ? 0.5 : 0);
     if ((await tv.run(rom, 'ntsc', { cartridgeType: 'bankswitch_3E' })) === 'error') throw tv.lastError() || new Error('it gave no reason');
     if (mine !== turn) return;
     tv.resize(); $('hold').hidden = false; set(true); $('scene').dataset.playing = id;
@@ -46,7 +48,7 @@ $('sound').onclick = () => { sound = !sound; tv?.setVolume(sound ? LOUD : 0); $(
 addEventListener('resize', () => tv?.resize());
 
 $('list').replaceChildren(...FILMS.map((f) => {
-  const b = document.createElement('button'), i = new Image(320, 224), name = document.createElement('strong'), who = document.createElement('span');
+  const b = document.createElement('button'), i = new Image(384, 264), name = document.createElement('strong'), who = document.createElement('span');
   b.type = 'button'; b.dataset.id = f.id; i.src = `img/${f.id}.png`; i.alt = ''; i.loading = 'lazy'; name.textContent = f.title; who.textContent = `${f.by[0].toUpperCase() + f.by.slice(1)}, ${f.year}`;
   b.append(i, name, who); b.onclick = () => { film = f; version = f.versions[0]; start(); $('scene').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; return b;
 }));
