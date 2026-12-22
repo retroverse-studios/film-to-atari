@@ -28,13 +28,13 @@ export function movieField(pic, sound, number) {
   if (pic.paper) to.set(pic.paper, AT.paper + top);
   return to;
 }
-// A picture of any other look, 96 x 116 from looks.js or 96 x 58 cells for mini, made ready for
+// A picture of any other look, 96 x 116 from looks.js or 96 x 58 for colour cells, made ready for
 // movieField(). It loses 8 dots at each side
 export function spread(pic) {
-  const mini = !pic.paper, h = mini ? pic.bits.length / 96 * 2 : pic.bits.length / 96, to = { ink: new Uint8Array(h * MOVIE.cells), paper: new Uint8Array(h), bits: new Uint8Array(h * MOVIE.wide) };
+  const cells = !pic.paper, h = cells ? pic.bits.length / 96 * 2 : pic.bits.length / 96, to = { ink: new Uint8Array(h * MOVIE.cells), paper: new Uint8Array(h), bits: new Uint8Array(h * MOVIE.wide) };
   for (let y = 0; y < h; y++) {
-    const r = y >> 1, o = (mini ? r : y) * 96 + 8; to.bits.set(pic.bits.subarray(o, o + MOVIE.wide), y * MOVIE.wide); if (!mini) to.paper[y] = pic.paper[r];
-    for (let c = 0; c < MOVIE.cells; c++) to.ink[y * MOVIE.cells + c] = mini ? pic.ink[r * 12 + c + 1] : pic.ink[r];
+    const r = y >> 1, o = (cells ? r : y) * 96 + 8; to.bits.set(pic.bits.subarray(o, o + MOVIE.wide), y * MOVIE.wide); if (!cells) to.paper[y] = pic.paper[r];
+    for (let c = 0; c < MOVIE.cells; c++) to.ink[y * MOVIE.cells + c] = cells ? pic.ink[r * 12 + c + 1] : pic.ink[r];
   }
   return to;
 }

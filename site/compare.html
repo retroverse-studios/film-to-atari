@@ -42,8 +42,8 @@
 <td><strong>Edges, sharp.</strong> Only the outlines</td>
 </tr>
 <tr>
-<td><img src="img/bunny-mini.png" alt="The rabbit in dim dots of many colours" /></td>
-<td><strong>Mini MovieCart.</strong> A colour for every 8 dots</td>
+<td><img src="img/bunny-cells.png" alt="The rabbit in dim dots of many colours" /></td>
+<td><strong>Colour cells.</strong> A colour for every 8 dots</td>
 </tr>
 <tr>
 <td><img src="img/bunny-moviecart.png" alt="The rabbit in finer, brighter dots of many colours" /></td>
@@ -59,7 +59,7 @@
 <th></th>
 <th>Sharp</th>
 <th>Steady</th>
-<th>Mini MovieCart</th>
+<th>Colour cells</th>
 <th>MovieCart</th>
 </tr>
 </thead>
@@ -153,20 +153,48 @@
 <h2 id="why-moviecart-looks-better">Why MovieCart looks better</h2>
 <p>MovieCart, by Lodef Mode, has a processor and a memory card in the cartridge. It writes each number straight into the program the 6507 is running, just before it is needed. The 6507 no longer has to look anything up, which saves 2 ticks on every number. On one line it hands over 12 numbers, which is more than the 6507 could fetch alone.</p>
 <p>The card also has room for them. MovieCart uses about 150K a second. That would fill our biggest cartridge in about three and a half seconds.</p>
-<h2 id="where-mini-moviecart-came-from">Where Mini MovieCart came from</h2>
-<p>It is not an earlier version of MovieCart, and Lodef Mode did not make it. The name and the idea came up while this project was being planned: MovieCart's way with colour, with fewer lines so that it needs less data.</p>
-<p>The 6507 has time for three coloured blocks on a line, and the picture is 12 blocks wide. So the blocks take turns, over two lines and two TV frames. That is why it is darker and flickers more. A colour for every 8 dots is MovieCart's idea.</p>
+<h2 id="where-colour-cells-came-from">Where colour cells came from</h2>
+<p>MovieCart inspired it. A colour for every 8 dots is Lodef Mode's idea, and this is a smaller version that an ordinary cartridge can manage, with fewer lines so that it needs less data. The program is our own. We first called it Mini MovieCart, and changed the name because it is not a MovieCart product.</p>
+<p>The 6507 has time for three coloured blocks on a line, and the picture is 12 blocks wide. So the blocks take turns, over two lines and two TV frames. That is why it is darker and flickers more.</p>
+<h2 id="flicker-or-no-flicker">Flicker or no flicker</h2>
+<table>
+<thead>
+<tr>
+<th>Look</th>
+<th>Sharp, flickers</th>
+<th>Steady, no flicker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bold, edges, two-tone, shaded</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Colour cells</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr>
+<td>MovieCart, and any look saved as a whole film</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>You choose on the page for your own clip. A MovieCart always shows half of its dots in one TV frame and half in the next, so a whole film flickers whichever look it has.</p>
 <h2 id="which-to-choose">Which to choose</h2>
 <ul>
-<li><strong>To run on the console with no extra chip:</strong> sharp, steady or Mini MovieCart. Two-tone suits most films, and edges suits drawings.</li>
-<li><strong>If flicker bothers you:</strong> steady.</li>
-<li><strong>For colour on an ordinary cartridge:</strong> Mini MovieCart.</li>
+<li><strong>To run on the console with no extra chip:</strong> sharp, steady or colour cells. Two-tone suits most films, and edges suits drawings.</li>
+<li><strong>If flicker bothers you:</strong> steady, with any look but colour cells.</li>
+<li><strong>For the most colours on an ordinary cartridge:</strong> colour cells.</li>
 <li><strong>For a whole film, or the best picture:</strong> MovieCart's own look. It needs Stella or a MovieCart.</li>
 </ul>
 <p>Any look can be saved as a whole film. The file is then a MovieCart file, as an ordinary cartridge file stops at 512K. <a href="https://film-to-atari.retroverse.studio/make.html">Try them on your own clip</a>.</p>
 <h2 id="where-to-read-more">Where to read more</h2>
 <ul>
-<li>The players: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/wide.asm"><code>src/wide.asm</code></a> is sharp, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/lines.asm"><code>src/lines.asm</code></a> steady and <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/mini.asm"><code>src/mini.asm</code></a> Mini MovieCart. Every tick is counted in the comments.</li>
+<li>The players: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/wide.asm"><code>src/wide.asm</code></a> is sharp, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/lines.asm"><code>src/lines.asm</code></a> steady and <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/cells.asm"><code>src/cells.asm</code></a> colour cells. Every tick is counted in the comments.</li>
 <li>The looks: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/looks.js"><code>src/looks.js</code></a>, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/steady.js"><code>src/steady.js</code></a> and <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/cells.js"><code>src/cells.js</code></a>.</li>
 <li>The layout of a MovieCart file: <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/moviecart.js"><code>src/moviecart.js</code></a>.</li>
 <li><a href="https://github.com/lodefmode/moviecart">MovieCart</a> itself, and <a href="https://film-to-atari.retroverse.studio/#methods">whose methods the looks use</a>.</li>

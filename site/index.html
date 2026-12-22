@@ -53,8 +53,8 @@
   </dl>
   <p class="after">The console has two small sprites. Shown three times each, they cover half of a picture 96 pixels wide. So one TV frame draws half of its columns and the next frame draws the rest, 60 times a second, and your eye joins them. It flickers a little, as <a href="https://github.com/lodefmode/moviecart">MovieCart</a> films do.</p>
   <p>Our own version of each film also comes steady. It draws half of the columns on one line and the rest on the line below, so nothing flickers. You see fine dark lines instead, and it has half the dots.</p>
-  <p>Each film also comes in three looks with almost nothing set by hand. Edges shows only the outlines. Two-tone has the film's own light and dark colour on each line. Mini MovieCart has a colour for every 8 dots. The processor has time for three such colours on a line, so it takes two frames and two lines to go round them all. Each dot is lit a quarter of the time, which makes it darker and adds flicker.</p>
-  <p><a href="compare.html">The ways compared</a>: sharp, steady, Mini MovieCart and MovieCart side by side, and why they differ.</p>
+  <p>Each film also comes in three looks with almost nothing set by hand. Edges shows only the outlines. Two-tone has the film's own light and dark colour on each line. Colour cells has a colour for every 8 dots, an idea from MovieCart. The processor has time for three such colours on a line, so it takes two frames and two lines to go round them all. Each dot is lit a quarter of the time, which makes it darker and adds flicker.</p>
+  <p><a href="compare.html">The ways compared</a>: sharp, steady, Colour cells and MovieCart side by side, and why they differ.</p>
   <p>On a television these films fill the middle of the screen, about 60% of its width. They are shown larger here.</p>
   <p>On every second line there is just enough time left to set the volume once. Do that 7,850 times a second and it is a recording.</p>
   <p>A picture and its sound take 2K. The biggest cartridge of this kind holds 512K, which is 17 seconds.</p>
@@ -88,9 +88,9 @@
   <ul class="methods">
     <li><b>Finding edges.</b> John Canny's edge detector (1986), which starts from the Sobel operator by Irwin Sobel and Gary Feldman (1968). Edges uses both.</li>
     <li><b>Parting light from dark.</b> Nobuyuki Otsu's method (1979), in Bold. Two-tone compares each dot with what is around it, which is known as adaptive thresholding.</li>
-    <li><b>Dots for the tones between.</b> Robert Floyd and Louis Steinberg's error diffusion (1976), in Mini MovieCart and MovieCart. Bryce Bayer's pattern (1973), in Shaded and in some of our own versions.</li>
+    <li><b>Dots for the tones between.</b> Robert Floyd and Louis Steinberg's error diffusion (1976), in Colour cells and MovieCart. Bryce Bayer's pattern (1973), in Shaded and in some of our own versions.</li>
     <li><b>Choosing two colours for a line.</b> Stuart Lloyd's method (1957), better known as k-means, comparing colours in Björn Ottosson's Oklab (2020).</li>
-    <li><b>A colour for every 8 dots.</b> Lodef Mode's MovieCart.</li>
+    <li><b>A colour for every 8 dots.</b> Lodef Mode's MovieCart, which inspired Colour cells.</li>
     <li><b>Moving the sprites on every line.</b> <a href="https://www.atarihq.com/danb/files/TIA_HW_Notes.txt">Andrew Towers's notes</a> on the console's video chip.</li>
     <li><b>Sound.</b> The filters are from Robert Bristow-Johnson's <i>Audio EQ Cookbook</i>. Setting the volume thousands of times a second to play a recording is an old trick on this console.</li>
   </ul>

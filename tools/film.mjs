@@ -35,8 +35,8 @@ function frames(file, film, scale, format, size) {
   });
 }
 // The looks from src/looks.js that each film also comes in, with nothing set by hand but the colour of the edges
-export const ALSO = ['edges', 'two-tone', 'mini'];
-// kind: 'wide', 'lines' (steady) or 'mini'. how: one of those looks, in place of the film's own settings
+export const ALSO = ['edges', 'two-tone', 'cells'];
+// kind: 'wide', 'lines' (steady) or 'cells'. how: one of those looks, in place of the film's own settings
 export async function pictures(film, kind = 'wide', how = film.how) {
   const file = await source(film), rows = kind === 'lines';
   if (how) { const all = frames(file, { cuts: film.cuts, crop: film.crop }, `${WORK.wide}:${WORK.lines}:flags=area`, 'rgb24', WORK.wide * WORK.lines * 3); return all.map(maker(how, [0.1, 0.5, 0.9].map((p) => all[Math.floor(all.length * p)]), { rows, ink: ['', 0, film.look?.dots?.[0] ?? 14] })); }

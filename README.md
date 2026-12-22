@@ -17,11 +17,11 @@ Each frame of a film becomes a picture of 96 by 116 pixels, with two colours of 
 | *Gertie the Dinosaur*, Winsor McCay, 1914 | 512K, 17 seconds | *It's a Long Way to Tipperary* |
 | *Big Buck Bunny*, Blender Foundation, 2008 | 256K, 8 seconds | The film's own music |
 
-Every film but the horse also comes in a steady version, without flicker. Each also comes in the looks edges, two-tone and Mini MovieCart, made with almost nothing set by hand.
+Every film but the horse also comes in a steady version, without flicker. Each also comes in the looks edges, two-tone and colour cells, made with almost nothing set by hand.
 
-**Your own clip.** [The page](https://film-to-atari.retroverse.studio/make.html) takes a video, shows it in six looks (bold, edges, two-tone, shaded, Mini MovieCart and MovieCart), and adds its own sound, a piano tune or none. From any of the first five it makes one cartridge of up to 17 seconds, a set of cartridges of up to 5 minutes in all, or a whole film. A whole film can be 10 minutes long. It is a MovieCart file (`.mvc`), to play in Stella or on a [MovieCart](https://github.com/lodefmode/moviecart). The sixth look, with the most colour and detail, is only for whole films. The clip stays on your computer. Bold shapes in few colours come out best.
+**Your own clip.** [The page](https://film-to-atari.retroverse.studio/make.html) takes a video, shows it in six looks (bold, edges, two-tone, shaded, colour cells and MovieCart), and adds its own sound, a piano tune or none. From any of the first five it makes one cartridge of up to 17 seconds, a set of cartridges of up to 5 minutes in all, or a whole film. A whole film can be 10 minutes long. It is a MovieCart file (`.mvc`), to play in Stella or on a [MovieCart](https://github.com/lodefmode/moviecart). The sixth look, with the most colour and detail, is only for whole films. The clip stays on your computer. Bold shapes in few colours come out best.
 
-**[The ways compared](COMPARE.md):** sharp, steady, Mini MovieCart and MovieCart side by side, and why they differ.
+**[The ways compared](COMPARE.md):** sharp, steady, colour cells and MovieCart side by side, and why they differ.
 
 ## Building it
 
@@ -43,8 +43,8 @@ make player   # after a change to src/film.asm (needs dasm)
 | [`src/sound.asm`](src/sound.asm) | A second one, which also plays recorded sound: the horse with hoofbeats |
 | [`src/wide.asm`](src/wide.asm) | The sharp one, 96 pixels wide with sound: the other films |
 | [`src/lines.asm`](src/lines.asm) | The steady one, without flicker |
-| [`src/mini.asm`](src/mini.asm) | The one with a colour for every 8 dots |
-| [`src/cells.js`](src/cells.js) | The looks edges, two-tone and Mini MovieCart, and the pictures in a MovieCart file |
+| [`src/cells.asm`](src/cells.asm) | The one with a colour for every 8 dots |
+| [`src/cells.js`](src/cells.js) | The looks edges, two-tone and colour cells, and the pictures in a MovieCart file |
 | [`src/moviecart.js`](src/moviecart.js) | Writes MovieCart files |
 | [`src/film.js`](src/film.js) | Joins converted pictures, and sound, into a cartridge |
 | [`src/sound.js`](src/sound.js) | Turns sound into the console's 16 levels, and makes the hoofbeats |
@@ -73,21 +73,21 @@ One sample of recorded sound is written to the volume control on every second li
 | The horse | 40 × 192 | Fills it, in wide blocks. No flicker |
 | The other films, sharp | 96 × 116 | The middle 60% of the width. Flickers |
 | The other films, steady | 96 × 58 | The same size, with fine dark lines. No flicker |
-| Mini MovieCart | 96 × 58, a colour for every 8 | The same size. Darker, and flickers more |
+| Colour cells | 96 × 58, a colour for every 8 | The same size. Darker, and flickers more |
 
 The sharp kind is drawn with the console's two sprites, three copies of each. That is only half the picture's columns, so one TV frame shows half of them and the next frame the rest, and the eye joins them. A dot is therefore seen half way between its colour and the background, and the converter chooses colours with that in mind. The web page shows the average of each two frames.
 
 The steady kind puts half of the columns on one line and the rest on the line below. The sprites move 8 pixels to and fro on every line, once with a sideways move timed to the end of the line, a trick from Andrew Towers's notes on the hardware. Every TV frame is then the same. It needs half the dots, and a column has a dark line between each two lit ones.
 
-A MovieCart shows five cells of 8 dots on a line, each with a colour of its own, because the processor in the cartridge hands the console its numbers ready to use. Here the console has to look each one up. That leaves time for three cells on a line, with a sample of sound on every second one. Mini MovieCart has twelve cells to a row, so they take turns: two lines, over two TV frames. A dot is lit a quarter of the time.
+A MovieCart shows five cells of 8 dots on a line, each with a colour of its own, because the processor in the cartridge hands the console its numbers ready to use. Here the console has to look each one up. That leaves time for three cells on a line, with a sample of sound on every second one. Colour cells has twelve cells to a row, so they take turns: two lines, over two TV frames. A dot is lit a quarter of the time.
 
 The biggest cartridge of this kind, 512K, holds 17 seconds at 15 pictures a second.
 
 ## Credits
 
-- [MovieCart](https://github.com/lodefmode/moviecart) by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a microSD card through a small processor in the cartridge. It came first and does far more. It splits its columns between two frames, and seeing how sharp that looks is why the films here do too. None of its code is used here. `src/moviecart.js` was written from the layout of its files.
+- [MovieCart](https://github.com/lodefmode/moviecart) by Lodef Mode plays full-length colour films with sound on an unmodified 2600, from a microSD card through a small processor in the cartridge. It came first and does far more. It inspired the look called colour cells. It splits its columns between two frames, and seeing how sharp that looks is why the films here do too. None of its code is used here. `src/moviecart.js` was written from the layout of its files.
 - The steady picture rests on [Andrew Towers's TIA hardware notes](https://www.atarihq.com/danb/files/TIA_HW_Notes.txt). The sound filters are from Robert Bristow-Johnson's *Audio EQ Cookbook*.
-- The looks use published methods: edges, John Canny's edge detector (1986) on the Sobel operator by Irwin Sobel and Gary Feldman (1968); bold, Nobuyuki Otsu's threshold (1979); two-tone, adaptive thresholding; shaded, Bryce Bayer's dither pattern (1973); Mini MovieCart and MovieCart, Robert Floyd and Louis Steinberg's error diffusion (1976). The two colours of a line are found by Stuart Lloyd's method (1957), known as k-means, in Björn Ottosson's Oklab colours (2020).
+- The looks use published methods: edges, John Canny's edge detector (1986) on the Sobel operator by Irwin Sobel and Gary Feldman (1968); bold, Nobuyuki Otsu's threshold (1979); two-tone, adaptive thresholding; shaded, Bryce Bayer's dither pattern (1973); colour cells and MovieCart, Robert Floyd and Louis Steinberg's error diffusion (1976). The two colours of a line are found by Stuart Lloyd's method (1957), known as k-means, in Björn Ottosson's Oklab colours (2020).
 - [Bad Apple for the 2600](https://atariage.com/forums/topic/226949-bad-apple-full-motion-video-on-the-2600/) showed a film on an ordinary cartridge with 3E bank switching.
 - The horse is from Muybridge's *The Horse in Motion* (1878), in the public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg). The sunset colours are ours.
 - *Duck and Cover* is from the [Internet Archive](https://archive.org/details/DuckandC1951), which marks it public domain.

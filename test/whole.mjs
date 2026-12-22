@@ -13,7 +13,7 @@ const id = process.argv[2];
 if (!id.startsWith('horse')) {
   const pics = JSON.parse(fs.readFileSync(`build/${id}.json`)).map((p) => p.map((l) => new Uint8Array(Buffer.from(l, 'base64')))).map(([paper, ink, bits]) => ({ paper, ink, bits }));
   // Up to 4 pixels a frame may differ, changed on purpose: see settle.js in Picture Cart
-  const r = await watchWide(new Uint8Array(fs.readFileSync(`build/${id}.bin`)), pics, fs.readFileSync(`build/${id}.wav`).subarray(44).map((v) => v / 17), SHARP, 4, id.endsWith('-steady') ? 'lines' : id.endsWith('-mini') ? 'mini' : 'wide');
+  const r = await watchWide(new Uint8Array(fs.readFileSync(`build/${id}.bin`)), pics, fs.readFileSync(`build/${id}.wav`).subarray(44).map((v) => v / 17), SHARP, 4, id.endsWith('-steady') ? 'lines' : id.endsWith('-cells') ? 'cells' : 'wide');
   console.log(`${id}: ${r.frames} TV frames and ${r.samples} samples right`); process.exit(0);
 }
 const rgb = fs.readFileSync(`build/${id}.rgb`), sound = fs.readFileSync(`build/${id}.wav`).subarray(44).map((v) => v / 17), EACH = 40 * 192 * 3;

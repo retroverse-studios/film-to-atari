@@ -1,6 +1,6 @@
 // Turns a visitor's clip into a cartridge. Everything happens here in the browser: the clip is
 // never sent anywhere.
-import { buildLinesFilm, buildMiniFilm, buildWideFilm, LOT, MOST, RATE, WIDE } from '../src/film.js';
+import { buildLinesFilm, buildCellsFilm, buildWideFilm, LOT, MOST, RATE, WIDE } from '../src/film.js';
 import { seen } from '../src/steady.js';
 import { WORK } from '../src/prepare.js';
 import { LOOKS, INKS, maker } from '../src/looks.js';
@@ -49,14 +49,14 @@ async function frame(t, id) {
 }
 const how = () => ({ detail: num('detail'), round: $('round').checked });
 const looker = (id) => (id === 'movie' ? cells({ from: [MOVIE.wide * 2, lines()], to: [MOVIE.wide, lines()], ...how() }) : maker(id, samples.map((s) => s.plain), { ...how(), ink: INKS[num('ink')], rows: steady() }));
-const plain = (id) => id !== 'mini' && id !== 'movie', steady = () => !film() && kind() === 'lines';
+const plain = (id) => id !== 'cells' && id !== 'movie', steady = () => !film() && kind() === 'lines';
 const kind = () => document.querySelector('[name=kind]:checked').value;
-// Half of a MovieCart's cells are lit in each TV frame, and a quarter of a Mini's
+// Half of a MovieCart's cells are lit in each TV frame, and a quarter of those of Colour cells
 function dots(canvas, w, h, colour) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } const to = canvas.getContext('2d'), d = to.createImageData(w, h); for (let i = 0; i < w * h; i++) { const [r, g, b] = colour(i % w, (i / w) | 0); d.data.set([r, g, b, 255], i * 4); } to.putImageData(d, 0, 0); }
 function paint(canvas, pic, id) {
   const w = WIDE.wide;
   if (film() || id === 'movie') { const p = id === 'movie' ? pic : spread(pic), h = p.bits.length / MOVIE.wide; dots(canvas, MOVIE.wide, h, (x, y) => seen(0, p.bits[y * MOVIE.wide + x] ? p.ink[y * MOVIE.cells + (x >> 3)] : (p.paper?.[y] ?? 0))); }
-  else if (id === 'mini') dots(canvas, w, WIDE.lines, (x, y) => seen(0, ((x >> 3) & 1) === (y & 1) && pic.bits[(y >> 1) * w + x] ? pic.ink[(y >> 1) * 12 + (x >> 3)] : 0));
+  else if (id === 'cells') dots(canvas, w, WIDE.lines, (x, y) => seen(0, ((x >> 3) & 1) === (y & 1) && pic.bits[(y >> 1) * w + x] ? pic.ink[(y >> 1) * 12 + (x >> 3)] : 0));
   else dots(canvas, w, WIDE.lines, (x, y) => { const r = y >> 1, on = pic.bits[y * w + x]; return steady() ? PALETTE[(on && ((x >> 3) & 1) === (y & 1) ? pic.ink[r] : pic.paper[r]) >> 1] : seen(pic.paper[r], on ? pic.ink[r] : pic.paper[r]); });
   const s = id === 'movie' ? movieShape() : film() ? SHAPE / 1.2 : SHAPE; canvas.style.aspectRatio = s; canvas.style.width = `${100 * Math.min(1, s / SHAPE)}%`;
 }
@@ -70,7 +70,7 @@ const cards = [...LOOKS, { id: 'movie', name: 'MovieCart', about: 'The most colo
 $('looks').append(...cards.map((c) => c.b));
 function marks() {
   for (const c of cards) c.b.setAttribute('aria-pressed', c.id === look); $('inks').hidden = !['bold', 'edges', 'shaded'].includes(look); $('shapes').hidden = look !== 'movie';
-  $('ways').hidden = $('onscreen').hidden = film() || !plain(look); $('dark').hidden = film() || look !== 'mini';
+  $('ways').hidden = $('onscreen').hidden = film() || !plain(look); $('dark').hidden = film() || look !== 'cells';
   for (const o of $('long').options) o.disabled = o.hidden = o.value > MOSTLY[out()];
   $('make').textContent = film() ? 'Make the film' : out() === 'set' ? 'Make the cartridges' : 'Make the cartridge';
 }
@@ -98,7 +98,7 @@ async function refresh() {
 }
 // Something else is to be made: a look or a length that it cannot have gives way
 let was = 'one';
-function refit() { if (!film() && look === 'movie') look = 'mini'; if (num('long') > MOSTLY[out()] || (was === 'one' && num('long') === 17)) $('long').value = { one: 17, set: 60, film: 60 }[out()]; was = out(); marks(); refresh(); }
+function refit() { if (!film() && look === 'movie') look = 'cells'; if (num('long') > MOSTLY[out()] || (was === 'one' && num('long') === 17)) $('long').value = { one: 17, set: 60, film: 60 }[out()]; was = out(); marks(); refresh(); }
 let soon = 0; const later = (f) => () => { clearTimeout(soon); soon = setTimeout(f, 180); };
 for (const id of ['one', 'several', 'film']) $(id).addEventListener('input', refit);
 for (const id of ['from', 'long', 'shape', 'zoom', 'across', 'down']) $(id).addEventListener('input', later(refresh));
@@ -157,7 +157,7 @@ async function make() {
   if (busy) { stop = true; return; }
   busy = true; stop = false; $('make').textContent = 'Stop'; $('set').disabled = true; $('bar').hidden = false; $('done').hidden = true; for (const f of files) URL.revokeObjectURL(f.at); let note = '';
   try {
-    const n = count(), from = num('from'), every = pace(), whole = film(), kept = look, next = looker(look), kindOf = look === 'mini' ? 'mini' : steady() ? 'lines' : 'wide'; $('bar').max = n;
+    const n = count(), from = num('from'), every = pace(), whole = film(), kept = look, next = looker(look), kindOf = look === 'cells' ? 'cells' : steady() ? 'lines' : 'wide'; $('bar').max = n;
     if (tv && going && !show) await tv.pause(); show?.stop(); show = null; going = false;
     const each = MOVIE.fields / every, length = n * (whole ? MOVIE.samples * each : HOLD * LOT), rate = whole ? MOVIE.rate : RATE, want = $('sound').value; let wave = null;
     say('Making the sound…'); await breathe();
@@ -171,7 +171,7 @@ async function make() {
     files = []; $('screen').hidden = whole; $('theatre').hidden = !whole; $('plays').hidden = whole; $('plays-movie').hidden = !whole;
     if (whole) files.push({ name: `${clip.name}-${kept}.mvc`, blob: new Blob(fields, { type: 'application/octet-stream' }) });
     else for (let a = 0, k = 1; a < n; a += FULL, k++) {
-      const rom = { mini: buildMiniFilm, lines: buildLinesFilm, wide: buildWideFilm }[kindOf](pics.slice(a, a + FULL), levels.subarray(a * HOLD * LOT, (a + FULL) * HOLD * LOT), { hold: HOLD });
+      const rom = { cells: buildCellsFilm, lines: buildLinesFilm, wide: buildWideFilm }[kindOf](pics.slice(a, a + FULL), levels.subarray(a * HOLD * LOT, (a + FULL) * HOLD * LOT), { hold: HOLD });
       files.push({ name: `${clip.name}-${kept}${kindOf === 'lines' ? '-steady' : ''}${n > FULL ? `-${String(k).padStart(2, '0')}` : ''}.bin`, blob: new Blob([rom], { type: 'application/octet-stream' }), rom, flickers: kindOf !== 'lines' });
     }
     for (const f of files) f.at = URL.createObjectURL(f.blob);

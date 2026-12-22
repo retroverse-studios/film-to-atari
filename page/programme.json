@@ -58,8 +58,8 @@
     "kb": 512
    },
    {
-    "id": "dance-mini",
-    "name": "Mini MovieCart",
+    "id": "dance-cells",
+    "name": "Colour cells",
     "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
     "kb": 512
    }
@@ -99,8 +99,8 @@
     "kb": 512
    },
    {
-    "id": "moon-mini",
-    "name": "Mini MovieCart",
+    "id": "moon-cells",
+    "name": "Colour cells",
     "about": "The Moon comes closer, and the rocket lands in its eye.",
     "kb": 512
    }
@@ -140,8 +140,8 @@
     "kb": 256
    },
    {
-    "id": "train-mini",
-    "name": "Mini MovieCart",
+    "id": "train-cells",
+    "name": "Colour cells",
     "about": "The last shot, in which the outlaw fires at the audience. Shortened.",
     "kb": 256
    }
@@ -180,8 +180,8 @@
     "kb": 512
    },
    {
-    "id": "fantasmagorie-mini",
-    "name": "Mini MovieCart",
+    "id": "fantasmagorie-cells",
+    "name": "Colour cells",
     "about": "One of the first drawn cartoons. A bottle becomes a flower, and the flower becomes an elephant.",
     "kb": 512
    }
@@ -221,8 +221,8 @@
     "kb": 512
    },
    {
-    "id": "gertie-mini",
-    "name": "Mini MovieCart",
+    "id": "gertie-cells",
+    "name": "Colour cells",
     "about": "Gertie dances, in McCay’s own drawings.",
     "kb": 512
    }
@@ -261,8 +261,8 @@
     "kb": 512
    },
    {
-    "id": "duck-mini",
-    "name": "Mini MovieCart",
+    "id": "duck-cells",
+    "name": "Colour cells",
     "about": "Bert the Turtle stays in his shell while the narrator asks him to come out. This one has the film’s own speech.",
     "kb": 512
    }
@@ -295,8 +295,8 @@
     "kb": 256
    },
    {
-    "id": "bunny-mini",
-    "name": "Mini MovieCart",
+    "id": "bunny-cells",
+    "name": "Colour cells",
     "about": "The rabbit stops to smell the flowers. Eight seconds, in the film’s own colours and with its music by Jan Morgenstern, redrawn by us. (c) copyright 2008, Blender Foundation / www.bigbuckbunny.org, under CC BY 3.0.",
     "kb": 256
    }

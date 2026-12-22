@@ -1,7 +1,7 @@
-; Film to Atari, mini: the program that plays a film with a colour of its own for every 8 dots, and
+; Film to Atari, colour cells: the program that plays a film with a colour of its own for every 8 dots, and
 ; recorded sound. One copy, in the last 2K. Each other 2K slice holds a picture and its sound.
 ;
-; A smaller relation of MovieCart, by Lodef Mode, whose cells of 8 dots by a line each have a colour. Its
+; Inspired by MovieCart, by Lodef Mode, whose cells of 8 dots by a line each have a colour. Its
 ; cartridge has a processor to feed the console. Here the console fetches everything itself, and
 ; there is time for three cells on a line: 12 columns take four goes. One TV frame shows columns
 ; 0, 4 and 8 on one line and 1, 5 and 9 on the next. The other shows 2, 6 and 10, then 3, 7 and 11.
