@@ -148,3 +148,5 @@ Michael asked why MovieCart's quality is out of reach on an ordinary cartridge. 
 **An audit, and the clip beside the cartridge.** Michael asked for the site to be audited, and for the film beside the Atari's on the page for your own clips too. That page now shows the visitor's clip next to what was made from it, cut and zoomed the same way and in step. A big clip can take a while to find its place, so it aims ahead by what the last search took.
 
 An accessibility checker found one table that a keyboard could not scroll. Reading the code found more. A clip dropped outside the box made the browser leave the page. A long conversion was slowed down in a tab out of sight, gave no idea of the time left, and could be lost by closing the tab. A visitor with no clip had nothing to try, so there is now a button for Bert the Turtle.
+
+**A shorter front page.** Michael agreed to move what we learned and the list of methods to a page of their own, `METHODS.md`. The front page keeps a short credit and a link.

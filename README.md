@@ -56,6 +56,7 @@ make player   # after a change to src/film.asm (needs dasm)
 | [`site/`](site/), [`page/page.js`](page/page.js), [`page/make.js`](page/make.js) | The web pages, and the scripts that play the films and make one from a clip |
 | [`test/`](test/), [`tools/`](tools/) | The checks, and the scripts that build things |
 | [`COMPARE.md`](COMPARE.md) | How the ways of showing a film are alike and differ |
+| [`METHODS.md`](METHODS.md) | What we learned, and whose published methods the looks use |
 | [`JOURNAL.md`](JOURNAL.md) | What was asked, tried and decided |
 
 ## How it fits

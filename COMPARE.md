@@ -94,4 +94,4 @@ Any look can be saved as a whole film. The file is then a MovieCart file, as an 
 - The players: [`src/wide.asm`](src/wide.asm) is sharp, [`src/lines.asm`](src/lines.asm) steady and [`src/cells.asm`](src/cells.asm) colour cells. Every tick is counted in the comments.
 - The looks: [`src/looks.js`](src/looks.js), [`src/steady.js`](src/steady.js) and [`src/cells.js`](src/cells.js).
 - The layout of a MovieCart file: [`src/moviecart.js`](src/moviecart.js).
-- [MovieCart](https://github.com/lodefmode/moviecart) itself, and [whose methods the looks use](https://film-to-atari.retroverse.studio/#methods).
+- [MovieCart](https://github.com/lodefmode/moviecart) itself, and [whose methods the looks use](METHODS.md).
