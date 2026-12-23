@@ -32,6 +32,6 @@ for (const p of PROGRAMME) {
     { id: p.id, name: WHAT[f.how][0], about, what: say(f.how) },
     { id: p.id + '-steady', name: WHAT[f.how][0] + ', steady', about, what: say(f.how) + ' Steady means no flicker. You see fine dark lines instead, and half the dots.' },
     ...Object.keys(WHAT).filter((k) => k !== f.how && (k !== 'blocks' || f.blocks)).map((k) => ({ id: `${p.id}-${k}`, name: WHAT[k][0], about, what: say(k) })),
-    { id: p.id + '-moviecart', name: 'MovieCart', movie: true, about, what: 'A colour for every 8 dots, 96 lines and 30 pictures a second. This file plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.' },
+    { id: p.id + '-moviecart', name: 'Fine cells', movie: true, about, what: 'A colour for every 8 dots, 96 lines and 30 pictures a second. Our own look, inspired by MovieCart. It is saved as a MovieCart file, which plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.' },
   ];
 }

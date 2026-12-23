@@ -18,8 +18,8 @@ The looks rest on work that other people published. The program is ours, and the
 
 - **Finding edges.** John Canny's edge detector (1986), which starts from the Sobel operator by Irwin Sobel and Gary Feldman (1968). Edges uses both.
 - **Parting light from dark.** Nobuyuki Otsu's method (1979), in Bold. Two-tone compares each dot with what is around it, which is known as adaptive thresholding.
-- **Dots for the tones between.** Robert Floyd and Louis Steinberg's error diffusion (1976), in Colour cells and MovieCart. Bryce Bayer's pattern (1973), in Shaded.
+- **Dots for the tones between.** Robert Floyd and Louis Steinberg's error diffusion (1976), in Colour cells and Fine cells. Bryce Bayer's pattern (1973), in Shaded.
 - **Choosing two colours for a line.** Stuart Lloyd's method (1957), better known as k-means, comparing colours in Björn Ottosson's Oklab (2020).
-- **A colour for every 8 dots.** Lodef Mode's MovieCart, which inspired Colour cells.
+- **A colour for every 8 dots.** Lodef Mode's MovieCart, which inspired Colour cells and Fine cells.
 - **Moving the sprites on every line.** [Andrew Towers's notes](https://www.atarihq.com/danb/files/TIA_HW_Notes.txt) on the console's video chip.
 - **Sound.** The filters are from Robert Bristow-Johnson's *Audio EQ Cookbook*. Setting the volume thousands of times a second to play a recording is an old trick on this console.

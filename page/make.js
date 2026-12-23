@@ -18,7 +18,7 @@ const $ = (id) => document.getElementById(id), HOLD = 4, SPEED = RATE / LOT / HO
 const video = document.createElement('video'); video.muted = true; video.playsInline = true; video.preload = 'auto';
 const work = Object.assign(document.createElement('canvas'), { width: WORK.wide, height: WORK.lines }), pen = work.getContext('2d', { willReadFrequently: true });
 // What to make: 'one' cartridge, a 'set' of them, or the whole 'film' as a MovieCart file. Any look goes
-// into any of them, but for MovieCart's own, which is only for a film. That one has 30 pictures a second
+// into any of them, but for Fine cells, which is only for a film. That one has 30 pictures a second
 // and two shapes, in lines out of 192. 1.767: how wide a dot is for its height
 const out = () => document.querySelector('[name=out]:checked').value, film = () => out() === 'film', MOSTLY = { one: 17, set: 300, film: 600 }, FULL = MOST - 1;
 const SHAPES = { wide: 96, tall: 192 }, lines = () => SHAPES[$('shape').value], movieShape = () => (MOVIE.wide * 1.767) / lines(), shape = (id = look) => (id === 'movie' ? movieShape() : SHAPE), pace = () => (look === 'movie' ? MOVIE.fields / 2 : film() ? MOVIE.fields / 4 : SPEED);
@@ -50,7 +50,7 @@ async function frame(t, id) {
 }
 const how = () => ({ detail: num('detail'), round: $('round').checked });
 const looker = (id) => (id === 'movie' ? cells({ from: [MOVIE.wide * 2, lines()], to: [MOVIE.wide, lines()], ...how() }) : maker(id, samples.map((s) => dyed(s.plain, id)), { ...how(), ink: INKS[num('ink')], rows: steady(), film: film() }));
-// Two-tone, Colour cells, Blocks and MovieCart keep the clip's colours, and can be tinted instead
+// Two-tone, Colour cells, Blocks and Fine cells keep the clip's colours, and can be tinted instead
 const inked = (id) => ['bold', 'edges', 'shaded'].includes(id), dyed = (f, id) => (inked(id) ? f : tint(f, TINTS[num('tint')]));
 const plain = (id) => !['cells', 'blocks', 'movie'].includes(id), whole = (id) => id === 'movie' || id === 'blocks', steady = () => !film() && kind() === 'lines';
 const kind = () => document.querySelector('[name=kind]:checked').value;
@@ -64,7 +64,7 @@ function paint(canvas, pic, id) {
   const s = id === 'movie' ? movieShape() : film() && id !== 'blocks' ? SHAPE / 1.2 : SHAPE; canvas.style.aspectRatio = s; canvas.style.width = `${100 * Math.min(1, s / SHAPE)}%`;
 }
 // Three moments of the clip in each look
-const cards = [...LOOKS, { id: 'movie', name: 'MovieCart', about: 'The most colour and detail. Whole film only' }].map((l) => {
+const cards = [...LOOKS, { id: 'movie', name: 'Fine cells', about: 'The most colour and detail, inspired by MovieCart. Whole film only' }].map((l) => {
   const b = document.createElement('button'), name = document.createElement('strong'), about = document.createElement('span'), row = document.createElement('span'); row.className = 'row';
   const views = [0, 1, 2].map(() => Object.assign(document.createElement('canvas'), { width: WIDE.wide, height: WIDE.lines })); row.append(...views);
   b.type = 'button'; b.dataset.id = l.id; name.textContent = l.name; about.textContent = l.about; b.append(row, name, about);
@@ -86,7 +86,7 @@ function note() {
 const romSize = (n) => { let k = 32; while (k < (n + 1) * 2) k *= 2; return k; };
 function looks() { for (const c of cards) samples.forEach((s, i) => { paint(c.views[i], looker(c.id)(dyed(c.id === 'movie' ? s.movie : s.plain, c.id)), c.id); }); }
 const views = [...$('yours').querySelectorAll('canvas')];
-// The three moments as they are in the clip. A film in any look but its own and Blocks loses 8 dots of 96 at each side
+// The three moments as they are in the clip. A film in any look but Fine cells and Blocks loses 8 dots of 96 at each side
 async function thumbs() {
   const mine = ++turn, cut = film() && !whole(look) ? 1.2 : 1; if (busy || !clip) return;
   for (const [i, t] of moments().entries()) { await go(t); if (mine !== turn) return; const v = views[i], s = shape() / cut; v.style.aspectRatio = s; v.width = Math.round(v.height * s); const to = v.getContext('2d'); to.translate((v.width * (1 - cut)) / 2, 0); draw(to, v.width * cut, v.height); }
@@ -171,7 +171,7 @@ function follow() {
   reel.playbackRate = Math.max(0.8, Math.min(1.25, 1 + off)); if (going && reel.paused && !reel.ended) reel.play().catch(() => {}); if (!going && !reel.paused) reel.pause();
 }
 setInterval(follow, 100);
-// On a MovieCart the picture is a band across a tall screen, and any look but its own and Blocks loses 8 dots of 96 at each side
+// On a MovieCart the picture is a band across a tall screen, and any look but Fine cells and Blocks loses 8 dots of 96 at each side
 function project() {
   if (beside && shown && !$('done').hidden) {
     const c = $('reel'), [w, h] = shown.whole ? [424, 576] : [636, 432], to = c.getContext('2d'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }

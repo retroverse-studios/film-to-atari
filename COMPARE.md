@@ -23,15 +23,15 @@ A sprite is 8 dots wide and has one colour at a time. All the films here but the
 | ![The same with fine dark lines](site/img/bunny-steady.png) | **Two-tone, steady.** The same colours, with no flicker |
 | ![Only the outlines of the rabbit](site/img/bunny-edges.png) | **Edges, sharp.** Only the outlines |
 | ![The rabbit in dots of a few colours](site/img/bunny-cells.png) | **Colour cells.** Four colours on each pair of lines, shared among blocks of 8 dots |
-| ![The rabbit in finer, brighter dots of many colours](site/img/bunny-moviecart-tall.png) | **MovieCart.** A colour for every 8 dots, with more lines |
+| ![The rabbit in finer, brighter dots of many colours](site/img/bunny-moviecart-tall.png) | **Fine cells, in a MovieCart file.** A colour for every 8 dots, with more lines |
 
 ## A look and a player are two things
 
-A **look** is how a frame is turned into dots and colours: bold, edges, two-tone or shaded. A **player** is the program that puts them on the screen. The first four players below run on an ordinary cartridge. Blocks is a look and a player in one, and so is colour cells. MovieCart brings its own hardware.
+A **look** is how a frame is turned into dots and colours: bold, edges, two-tone or shaded. A **player** is the program that puts them on the screen. The first four players below run on an ordinary cartridge. Blocks is a look and a player in one, and so is colour cells. Fine cells is for a MovieCart, which brings its own hardware.
 
 <div class="across" tabindex="0" role="region" aria-label="The five ways compared">
 
-| What | Blocks | Sharp | Steady | Colour cells | MovieCart |
+| What | Blocks | Sharp | Steady | Colour cells | Fine cells, on a MovieCart |
 | --- | --- | --- | --- | --- | --- |
 | Extra chip in the cartridge | No | No | No | No | Yes |
 | Who fetches the numbers | The 6507 | The 6507 | The 6507 | The 6507 | The cartridge's processor |
@@ -104,7 +104,7 @@ At first every block had a colour of its own. The 6507 could then draw only thre
 
 ### Where the method came from
 
-The routine began in a web page demo from another session with a generative AI model. The demo had two versions of one method, "Colour cells" and "Fine colour cells". It was a simulation, with no program for the console. Our MovieCart look is the fine version with its contrast and detail adjusted: `cells()` in [`src/cells.js`](src/cells.js). For the cartridge, `sharedCells()` in the same file prepares the light and shade the same way and then chooses the four colours. MovieCart's own encoder is not used.
+The routine began in a web page demo from another session with a generative AI model. The demo had two versions of one method, "Colour cells" and "Fine colour cells". It was a simulation, with no program for the console. Fine cells is the fine version with its contrast and detail adjusted. We called it MovieCart until December 2026, and changed the name because the look is our own: `cells()` in [`src/cells.js`](src/cells.js). For the cartridge, `sharedCells()` in the same file prepares the light and shade the same way and then chooses the four colours. MovieCart's own encoder is not used.
 
 ## Flicker or no flicker
 
@@ -113,7 +113,7 @@ The routine began in a web page demo from another session with a generative AI m
 | Blocks | No | Yes, always |
 | Bold, edges, two-tone, shaded | Yes | Yes |
 | Colour cells | Yes | No |
-| MovieCart, and any look saved as a whole film | Yes | No |
+| Fine cells, and any look saved as a whole film | Yes | No |
 
 You choose on the page for your own clip. A MovieCart always shows half of its dots in one TV frame and half in the next, so a whole film flickers whichever look it has.
 
@@ -126,7 +126,7 @@ Each film but the horse can also be saved as a MovieCart file. Those have 96 lin
 - **To run on the console with no extra chip:** sharp, steady or colour cells. Two-tone suits most films, and edges suits drawings.
 - **If flicker bothers you:** steady, with any look but colour cells. Or blocks, for big simple shapes that fill the screen.
 - **For the most colours on an ordinary cartridge:** colour cells.
-- **For a whole film, or the best picture:** MovieCart's own look. It needs Stella or a MovieCart.
+- **For a whole film, or the best picture:** Fine cells. It needs Stella or a MovieCart.
 
 Any look can be saved as a whole film. The file is then a MovieCart file, as an ordinary cartridge file stops at 512K. [Try them on your own clip](https://film-to-atari.retroverse.studio/make.html).
 
