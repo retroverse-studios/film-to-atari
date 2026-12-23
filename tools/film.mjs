@@ -30,7 +30,7 @@ function frames(file, film, scale, format, size, rate = PER_SECOND) {
 }
 // Every film comes in each look of the page for your own clips but Blocks, set up as that page does it. In films/films.json,
 // how: the look it opens with, and the one that also comes steady. ink: the page's name for the colours of
-// bold, edges and shaded
+// bold, edges and shaded. blocks: true for a film that comes in Blocks too
 export const ALSO = LOOKS.map((l) => l.id).filter((id) => id !== 'blocks');
 // kind: 'wide', 'lines' (steady) or 'cells'
 export async function pictures(film, kind = 'wide', how = film.how) {

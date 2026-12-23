@@ -53,7 +53,7 @@ The horse is in blocks too. Its colours were chosen by hand, and its silent vers
 
 The TIA has a background of 40 wide blocks, called the playfield, and most games of the time drew their walls and mazes with it. It fills the screen and it does not flicker, as every TV frame is the same. But 40 blocks is less than half of the 96 dots that the sprites give. Thin lines are lost, and so are most faces. A big simple shape, such as the moon or the dancer, still reads well.
 
-That is why the other looks use the sprites. They give up the edges of the screen, and most of them flicker, to get finer dots. You can choose blocks for [your own clip](https://film-to-atari.retroverse.studio/make.html). The films on the front page do not come in it, except the horse. A clip in black and white keeps to greys, or to the tint you choose.
+That is why the other looks use the sprites. They give up the edges of the screen, and most of them flicker, to get finer dots. You can choose blocks for [your own clip](https://film-to-atari.retroverse.studio/make.html). On the front page, the dancer and the moon come in it too, and the horse is made of it. A clip in black and white keeps to greys, or to the tint you choose.
 
 ## What they share
 

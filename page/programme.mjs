@@ -23,6 +23,7 @@ const IN = (ink) => `${ink[0].toLowerCase()}${ink.slice(1)}`, WHAT = {
   'two-tone': ['Two-tone', () => 'The film’s own light and dark colour on each pair of lines.'],
   shaded: ['Shaded', (ink) => `One colour, with dots for the tones between, ${IN(ink)}.`],
   cells: ['Colour cells', () => 'Four colours on each pair of lines, shared out among blocks of 8 dots. The idea is from MovieCart, but this runs on an ordinary cartridge.'],
+  blocks: ['Blocks', () => 'The console’s own wide blocks, 40 on a line, as the horse is made of. They fill the whole screen, with no flicker.'],
 };
 const FILMS = JSON.parse(fs.readFileSync('films/films.json', 'utf8'));
 for (const p of PROGRAMME) {
@@ -30,7 +31,7 @@ for (const p of PROGRAMME) {
   p.versions = [
     { id: p.id, name: WHAT[f.how][0], about, what: say(f.how) },
     { id: p.id + '-steady', name: WHAT[f.how][0] + ', steady', about, what: say(f.how) + ' Steady means no flicker. You see fine dark lines instead, and half the dots.' },
-    ...Object.keys(WHAT).filter((k) => k !== f.how).map((k) => ({ id: `${p.id}-${k}`, name: WHAT[k][0], about, what: say(k) })),
+    ...Object.keys(WHAT).filter((k) => k !== f.how && (k !== 'blocks' || f.blocks)).map((k) => ({ id: `${p.id}-${k}`, name: WHAT[k][0], about, what: say(k) })),
     { id: p.id + '-moviecart', name: 'MovieCart', movie: true, about, what: 'A colour for every 8 dots, 96 lines and 30 pictures a second. This file plays in Stella or on a MovieCart, not from an ordinary cartridge. The emulator on this page cannot play it, so the page draws it from the file.' },
   ];
 }

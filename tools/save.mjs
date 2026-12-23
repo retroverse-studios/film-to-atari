@@ -1,6 +1,6 @@
 // Writes a film with sound: build/<name>.bin, the cartridge; build/<name>.wav, the sound as the
 // console plays it; build/<name>.rgb, the pictures as the eye sees them, 40 x 192 blocks
-// or 96 x 116 pixels of red, green and blue, for the tests and the web page; and for a sharp film
+// or 96 x 116 pixels of red, green and blue, for the tests and the web page; and for all but the horse
 // build/<name>.json, the pictures themselves, for the test.
 import fs from 'node:fs';
 import { PALETTE } from '../../picture-cart/src/core/palette.js';
@@ -29,6 +29,6 @@ export function save(name, pics, levels, kind = 'wide') {
   const sharp = pics[0].kind !== 'full', rom = kind === 'lines' ? buildLinesFilm(pics, levels, { hold: HOLD }) : kind === 'cells' ? buildCellsFilm(pics, levels, { hold: HOLD }) : sharp ? buildWideFilm(pics, levels, { hold: HOLD }) : buildSoundFilm(pics, levels, { hold: kind === 'blocks' ? HOLD : HORSE });
   fs.mkdirSync('build', { recursive: true });
   fs.writeFileSync(`build/${name}.bin`, rom); wav(levels, `build/${name}.wav`); fs.writeFileSync(`build/${name}.rgb`, Buffer.concat(pics.map(kind === 'lines' ? lined : kind === 'cells' ? celled : sharp ? dots : blocks)));
-  if (sharp) fs.writeFileSync(`build/${name}.json`, JSON.stringify(pics.map((p) => [p.paper ?? [], p.ink, p.bits].map((l) => Buffer.from(l).toString('base64')))));
+  if (sharp || kind === 'blocks') fs.writeFileSync(`build/${name}.json`, JSON.stringify(pics.map((p) => [p.paper ?? [], p.ink, p.bits].map((l) => Buffer.from(l).toString('base64')))));
   console.log(`build/${name}.bin: ${pics.length} pictures, ${(levels.length / RATE).toFixed(1)} seconds, ${rom.length / 1024}K`);
 }

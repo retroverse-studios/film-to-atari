@@ -8,12 +8,13 @@ import { MOVIE } from '../src/moviecart.js';
 const $ = (id) => document.getElementById(id);
 let tv = null, movie = null, going = false, sound = true, film = FILMS[0], version = film.versions[0], turn = 0;
 
+const blocks = () => version.id.endsWith('-blocks');   // these fill the whole screen, and do not flicker
 function show() {
   $('title').textContent = `${film.title}, ${film.year}`;
   $('msg').textContent = `${film.by[0].toUpperCase() + film.by.slice(1)}. ${version.about}${film.tune ? ` The piano plays ${film.tune}.` : ''}`;
   const file = version.id + (version.movie ? '.mvc' : '.bin'); $('save').href = 'carts/' + file; $('save').download = file; $('save').textContent = version.movie ? `Save this MovieCart file (${(version.kb / 1024).toFixed(1)} MB)` : `Save this cartridge (${version.kb}K)`;
   $('what').textContent = version.what ?? ''; $('what').hidden = !version.what;
-  $('scene').classList.toggle('sharp', film.sharp);
+  $('scene').classList.toggle('sharp', film.sharp && !blocks()); $('scene').classList.toggle('plain', blocks());
   $('sound').hidden = version.id === 'horse';
   for (const b of $('list').children) b.setAttribute('aria-pressed', b.dataset.id === film.id);
   pair();
@@ -36,7 +37,7 @@ async function start() {
       $('live').hidden = true; $('stage').hidden = false; movie = theatre($('stage'), fields, levels, () => (sound ? LOUD / 2 : 0), 96);
       $('hold').hidden = false; set(true); $('scene').dataset.playing = id; return;
     }
-    $('stage').hidden = true; $('live').hidden = false; tv ||= mount($('live')); if (going && !movie) await tv.pause(); await run(tv, rom, film.sharp && !id.endsWith('-steady'));
+    $('stage').hidden = true; $('live').hidden = false; tv ||= mount($('live')); if (going && !movie) await tv.pause(); await run(tv, rom, film.sharp && !/-(steady|blocks)$/.test(id));
     if (mine !== turn) { if (version.movie) await tv.pause(); return; }
     tv.resize(); $('hold').hidden = false; set(true); $('scene').dataset.playing = id;
   } catch (e) { if (mine === turn) failed(e); }

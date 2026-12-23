@@ -116,16 +116,16 @@ async function others(name, size, ids) {
   try {
     await c.until('document.getElementById("scene")?.dataset.playing === "horse"', 15000);
     for (const id of ids) {
-      const t = `${name}, ${id}: `, film = id.startsWith('horse') ? 'horse' : id.replace(/-(steady|cells|edges|two-tone|bold|shaded)$/, '');
+      const t = `${name}, ${id}: `, film = id.startsWith('horse') ? 'horse' : id.replace(/-(steady|cells|edges|two-tone|bold|shaded|blocks)$/, '');
       await c.js(`document.querySelector('#list [data-id="${film}"]').click()`); if (film !== id) await c.js(`document.querySelector('#which [data-id="${id}"]').click()`);
       if (id === ids[0]) { ok(await c.js(`document.getElementById("reel").getAttribute("src") === "film/${film}.mp4"`), t + 'its film comes with it'); await alone(c); }
       ok(await c.until(`document.getElementById("scene").dataset.playing === "${id}" && !document.getElementById("hold").disabled`, 15000), t + 'it starts'); await c.wait(1200);
-      const rgb = fs.readFileSync(`build/${id}.rgb`), seen = new Set(), offs = []; for (let i = 0; i < 7; i++) { const [k, off] = await nearest(c, rgb, film !== 'horse' && true); seen.add(k); offs.push(off); await c.wait(90); }
+      const rgb = fs.readFileSync(`build/${id}.rgb`), seen = new Set(), offs = []; for (let i = 0; i < 7; i++) { const [k, off] = await nearest(c, rgb, film !== 'horse' && !id.endsWith('-blocks')); seen.add(k); offs.push(off); await c.wait(90); }
       offs.sort((a, b) => a - b);                            // the middle one: a busy computer drops a frame now and then. On a phone thin lines are shrunk unevenly
       ok(seen.size > 2 && offs[3] < (size.mobile ? 0.1 : 0.02), `${t}it shows its pictures (${[...seen].join(' ')}; ${offs[3].toFixed(3)} unlike, at worst ${offs[6].toFixed(3)})`);
       const like = await listen(c, id); ok(like.mid > 0.8, `${t}the sound is right (${like.mid.toFixed(2)}, worst piece ${like.worst.toFixed(2)})`);
       if (film !== 'horse') {
-        await c.js('document.getElementById("hold").click()'); await c.wait(300); await c.js('dispatchEvent(new Event("resize"))'); await c.wait(300); const [k, off] = await nearest(c, rgb, true);
+        await c.js('document.getElementById("hold").click()'); await c.wait(300); await c.js('dispatchEvent(new Event("resize"))'); await c.wait(300); const [k, off] = await nearest(c, rgb, !id.endsWith('-blocks'));
         ok(off < (size.mobile ? 0.12 : 0.05), `${t}on Pause, after the window changes size, the picture is whole (${k}, ${off.toFixed(3)})`); await c.js('document.getElementById("hold").click()'); await c.wait(300);
       }
       if (shots) await c.shot(path.join(shots, `${name}-${id}.png`));
@@ -151,7 +151,7 @@ async function visit(name, size) {
     ok(c.asked.every((u) => u.startsWith(home) || /^(data|blob):/.test(u)), name + ': nothing asked for outside'); ok(!c.errors.length, name + ': no errors ' + c.errors.join(' '));
   } finally { await c.close(); }
 }
-try { await Promise.all([visit('desk', { width: 1280, height: 900 }), visit('phone', { width: 390, height: 844, mobile: true }), others('desk', { width: 1280, height: 900 }, ['dance', 'moon', 'horse-gallop', 'horse-song']), others('phone', { width: 390, height: 844, mobile: true }, ['train', 'fantasmagorie', 'gertie', 'moon-steady']), others('desk', { width: 1280, height: 900 }, ['duck', 'gertie-steady', 'bunny', 'bunny-cells', 'train-cells', 'gertie-edges', 'dance-bold', 'duck-shaded'])]);
+try { await Promise.all([visit('desk', { width: 1280, height: 900 }), visit('phone', { width: 390, height: 844, mobile: true }), others('desk', { width: 1280, height: 900 }, ['dance', 'moon', 'horse-gallop', 'horse-song', 'dance-blocks']), others('phone', { width: 390, height: 844, mobile: true }, ['train', 'fantasmagorie', 'gertie', 'moon-steady', 'moon-blocks']), others('desk', { width: 1280, height: 900 }, ['duck', 'gertie-steady', 'bunny', 'bunny-cells', 'train-cells', 'gertie-edges', 'dance-bold', 'duck-shaded'])]);
   await Promise.all([movies('desk', { width: 1280, height: 900 }, ['dance', 'duck', 'moon', 'train']), movies('phone', { width: 390, height: 844, mobile: true }, ['bunny', 'gertie', 'fantasmagorie'])]);
   await Promise.all([beside('desk', { width: 1280, height: 900 }, ['horse', 'dance', 'train-edges', 'moon-moviecart']), beside('phone', { width: 390, height: 844, mobile: true }, ['horse', 'bunny'])]); } finally { server.close(); }
 for (const f of fs.readdirSync('site/carts').filter((n) => /^[^.].*\.(bin|mvc)$/.test(n))) ok(fs.readFileSync('site/carts/' + f).equals(fs.readFileSync('build/' + f)), f + ' on the page is the one tested');

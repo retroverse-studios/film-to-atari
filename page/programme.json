@@ -76,6 +76,13 @@
     "kb": 512
    },
    {
+    "id": "dance-blocks",
+    "name": "Blocks",
+    "about": "A dancer whirls lengths of silk on long sticks. The prints were coloured by hand, a frame at a time.",
+    "what": "The console’s own wide blocks, 40 on a line, as the horse is made of. They fill the whole screen, with no flicker.",
+    "kb": 512
+   },
+   {
     "id": "dance-moviecart",
     "name": "MovieCart",
     "movie": true,
@@ -134,6 +141,13 @@
     "name": "Colour cells",
     "about": "The Moon comes closer, and the rocket lands in its eye.",
     "what": "Four colours on each pair of lines, shared out among blocks of 8 dots. The idea is from MovieCart, but this runs on an ordinary cartridge.",
+    "kb": 512
+   },
+   {
+    "id": "moon-blocks",
+    "name": "Blocks",
+    "about": "The Moon comes closer, and the rocket lands in its eye.",
+    "what": "The console’s own wide blocks, 40 on a line, as the horse is made of. They fill the whole screen, with no flicker.",
     "kb": 512
    },
    {

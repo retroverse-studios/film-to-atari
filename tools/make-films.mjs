@@ -1,7 +1,7 @@
 // The films in films/films.json as cartridges with their music or speech: build/<id>.bin, and what each one
 // sounds like: build/<id>.wav. The same without flicker: build/<id>-steady.bin.
 // And in the other looks: build/<id>-bold.bin, -edges.bin, -two-tone.bin, -shaded.bin and -cells.bin. And as a film
-// for MovieCart: build/<id>-moviecart.mvc. The rabbit also comes in Blocks, for compare.html. Name some to make only those.
+// for MovieCart: build/<id>-moviecart.mvc. Some also come in Blocks: build/<id>-blocks.bin. The rabbit's is only for compare.html. Name some to make only those.
 import { LOT, RATE } from '../src/film.js';
 import { toLevels } from '../src/sound.js';
 import { play, bangs } from '../src/piano.js';
@@ -23,5 +23,5 @@ async function movie(f) {
 }
 if (import.meta.filename === process.argv[1]) {
   const only = process.argv.slice(2);
-  for (const f of FILMS) if (!only.length || only.includes(f.id)) { const { pics, levels } = await film(f); save(f.id, pics, levels); save(f.id + '-steady', await pictures(f, 'lines'), levels, 'lines'); for (const how of ALSO) if (how !== f.how) { const kind = how === 'cells' ? 'cells' : 'wide'; save(`${f.id}-${how}`, await pictures(f, kind, how), levels, kind); } if (f.id === 'bunny') save('bunny-blocks', await pictures(f, 'blocks', 'blocks'), levels, 'blocks'); await movie(f); }
+  for (const f of FILMS) if (!only.length || only.includes(f.id)) { const { pics, levels } = await film(f); save(f.id, pics, levels); save(f.id + '-steady', await pictures(f, 'lines'), levels, 'lines'); for (const how of ALSO) if (how !== f.how) { const kind = how === 'cells' ? 'cells' : 'wide'; save(`${f.id}-${how}`, await pictures(f, kind, how), levels, kind); } if (f.blocks || f.id === 'bunny') save(f.id + '-blocks', await pictures(f, 'blocks', 'blocks'), levels, 'blocks'); await movie(f); }
 }

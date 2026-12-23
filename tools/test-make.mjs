@@ -88,7 +88,7 @@ async function wrong() {
     await c.js('document.getElementById("ours").click()'); ok(await c.until('/^Piano/.test(document.getElementById("sound").selectedOptions[0].text) && !document.getElementById("work").hidden && !document.getElementById("make").disabled', 20000), 'a visitor with no clip can try ours, with the piano');
     ok(await c.js('(()=>{const e=new Event("drop",{bubbles:true,cancelable:true});e.dataTransfer={files:[]};document.body.dispatchEvent(e);return e.defaultPrevented})()'), 'a clip dropped beside the box does not leave the page');
     // Stopping half way, then making it after all
-    await c.choose(clip('again.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an')); await ready(c); await c.js('document.getElementById("make").click()'); await c.until('document.getElementById("bar").value > 3', 10000); await c.js('document.getElementById("make").click()');
+    await c.choose(clip('again.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an')); await ready(c); await c.js('(()=>{const b=document.getElementById("make"),bar=document.getElementById("bar");new MutationObserver((_,o)=>{if(bar.value>3){o.disconnect();b.click()}}).observe(document.getElementById("count"),{childList:true});b.click()})()');   // by the page itself, or a short clip can be done first
     ok(await c.until('document.getElementById("say").textContent === "Stopped." && document.getElementById("done").hidden', 10000), 'Stop stops it'); await set(c, 'long', '2'); await settle(c); await c.js('document.getElementById("make").click()');
     ok(await c.until('window.made && /silent/.test(document.getElementById("result").textContent)', 40000), 'a clip with no sound makes a silent film, and says so');
   } finally { await c.close(); }

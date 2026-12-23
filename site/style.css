@@ -34,7 +34,7 @@ code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; }
 .screen img, .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .screen canvas { height: calc(100% * 212 / 192); }
 /* The sharp films fill 96 of the screen's 160 pixels and 116 of its 192 lines. Shown larger here. */
-.scene.sharp { background: #000; }
+.scene.sharp, .scene.plain { background: #000; }
 /* By its size and not by a transform, so that the emulator draws every line as thick as the next */
 .sharp .screen canvas { inset: -30% auto auto -30%; width: 160%; height: calc(160% * 212 / 192); }
 .sharp .screen img { object-fit: contain; }
