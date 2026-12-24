@@ -120,6 +120,18 @@ They need no new cartridge program: the sharp one plays them, two TV frames for 
 
 Colour cells and Fine cells draw on black. It is a choice, as the console can put any of its colours there, and the page also offers dark grey, grey and beige. On those, each block is drawn in light dots or in dark ones, whichever stands out more. Black gives the most contrast. A dot is lit half of the time, so on a light background nothing can get very dark, and pictures look pale. The black edges of the screen stay black.
 
+## Dark scenes
+
+Night scenes come out as a few dots on black. So before a clip goes to any look, the shadows of its dark scenes are lifted. "Lift dark scenes" on the page turns this off. Picture House uses the same program, [`src/lift.js`](src/lift.js). The films on the front page were made without it.
+
+1. **Find the dark.** Each picture is made small, and its middle light is taken: half the picture is darker than that, half is lighter. On a scale of 0 to 255, a scene under 48 counts as dark, and one at 14 or less gets the whole lift. In between it gets a part of it.
+2. **Go by the scene.** The film is split where the picture changes at once, and the light is averaged over about five seconds inside each scene. Without that the picture would pump.
+3. **Lift the shadows.** A gamma curve brightens the dark parts and leaves the brightest as they are. A dark scene whose brightest parts are dim too is also made up to half as bright again. More contrast would not help: a night scene nearly always has a lamp or a face in it, so it already runs from black to white.
+4. **Keep the grain down.** In the shadows a dot is mostly the average of its neighbours, or film grain would be lifted into speckle. A black and white film stays grey.
+5. **Suit the look.** `STRENGTH` sets how much each look gets. Edges gets the most. Shaded, Colour cells and Fine cells get the least, as they speckle soonest.
+
+Scenes that are not dark are left exactly as they were, and black borders are not counted. The lift cannot find detail that the film does not have. If the dark is meant, as behind a dancer on a black stage, turn it off.
+
 ## Flicker or no flicker
 
 | Look | Sharp, flickers | Steady, no flicker |

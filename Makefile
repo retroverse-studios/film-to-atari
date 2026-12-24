@@ -34,7 +34,7 @@ page: films
 
 test: test-cart test-page
 test-cart: films
-	node --test test/film.test.mjs test/horse.test.mjs test/sound.test.mjs test/wide.test.mjs test/whole.test.mjs
+	node --test test/film.test.mjs test/horse.test.mjs test/sound.test.mjs test/wide.test.mjs test/lift.test.mjs test/whole.test.mjs
 test-page: page
 	node tools/test-page.mjs
 	node tools/test-make.mjs

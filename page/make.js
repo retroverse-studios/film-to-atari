@@ -6,6 +6,7 @@ import { WORK } from '../src/prepare.js';
 import { BEHIND, INKS, isFour, LOOKS, maker, TINTS, tint } from '../src/looks.js';
 import { blend } from '../src/tones.js';
 import { cells } from '../src/cells.js';
+import { lifting, liftEach, STRENGTH } from '../src/lift.js';
 import { dots, theatre } from './theatre.js';
 import { MOVIE, movieField, spread } from '../src/moviecart.js';
 import { toLevels } from '../src/sound.js';
@@ -48,11 +49,16 @@ function part(id) {
 function draw(to, w, h, id = look, from = video, box = part(id)) { to.fillStyle = '#000'; to.fillRect(0, 0, w, h); to.imageSmoothingQuality = 'high'; const [x, y, a, b] = box, k = w / a, m = h / b, W = from.videoWidth, H = from.videoHeight; to.drawImage(from, 0, 0, W, H, -x * k, -y * m, W * k, H * m); }
 // A moment of the clip, of the size and shape that a look needs
 async function frame(t, id) {
-  const [wide, tall] = id === 'movie' ? [MOVIE.wide * 2, lines()] : [WORK.wide, WORK.lines]; if (work.width !== wide || work.height !== tall) { work.width = wide; work.height = tall; }
+  const [wide, tall] = sizeOf(id); if (work.width !== wide || work.height !== tall) { work.width = wide; work.height = tall; }
   await go(t); draw(pen, wide, tall, id); const d = pen.getImageData(0, 0, wide, tall).data, f = new Uint8Array(wide * tall * 3); for (let i = 0, j = 0; j < f.length; i += 4) { f[j++] = d[i]; f[j++] = d[i + 1]; f[j++] = d[i + 2]; } return f;
 }
 const how = () => ({ detail: num('detail'), round: $('round').checked, behind: BEHIND[num('behind')][1] });
-const looker = (id) => (id === 'movie' ? cells({ from: [MOVIE.wide * 2, lines()], to: [MOVIE.wide, lines()], ...how() }) : maker(id, samples.map((s) => dyed(s.plain, id)), { ...how(), ink: INKS[num('ink')], rows: steady(), film: film() }));
+const looker = (id) => (id === 'movie' ? cells({ from: [MOVIE.wide * 2, lines()], to: [MOVIE.wide, lines()], ...how() }) : maker(id, raised(id).map((f) => dyed(f, id)), { ...how(), ink: INKS[num('ink')], rows: steady(), film: film() }));
+// The part of a frame with the clip in it, 0 to 1: zoomed out, it has black borders
+const filled = (id) => { const [x, y, a, b] = part(id), z = (v) => Math.max(0, Math.min(1, v)); return [z(-x / a), z(-y / b), z((video.videoWidth - x) / a), z((video.videoHeight - y) / b)]; };
+// The three moments for a look, with dark scenes lifted if that is asked for
+const raised = (id) => { const all = samples.map((s) => (id === 'movie' ? s.movie : s.plain)); return $('lift').checked ? liftEach(all, ...sizeOf(id), STRENGTH[id], filled(id)).frames : all; };
+const sizeOf = (id) => (id === 'movie' ? [MOVIE.wide * 2, lines()] : [WORK.wide, WORK.lines]);
 // The other looks keep the clip's colours, and can be tinted instead
 const inked = (id) => ['bold', 'edges', 'shaded', 'four-tone'].includes(id), dyed = (f, id) => (inked(id) ? f : tint(f, TINTS[num('tint')]));
 const plain = (id) => !['cells', 'blocks', 'movie'].includes(id) && !isFour(id), whole = (id) => id === 'movie' || id === 'blocks', steady = () => !film() && kind() === 'lines';
@@ -90,7 +96,7 @@ function note() {
   $('size').textContent = film() ? `One file of ${mega(Math.floor(n / pace() * MOVIE.fields) * MOVIE.field)}` : parts > 1 ? `${parts} cartridges of up to 512K` : `One cartridge of ${romSize(n * turns())}K`;
 }
 const romSize = (n) => { let k = 32; while (k < (n + 1) * 2) k *= 2; return k; };
-function looks() { for (const c of cards) samples.forEach((s, i) => { paint(c.views[i], looker(c.id)(dyed(c.id === 'movie' ? s.movie : s.plain, c.id)), c.id); }); }
+function looks() { for (const c of cards) raised(c.id).forEach((f, i) => { paint(c.views[i], looker(c.id)(dyed(f, c.id)), c.id); }); }
 const views = [...$('yours').querySelectorAll('canvas')];
 // The three moments as they are in the clip. A film in any look but Fine cells and Blocks loses 8 dots of 96 at each side
 async function thumbs() {
@@ -111,7 +117,7 @@ function refit() { if (!film() && look === 'movie') look = 'cells'; if (num('lon
 let soon = 0; const later = (f) => () => { clearTimeout(soon); soon = setTimeout(f, 180); };
 for (const id of ['one', 'several', 'film']) $(id).addEventListener('input', refit);
 for (const id of ['from', 'long', 'shape', 'zoom', 'across', 'down']) $(id).addEventListener('input', later(refresh));
-for (const id of ['detail', 'ink', 'tint', 'behind', 'round', 'flick', 'fine']) $(id).addEventListener('input', later(() => samples.length && looks()));
+for (const id of ['detail', 'ink', 'tint', 'behind', 'round', 'lift', 'flick', 'fine']) $(id).addEventListener('input', later(() => samples.length && looks()));
 $('behind').append(...BEHIND.map(([n], i) => new Option(n, i))); $('ink').append(...INKS.map(([n], i) => new Option(n, i))); $('tint').append(...TINTS.map(([n], i) => new Option(n, i))); $('sound').append(...TUNES.map((t, i) => new Option(`Piano: ${t.name}`, i)));
 
 async function open(file, sound = 'own') {
@@ -124,7 +130,7 @@ async function open(file, sound = 'own') {
     if (!Number.isFinite(video.duration)) await new Promise((yes, no) => { const t = setTimeout(() => no(new Error('')), 15000); video.ondurationchange = () => { if (Number.isFinite(video.duration)) { clearTimeout(t); yes(); } }; video.currentTime = 1e7; });
   } catch { return say(`This browser cannot open ${file.name}. MP4 and WebM files usually work, but not some old ones.`, true); }
   clip = { file, long: video.duration, name: file.name.replace(/\.[^.]*$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'film' };
-  $('from').max = Math.max(0, clip.long - 1); $('from').value = 0; $('zoom').value = 1; $('across').value = $('down').value = 0.5; $('detail').value = $('tint').value = $('behind').value = 0; $('round').checked = false;
+  $('from').max = Math.max(0, clip.long - 1); $('from').value = 0; $('zoom').value = 1; $('across').value = $('down').value = 0.5; $('detail').value = $('tint').value = $('behind').value = 0; $('round').checked = false; $('lift').checked = true;
   say(''); await refresh(); if (tooLong()) say('This clip is over 20 minutes or 600 MB, too big for this page to read its sound. The film will be silent unless you cut the clip down first, or choose a piano tune.');
 }
 $('file').onchange = () => open($('file').files[0]);
@@ -202,11 +208,17 @@ async function make() {
     say('Making the sound…'); await breathe();
     if (want === 'own') [wave, note = ''] = await ownSound(from, length, rate); else if (want !== 'none') wave = play(TUNES[want], length, rate);
     const levels = wave ? toLevels(wave) : new Uint8Array(length), pics = [], fields = [], began = performance.now(); wave = null; say('Making the pictures…');
+    // The lift looks ahead, so pictures come out of it a little later than they go in
+    const up = $('lift').checked ? lifting(...sizeOf(kept), every, STRENGTH[kept], { grey: liftEach(samples.map((s) => (kept === 'movie' ? s.movie : s.plain)), ...sizeOf(kept), 0, filled(kept)).grey, box: filled(kept) }) : { push: (f) => [f], end: () => [] };
+    let i = 0; const add = (f) => {
+      const pic = next(dyed(f, kept)), p = all && !whole(kept) ? spread(pic) : pic, shows = p.halves ?? [p]; cast.lines ??= shows[0].bits.length / MOVIE.wide;
+      if (all) for (let k = i * each; k < (i + 1) * each; k++) fields.push(movieField(shows[Math.floor(((k % each) * two) / each)], levels.subarray(k * MOVIE.samples), k)); if (!all || n < 400) pics.push(...shows); i++;
+    };
     for (let i = 0; i < n; i++) {
-      if (stop) throw 0; const pic = next(dyed(await frame(from + i / every + 0.001, kept), kept)), p = all && !whole(kept) ? spread(pic) : pic, shows = p.halves ?? [p]; cast.lines ??= shows[0].bits.length / MOVIE.wide;
-      if (all) for (let k = i * each; k < (i + 1) * each; k++) fields.push(movieField(shows[Math.floor(((k % each) * two) / each)], levels.subarray(k * MOVIE.samples), k)); if (!all || n < 400) pics.push(...shows);
+      if (stop) throw 0; up.push(await frame(from + i / every + 0.001, kept)).forEach(add);
       $('bar').value = i + 1; if (i % 5 === 0) { const s = (performance.now() - began) / 1000; $('count').textContent = `Picture ${i + 1} of ${n}${s > 3 ? `, ${left((s / (i + 1)) * (n - i - 1))}` : ''}`; await breathe(); }
     }
+    for (const f of up.end()) { if (stop) throw 0; add(f); await breathe(); }
     files = []; $('screen').hidden = all; $('theatre').hidden = !all; $('plays').hidden = all; $('plays-movie').hidden = !all;
     if (all) files.push({ name: `${clip.name}-${kept}.mvc`, blob: new Blob(fields, { type: 'application/octet-stream' }) });
     else for (let a = 0, k = 1; a < n * two; a += FULL, k++) {
