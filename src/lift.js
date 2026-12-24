@@ -11,7 +11,7 @@ const lum = (f, i) => f[i] * 0.299 + f[i + 1] * 0.587 + f[i + 2] * 0.114, clamp 
 export const LIFTED = 1;      // add one after any change here, and dropped films are made again with it
 export const SMALL = [48, 34], DARK = 48, NIGHT = 14;      // a middle light under DARK is a dark scene; at NIGHT or less it gets the whole lift
 // How strong for each look: 1 less this is the gamma at its strongest. Dots on black turn to speckle sooner than flat colours do
-export const STRENGTH = { bold: 0.42, blocks: 0.4, 'two-tone': 0.42, edges: 0.5, shaded: 0.28, 'four-tone': 0.42, 'four-own': 0.42, 'four-colours': 0.42, 'colour-cells': 0.28, 'fine-cells': 0.28, cells: 0.28, movie: 0.28 };   // the last two are what the page calls them
+export const STRENGTH = { bold: 0.42, blocks: 0.4, 'two-tone': 0.42, edges: 0.5, shaded: 0.28, 'four-tone': 0.42, 'four-own': 0.42, 'four-colours': 0.42, 'colour-cells': 0.28, 'fine-cells': 0.28, cells: 0.28, movie: 0.28, 'movie-four': 0.28 };   // the last three are what the page calls them
 
 // Small RGB frames of the whole film in, and for each: how dark its scene is, 0 to 1, and the scene's bright end.
 const [SW, SH] = SMALL, SN = SW * SH;

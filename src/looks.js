@@ -24,7 +24,7 @@ export const INKS = [['Green on black', 0, 204], ['Yellow on black', 0, 30], ['W
 
 // What shows between the dots of Colour cells and Fine cells: [name, the console's number]
 export const BEHIND = [['Black', 0], ['Dark grey', 4], ['Grey', 8], ['Beige', 250]];
-export const isFour = (id) => id.startsWith('four-');      // two pictures shown in turn: see tones.js
+export const isFour = (id) => id.startsWith('four-') || id === 'movie-four';      // two pictures shown in turn: see tones.js
 
 // For the looks that keep the clip's own colours: a black and white clip in one colour, light to dark, as old films
 // were often dyed. [name, the colour that white becomes]

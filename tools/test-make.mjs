@@ -47,7 +47,7 @@ async function make(name, size, file, how) {
   try {
     await c.choose(file); ok(await ready(c), t + 'the clip opens'); await how.before?.(c, t); await settle(c);
     const sums = await c.js(`[...document.querySelectorAll('#looks button')].map((b)=>[...b.querySelectorAll('canvas')].map((v)=>v.toDataURL().length+v.toDataURL().slice(-60)).join())`);
-    ok(new Set(sums).size === 10, t + 'the ten looks differ');
+    ok(new Set(sums).size === 11, t + 'the eleven looks differ');
     await c.js('document.getElementById("make").click()'); ok(await c.until('window.made && document.getElementById("done").hidden === false', 60000), t + 'it makes a cartridge');
     const made = await c.js('({pics:made.pics.map((p)=>({ink:[...p.ink],paper:[...(p.paper??[])],bits:[...p.bits].join("")})),levels:[...made.levels],kind:made.kind,hold:made.hold,behind:made.pics[0].behind,names:made.names,say:document.getElementById("result").textContent})');
     const all = made.names.length > 1; await c.js(`document.getElementById("${all ? 'all' : 'save'}").click()`); const pics = made.pics.map((p) => ({ ...p, behind: made.behind, bits: Uint8Array.from(p.bits, Number) })), levels = Uint8Array.from(made.levels), EACH = made.hold * 131;
@@ -82,7 +82,7 @@ async function movie(name, size, file, look, shape) {
     }
     ok(!wrong && lit > 1000, `${t}${made.name}, ${made.bits.length} pictures, every dot and sample is in the file (${wrong} wrong)`);
     const now = () => c.js('document.getElementById("stage").toDataURL()'), a = await now(); await c.wait(700); ok(a !== await now(), t + 'it plays on the page');
-    await beside(c, t, 'stage', 140 / (360 * (look === 'blocks' ? 1.473 : look !== 'movie' ? 1.218 : shape === 'wide' ? 1.473 : 0.736))); ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll with it');
+    await beside(c, t, 'stage', 140 / (360 * (look === 'blocks' ? 1.473 : !look.startsWith('movie') ? 1.218 : shape === 'wide' ? 1.473 : 0.736))); ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll with it');
     await c.js('document.getElementById("hold").click()'); await c.wait(300); const h = await now(); await c.wait(400); ok(h === await now(), t + 'Pause holds it');
     ok(await c.js('document.documentElement.scrollWidth <= innerWidth'), t + 'no sideways scroll'); ok(!c.errors.length, t + 'no errors ' + c.errors.join(' ')); return made;
   } finally { await c.close(); }
@@ -124,6 +124,7 @@ try {
     await all([
       ...[['four-own', 'aac'], ['four-colours', 'aac']].map(([id]) => make(`desk, MP4, ${id}`, DESK, clip(`${id}.mp4`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), { before: async (c, t) => { await c.js(`document.querySelector("#looks [data-id=${id}]").click()`); ok(await c.js('document.getElementById("ways").hidden && !document.getElementById("four").hidden'), t + 'says that it flickers more'); await set(c, 'long', '2'); await settle(c); }, after(m, pics, t) { ok(m.hold === 2 && m.kind === 'wide' && m.names[0] === `${id}-${id}.bin`, t + 'two pictures in turn'); } })),
       make('desk, MP4, four-tone set', DESK, ball(20, 'turns.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), { before: async (c) => { await set(c, 'several'); await settle(c); await set(c, 'long', '30'); await c.js('document.querySelector("#looks [data-id=four-tone]").click()'); await settle(c); }, after(m, _, t) { ok(m.names.length === 3, t + 'three parts for 20 seconds'); } }),
+      movie('desk, MovieCart, four tones', DESK, clip('finefour.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac'), 'movie-four'),
       movie('desk, whole film, four-own', DESK, clip('ownfilm.mp4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-an'), 'four-own'),
     ]);
   }

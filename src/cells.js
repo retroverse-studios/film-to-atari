@@ -7,7 +7,7 @@ import { PALETTE } from '../../picture-cart/src/core/palette.js';
 
 export const lum = (r, g, b) => r * 0.299 + g * 0.587 + b * 0.114;
 export const GREY = PALETTE.map((c) => lum(...c));
-const LIGHT = Float32Array.from({ length: 256 }, (_, i) => (i <= 10 ? i / 3295 : ((i / 255 + 0.055) / 1.055) ** 2.4));   // dots blend by the light they give off
+export const LIGHT = Float32Array.from({ length: 256 }, (_, i) => (i <= 10 ? i / 3295 : ((i / 255 + 0.055) / 1.055) ** 2.4));   // dots blend by the light they give off
 export const cap = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
 const near = new Int16Array(32768).fill(-1);
 // The console's colour closest to this one. A grey stays grey, as it would often turn olive. 0 to 127

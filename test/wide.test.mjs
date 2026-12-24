@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { play } from '../../picture-cart/tools/emulator.mjs';
 import { buildWideFilm, buildLinesFilm, buildCellsFilm, CELLS, WIDE, LOT } from '../src/film.js';
 import { movieField, readField, spread } from '../src/moviecart.js';
-import { blend, fourColours, fourTone, ownTones } from '../src/tones.js';
+import { blend, fineTones, fourColours, fourTone, ownTones } from '../src/tones.js';
 import { cells, GREY, sharedCells } from '../src/cells.js';
 import { watchWide } from './watch.mjs';
 
@@ -51,4 +51,13 @@ test('four-tone, black on cream: light stays light', () => { const { halves: [a,
 test('another colour behind: the average light of a grey slope still climbs, in light and dark dots', () => {
   for (const make of [cells, sharedCells]) { const p = make({ ...SIZE, behind: 8 })(slope([0, 0, 0], [250, 250, 250])), per = p.ink.length / (make === cells ? 116 : 58), light = [0, 1, 2, 3].map((q) => { let s = 0; for (let y = 8; y < 108; y++) for (let x = q * 24; x < q * 24 + 24; x++) s += GREY[(p.bits[y * 96 + x] ? p.ink[(make === cells ? y : y >> 1) * per + (make === cells ? x >> 3 : (x >> 3) & 3)] : 8) >> 1]; return s; });
     assert.equal(p.behind, 8); assert.ok(light.every((v, i) => !i || v > light[i - 1]), light.join()); }
+});
+test('fine cells, four tones: a slope is smoother than with two, and both pictures fit a MovieCart file', () => {
+  const size = { from: [160, 96], to: [80, 96] }, f = new Uint8Array(160 * 96 * 3); for (let i = 0; i < 160 * 96; i++) f.fill(((i % 160) * 250) / 159, i * 3, i * 3 + 3);
+  const lin = (v) => (v / 255) ** 2.2, { halves: [a, b] } = fineTones(size)(f), p = cells(size)(f), ink = (q, i) => (q.bits[i] ? q.ink[Math.floor(i / 80) * 10 + ((i % 80) >> 3)] : 0);
+  const four = Array.from({ length: 80 * 96 }, (_, i) => lin(blend(0, ink(a, i), ink(b, i), true)[0])), two = Array.from({ length: 80 * 96 }, (_, i) => lin(blend(0, ink(p, i), ink(p, i), true)[0]));
+  // How uneven each column of 8 dots is, for how bright it is
+  const rough = (v) => { let r = 0; for (let k = 1; k < 9; k++) { const c = v.filter((_, i) => (i % 80) >> 3 === k), m = c.reduce((s, q) => s + q) / c.length; r += Math.sqrt(c.reduce((s, q) => s + (q - m) ** 2, 0) / c.length) / m; } return r; }, means = (v) => Array.from({ length: 10 }, (_, k) => v.reduce((s, q, i) => s + ((i % 80) >> 3 === k ? q : 0), 0));
+  assert.ok(rough(four) < rough(two) * 0.75, `${rough(four)} against ${rough(two)}`); assert.ok(means(four).every((v, i, l) => !i || v > l[i - 1]), 'it climbs');
+  const sound = new Uint8Array(262); [a, b].forEach((q, k) => { const [e, o] = [0, 1].map((n) => readField(movieField(q, sound, k * 2 + n)).dots); for (let i = 0; i < 80 * 96; i++) assert.equal(e[i + 48 * 80] || o[i + 48 * 80], ink(q, i)); });
 });

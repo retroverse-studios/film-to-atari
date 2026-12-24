@@ -8,7 +8,7 @@
 // Three looks: four shades of one colour, four tones in the clip's own colours, and four colours for the whole
 // picture. Each gives { halves: [picture, picture] }, two of the pictures buildWideFilm() takes, for 2 TV frames each.
 import { PALETTE } from '../../picture-cart/src/core/palette.js';
-import { lum, cap, pick, still, blur, shrink, range, GREY } from './cells.js';
+import { lum, cap, pick, still, blur, shrink, range, GREY, LIGHT } from './cells.js';
 
 const LIN = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, GLOW = PALETTE.map((c) => c.map(LIN));
 const out = (x) => Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055));
@@ -73,5 +73,31 @@ export function fourColours({ from: [W, H], to: [w, h], detail = 0, round = fals
     const { order, x, y, z } = kept, rest = order.slice(1), stands = []; stands[order[0]] = 0; stands[rest[x]] = 2; stands[rest[y]] = 1; stands[rest[z]] = 3;
     const t = new Uint8Array(n), sharp = 0.5 + detail * 0.25; for (let i = 0; i < n; i++) t[i] = stands[closest([0, 1, 2].map((c) => soft[c][i] + (s[c][i] - soft[c][i]) * (0.6 + sharp)), mid)[0]];
     return halves(t, { paper: Array(R).fill(kept.paper), a: Array(R).fill(kept.a), b: Array(R).fill(kept.b) }, w, h);
+  };
+}
+// Fine cells with four tones, for a MovieCart file only: every 8 dots of every line have two colours of their own, a
+// bright one and one with half its light. The dots between two tones are shared out as in cells(). The two pictures
+// change places from cell to cell, like a chessboard. Gives { halves } of { ink: w / 8 for each line, bits: w x h }
+export function fineTones({ from: [W, H], to: [w, h], detail = 0, round = false, behind = 0 }) {
+  const calm = still(round), n = w / 8, grey = GREY[behind >> 1], base = LIGHT[grey | 0], full = behind ? 1 : 0.75;      // on black, both inks together give three quarters of the light of one ink lit twice
+  return (f) => {
+    const s = shrink(calm(f), W, H, w, h), g = s[3], soft = blur(g, w, h, 1), [lo, hi] = range(g, 0.005, 0.995), gain = Math.min(2.2, 245 / Math.max(30, hi - lo)), down = lo * 0.9;
+    const two = [0, 1].map(() => ({ ink: new Uint8Array(n * h), bits: new Uint8Array(w * h), ...(behind ? { behind } : {}) })), light = new Float32Array(w); let err = new Float32Array(w + 2), next = new Float32Array(w + 2);
+    for (let y = 0; y < h; y++) {
+      const o = y * w, way = y & 1 ? -1 : 1, steps = []; let carry = 0; next.fill(0);
+      for (let x = 0; x < w; x++) light[x] = cap((g[o + x] + (g[o + x] - soft[o + x]) * (1.1 + detail * 0.5) - down) * gain);
+      for (let k = 0; k < n; k++) {
+        const c = [0, 0, 0]; let top = 40, low = 255; for (let x = k * 8; x < k * 8 + 8; x++) { top = Math.max(top, light[x]); low = Math.min(low, light[x]); for (let q = 0; q < 3; q++) c[q] += s[q][o + x] / 8; }
+        const to = behind && grey - low > top - grey ? low : Math.min(240, top), half = 255 * ((LIGHT[to | 0] + base) / 2) ** (1 / 2.2), inks = [to, half].map((v) => pick(...c.map((q) => (q * v) / Math.max(8, lum(...c)))) * 2), at = (y + k) & 1, [a, b] = inks.map((i) => LIGHT[GREY[i >> 1] | 0]);
+        two[at].ink[y * n + k] = inks[0]; two[1 - at].ink[y * n + k] = inks[1]; steps.push([base, (base + b) / 2, (a + base) / 2, (a + b) / 2]);
+      }
+      for (let i = 0, x = way > 0 ? 0 : w - 1; i < w; i++, x += way) {
+        const k = x >> 3, v = LIGHT[light[x] | 0] * full + err[x + 1] + carry; let t = 0; for (let q = 1; q < 4; q++) if (Math.abs(v - steps[k][q]) < Math.abs(v - steps[k][t])) t = q;
+        const at = (y + k) & 1, e = Math.max(-0.35, Math.min(0.35, v - steps[k][t])) * 0.9; two[at].bits[o + x] = t >> 1; two[1 - at].bits[o + x] = t & 1;
+        carry = (e * 7) / 16; next[x + 1 - way] += (e * 3) / 16; next[x + 1] += (e * 5) / 16; next[x + 1 + way] += e / 16;
+      }
+      [err, next] = [next, err];
+    }
+    return { halves: two };
   };
 }

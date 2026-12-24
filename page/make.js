@@ -4,7 +4,7 @@ import { CELLS, buildLinesFilm, buildCellsFilm, buildSoundFilm, buildWideFilm, L
 import { seen } from '../src/steady.js';
 import { WORK } from '../src/prepare.js';
 import { BEHIND, INKS, isFour, LOOKS, maker, TINTS, tint } from '../src/looks.js';
-import { blend } from '../src/tones.js';
+import { blend, fineTones } from '../src/tones.js';
 import { cells } from '../src/cells.js';
 import { lifting, liftEach, STRENGTH } from '../src/lift.js';
 import { dots, theatre } from './theatre.js';
@@ -20,10 +20,10 @@ const $ = (id) => document.getElementById(id), HOLD = 4, SPEED = RATE / LOT / HO
 const video = document.createElement('video'); video.muted = true; video.playsInline = true; video.preload = 'auto';
 const work = Object.assign(document.createElement('canvas'), { width: WORK.wide, height: WORK.lines }), pen = work.getContext('2d', { willReadFrequently: true });
 // What to make: 'one' cartridge, a 'set' of them, or the whole 'film' as a MovieCart file. Any look goes
-// into any of them, but for Fine cells, which is only for a film. That one has 30 pictures a second
-// and two shapes, in lines out of 192. 1.767: how wide a dot is for its height
+// into any of them, but for the two kinds of Fine cells, which are only for a film. They have 30 pictures a second, or 15 with
+// four tones, and two shapes, in lines out of 192. 1.767: how wide a dot is for its height
 const out = () => document.querySelector('[name=out]:checked').value, film = () => out() === 'film', MOSTLY = { one: 17, set: 300, film: 600 }, FULL = MOST - 1;
-const SHAPES = { wide: 96, tall: 192 }, lines = () => SHAPES[$('shape').value], movieShape = () => (MOVIE.wide * 1.767) / lines(), shape = (id = look) => (id === 'movie' ? movieShape() : SHAPE), pace = () => (look === 'movie' ? MOVIE.fields / 2 : film() ? MOVIE.fields / 4 : SPEED);
+const SHAPES = { wide: 96, tall: 192 }, lines = () => SHAPES[$('shape').value], movieShape = () => (MOVIE.wide * 1.767) / lines(), fine = (id) => id === 'movie' || id === 'movie-four', shape = (id = look) => (fine(id) ? movieShape() : SHAPE), pace = () => (look === 'movie' ? MOVIE.fields / 2 : film() ? MOVIE.fields / 4 : SPEED);
 const TUNES = FILMS.filter((f) => f.tune).map((f) => f.tune);
 let clip = null, look = 'bold', samples = [], turn = 0, busy = false, stop = false, tv = null, show = null, going = false, address = null;
 
@@ -53,38 +53,38 @@ async function frame(t, id) {
   await go(t); draw(pen, wide, tall, id); const d = pen.getImageData(0, 0, wide, tall).data, f = new Uint8Array(wide * tall * 3); for (let i = 0, j = 0; j < f.length; i += 4) { f[j++] = d[i]; f[j++] = d[i + 1]; f[j++] = d[i + 2]; } return f;
 }
 const how = () => ({ detail: num('detail'), round: $('round').checked, behind: BEHIND[num('behind')][1] });
-const looker = (id) => (id === 'movie' ? cells({ from: [MOVIE.wide * 2, lines()], to: [MOVIE.wide, lines()], ...how() }) : maker(id, raised(id).map((f) => dyed(f, id)), { ...how(), ink: INKS[num('ink')], rows: steady(), film: film() }));
+const looker = (id) => (fine(id) ? (id === 'movie' ? cells : fineTones)({ from: [MOVIE.wide * 2, lines()], to: [MOVIE.wide, lines()], ...how() }) : maker(id, raised(id).map((f) => dyed(f, id)), { ...how(), ink: INKS[num('ink')], rows: steady(), film: film() }));
 // The part of a frame with the clip in it, 0 to 1: zoomed out, it has black borders
 const filled = (id) => { const [x, y, a, b] = part(id), z = (v) => Math.max(0, Math.min(1, v)); return [z(-x / a), z(-y / b), z((video.videoWidth - x) / a), z((video.videoHeight - y) / b)]; };
 // The three moments for a look, with dark scenes lifted if that is asked for
-const raised = (id) => { const all = samples.map((s) => (id === 'movie' ? s.movie : s.plain)); return $('lift').checked ? liftEach(all, ...sizeOf(id), STRENGTH[id], filled(id)).frames : all; };
-const sizeOf = (id) => (id === 'movie' ? [MOVIE.wide * 2, lines()] : [WORK.wide, WORK.lines]);
+const raised = (id) => { const all = samples.map((s) => (fine(id) ? s.movie : s.plain)); return $('lift').checked ? liftEach(all, ...sizeOf(id), STRENGTH[id], filled(id)).frames : all; };
+const sizeOf = (id) => (fine(id) ? [MOVIE.wide * 2, lines()] : [WORK.wide, WORK.lines]);
 // The other looks keep the clip's colours, and can be tinted instead
 const inked = (id) => ['bold', 'edges', 'shaded', 'four-tone'].includes(id), dyed = (f, id) => (inked(id) ? f : tint(f, TINTS[num('tint')]));
-const plain = (id) => !['cells', 'blocks', 'movie'].includes(id) && !isFour(id), whole = (id) => id === 'movie' || id === 'blocks', steady = () => !film() && kind() === 'lines';
+const plain = (id) => !['cells', 'blocks', 'movie'].includes(id) && !isFour(id), whole = (id) => fine(id) || id === 'blocks', steady = () => !film() && kind() === 'lines';
 const kind = () => document.querySelector('[name=kind]:checked').value;
 // Half of the cells are lit in each TV frame
 function paint(canvas, pic, id) {
   const w = WIDE.wide;
   if (pic.halves) {
-    const dark = film(), [a, b] = (dark ? spread(pic) : pic).halves, W = dark ? MOVIE.wide : w, per = dark ? MOVIE.cells : 0, one = (p, x, y) => (p.bits[y * W + x] ? p.ink[per ? y * per + (x >> 3) : y >> 1] : p.paper[per ? y : y >> 1]);
-    dots(canvas, W, WIDE.lines, (x, y) => blend(a.paper[per ? y : y >> 1], one(a, x, y), one(b, x, y), dark));
+    const dark = film() || fine(id), [a, b] = (dark && !fine(id) ? spread(pic) : pic).halves, W = dark ? MOVIE.wide : w, per = dark ? MOVIE.cells : 0, one = (p, x, y) => (p.bits[y * W + x] ? p.ink[per ? y * per + (x >> 3) : y >> 1] : p.paper?.[per ? y : y >> 1] ?? p.behind ?? 0);
+    dots(canvas, W, a.bits.length / W, (x, y) => blend(a.paper?.[per ? y : y >> 1] ?? 0, one(a, x, y), one(b, x, y), dark));
   } else if (film() || id === 'movie') { const p = whole(id) ? pic : spread(pic), h = p.bits.length / MOVIE.wide; dots(canvas, MOVIE.wide, h, (x, y) => seen(0, p.bits[y * MOVIE.wide + x] ? p.ink[y * MOVIE.cells + (x >> 3)] : (p.paper?.[y] ?? p.behind ?? 0))); }
   else if (id === 'blocks') dots(canvas, 40, 192, (x, y) => PALETTE[(pic.bits[y * 40 + x] ? pic.ink[y] : pic.paper[y]) >> 1]);
   else if (id === 'cells') dots(canvas, w, WIDE.lines, (x, y) => { const back = y < CELLS.blank || y >= WIDE.lines - CELLS.blank ? 0 : pic.behind ?? 0; return seen(back, pic.bits[y * w + x] ? pic.ink[(y >> 1) * 4 + ((x >> 3) & 3)] : back); });
   else dots(canvas, w, WIDE.lines, (x, y) => { const r = y >> 1, on = pic.bits[y * w + x]; return steady() ? PALETTE[(on && ((x >> 3) & 1) === (y & 1) ? pic.ink[r] : pic.paper[r]) >> 1] : seen(pic.paper[r], on ? pic.ink[r] : pic.paper[r]); });
-  const s = id === 'movie' ? movieShape() : film() && id !== 'blocks' ? SHAPE / 1.2 : SHAPE; canvas.style.aspectRatio = s; canvas.style.width = `${100 * Math.min(1, s / SHAPE)}%`;
+  const s = fine(id) ? movieShape() : film() && id !== 'blocks' ? SHAPE / 1.2 : SHAPE; canvas.style.aspectRatio = s; canvas.style.width = `${100 * Math.min(1, s / SHAPE)}%`;
 }
 // Three moments of the clip in each look
-const cards = [...LOOKS, { id: 'movie', name: 'Fine cells', about: 'The most colour and detail, inspired by MovieCart. Whole film only' }].map((l) => {
+const cards = [...LOOKS, { id: 'movie', name: 'Fine cells', about: 'The most colour and detail, inspired by MovieCart. Whole film only' }, { id: 'movie-four', name: 'Fine cells, four tones', about: 'Smoother, but flickers more. Whole film only' }].map((l) => {
   const b = document.createElement('button'), name = document.createElement('strong'), about = document.createElement('span'), row = document.createElement('span'); row.className = 'row';
   const views = [0, 1, 2].map(() => Object.assign(document.createElement('canvas'), { width: WIDE.wide, height: WIDE.lines })); row.append(...views);
   b.type = 'button'; b.dataset.id = l.id; name.textContent = l.name; about.textContent = l.about; b.append(row, name, about);
-  b.onclick = () => { look = l.id; if (look === 'movie' && !film()) { $('film').checked = true; refit(); } else { marks(); note(); thumbs(); } }; return { ...l, b, views };
+  b.onclick = () => { look = l.id; if (fine(look) && !film()) { $('film').checked = true; refit(); } else { marks(); note(); thumbs(); } }; return { ...l, b, views };
 });
 $('looks').append(...cards.map((c) => c.b));
 function marks() {
-  for (const c of cards) c.b.setAttribute('aria-pressed', c.id === look); $('inks').hidden = !inked(look); $('tints').hidden = inked(look); $('shapes').hidden = look !== 'movie'; $('behinds').hidden = !['cells', 'movie'].includes(look); $('four').hidden = !isFour(look);
+  for (const c of cards) c.b.setAttribute('aria-pressed', c.id === look); $('inks').hidden = !inked(look); $('tints').hidden = inked(look); $('shapes').hidden = !fine(look); $('behinds').hidden = look !== 'cells' && !fine(look); $('four').hidden = !isFour(look) || fine(look); $('finefour').hidden = look !== 'movie-four';
   $('ways').hidden = $('onscreen').hidden = film() || !plain(look); $('dark').hidden = film() || look !== 'cells'; $('big').hidden = film() || look !== 'blocks';
   for (const o of $('long').options) o.disabled = o.hidden = o.value > MOSTLY[out()];
   $('make').textContent = film() ? 'Make the film' : out() === 'set' ? 'Make the cartridges' : 'Make the cartridge';
@@ -113,7 +113,7 @@ async function refresh() {
 }
 // Something else is to be made: a look or a length that it cannot have gives way
 let was = 'one';
-function refit() { if (!film() && look === 'movie') look = 'cells'; if (num('long') > MOSTLY[out()] || (was === 'one' && num('long') === 17)) $('long').value = { one: 17, set: 60, film: 60 }[out()]; was = out(); marks(); refresh(); }
+function refit() { if (!film() && fine(look)) look = 'cells'; if (num('long') > MOSTLY[out()] || (was === 'one' && num('long') === 17)) $('long').value = { one: 17, set: 60, film: 60 }[out()]; was = out(); marks(); refresh(); }
 let soon = 0; const later = (f) => () => { clearTimeout(soon); soon = setTimeout(f, 180); };
 for (const id of ['one', 'several', 'film']) $(id).addEventListener('input', refit);
 for (const id of ['from', 'long', 'shape', 'zoom', 'across', 'down']) $(id).addEventListener('input', later(refresh));
@@ -209,7 +209,7 @@ async function make() {
     if (want === 'own') [wave, note = ''] = await ownSound(from, length, rate); else if (want !== 'none') wave = play(TUNES[want], length, rate);
     const levels = wave ? toLevels(wave) : new Uint8Array(length), pics = [], fields = [], began = performance.now(); wave = null; say('Making the pictures…');
     // The lift looks ahead, so pictures come out of it a little later than they go in
-    const up = $('lift').checked ? lifting(...sizeOf(kept), every, STRENGTH[kept], { grey: liftEach(samples.map((s) => (kept === 'movie' ? s.movie : s.plain)), ...sizeOf(kept), 0, filled(kept)).grey, box: filled(kept) }) : { push: (f) => [f], end: () => [] };
+    const up = $('lift').checked ? lifting(...sizeOf(kept), every, STRENGTH[kept], { grey: liftEach(samples.map((s) => (fine(kept) ? s.movie : s.plain)), ...sizeOf(kept), 0, filled(kept)).grey, box: filled(kept) }) : { push: (f) => [f], end: () => [] };
     let i = 0; const add = (f) => {
       const pic = next(dyed(f, kept)), p = all && !whole(kept) ? spread(pic) : pic, shows = p.halves ?? [p]; cast.lines ??= shows[0].bits.length / MOVIE.wide;
       if (all) for (let k = i * each; k < (i + 1) * each; k++) fields.push(movieField(shows[Math.floor(((k % each) * two) / each)], levels.subarray(k * MOVIE.samples), k)); if (!all || n < 400) pics.push(...shows); i++;
