@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Film on a 2600, compared · Film to Atari</title>
-<meta name="description" content="There are several ways to show a film on an Atari 2600, and this project uses most of them. This page says how they are alike, how they differ, and what each one costs.">
+<meta name="description" content="There are several ways to show a film on an Atari 2600, and this project uses most of them. This page says how they are alike, how they differ, and what each one costs. New to all this? Start with…">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,7 +13,19 @@
 <div class="ground" aria-hidden="true"></div>
 <main class="in doc"><h1>Film on a 2600, compared</h1>
 <article>
-<p>There are several ways to show a film on an Atari 2600, and this project uses most of them. This page says how they are alike, how they differ, and what each one costs.</p>
+<p>There are several ways to show a film on an Atari 2600, and this project uses most of them. This page says how they are alike, how they differ, and what each one costs. New to all this? Start with <a href="#questions-a-newcomer-asks">the questions a newcomer asks</a>.</p>
+<h2 id="questions-a-newcomer-asks">Questions a newcomer asks</h2>
+<p><strong>What are ROM and RAM?</strong> ROM is the cartridge. It is like a printed book: the console can read it and not write in it. The pictures, the sound and the program that plays them are there. RAM is the console's scratchpad, for things like a score. It has 128 bytes, less than a tenth of one of our pictures. So a film is read straight from ROM, and never goes into RAM.</p>
+<p><strong>Why does a cartridge last only 17 seconds?</strong> A picture and its sound take 2K, and we show 15 a second. That is 30K a second, and the biggest cartridge we can make is 512K. The looks with four tones or four colours need two pictures at a time, so they last 8 seconds.</p>
+<p><strong>Is 512K not a lot?</strong> For a game it is. A plain 2600 cartridge is 4K, as the console cannot see more than that at once. Bigger ones use bank switching: the program swaps another piece of the ROM into view when it is wanted. The pieces do not have to follow one another. Ours use a kind called 3E, and 512K is the most it can hold.</p>
+<p><strong>What is a MovieCart file?</strong> A film in the layout that Lodef Mode's MovieCart reads. Its name ends in <code>.mvc</code>. It has pictures and sound but no program, as an MP3 has music but no player. The player is in the MovieCart, or in Stella. A second takes about 240K, so 512K would last two seconds, and ten minutes takes about 150 MB.</p>
+<p><strong>Do you use MovieCart's code?</strong> No. Our own program writes the files, and follows his layout so that they play. When you watch one, it is his cartridge, or Stella, that plays it.</p>
+<p><strong>Do I need a MovieCart?</strong> In an emulator, no. Stella plays both kinds of file. On a real console, it depends on what you want to watch:</p>
+<ul>
+<li><strong>A few seconds:</strong> a flash cartridge will do, if it takes 3E files of that size. Many do not take 512K, and some stop at 32K, which is about one second. Check yours first.</li>
+<li><strong>A whole film, or our best picture:</strong> you need a MovieCart. An ordinary cartridge fails here twice over. It has no room: ten minutes at our 30K a second would be about 18 MB, some 35 times the biggest cartridge. And it is too slow: the 6507 has to look up every number itself, about ten for each line, and Fine cells needs more than that. A MovieCart has a memory card for the room, and a processor of its own that hands the 6507 each number ready to use.</li>
+</ul>
+<p>The console itself is not changed in either case. Its own TIA draws every line.</p>
 <h2 id="the-machine">The machine</h2>
 <p>The console has two chips that matter here.</p>
 <ul>
@@ -217,7 +229,7 @@
 <p>A clip with no sound gives a silent film. So does one over 20 minutes or 600 MB, which is too big for the page to read its sound. The page says so, and a piano tune still works. The code is in <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/clip-sound.js"><code>src/clip-sound.js</code></a>, <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/sound.js"><code>src/sound.js</code></a> and <a href="https://github.com/retroverse-studios/film-to-atari/blob/main/src/piano.js"><code>src/piano.js</code></a>.</p>
 <h2 id="why-moviecart-looks-better">Why MovieCart looks better</h2>
 <p>MovieCart, by Lodef Mode, has a processor and a memory card in the cartridge. It writes each number straight into the program the 6507 is running, just before it is needed. The 6507 no longer has to look anything up, which saves 2 ticks on every number. On one line it hands over 12 numbers, which is more than the 6507 could fetch alone.</p>
-<p>The card also has room for them. MovieCart uses about 150K a second. That would fill our biggest cartridge in about three and a half seconds.</p>
+<p>The card also has room for them. MovieCart uses about 150K a second, and the file takes 240K, as part of it is empty. Even the 150K would fill our biggest cartridge in about three and a half seconds.</p>
 <h2 id="where-colour-cells-came-from">Where colour cells came from</h2>
 <p>MovieCart inspired it. A colour for every 8 dots is Lodef Mode's idea, and this is a smaller version that an ordinary cartridge can manage, with fewer lines so that it needs less data. The program is our own. We first called it Mini MovieCart, and changed the name because it is not a MovieCart product.</p>
 <p>The 6507 has no time to fetch a dot pattern and a colour for all 12 blocks on every line. It can draw 6 blocks on a line, and the other 6 in the next TV frame. So blocks share. The TIA's two sprites have a colour each, and a sprite shows three blocks on a line. Two sprites and two TV frames make four colours. Blocks 1, 5 and 9 share the first, blocks 2, 6 and 10 the next, and so on. The colours change on every second line.</p>

@@ -59,12 +59,24 @@
   <p><a href="compare.html">The ways compared</a>: blocks, sharp, steady, Colour cells and Fine cells side by side, and why they differ.</p>
   <p>On a television these films fill the middle of the screen, about 60% of its width. They are shown larger here.</p>
   <p>On every second line there is just enough time left to set the volume once. Do that 7,850 times a second and it is a recording. <i>Duck and Cover</i> and <i>Big Buck Bunny</i> have their own sound. The other films, all but the horse, have a piano that we made, and it plays as a recording too. <a href="compare.html#the-sound">More about the sound</a>.</p>
-  <p>A picture and its sound take 2K. The biggest cartridge of this kind holds 512K, which is 17 seconds.</p>
+</div></section>
+
+<section id="idea"><div class="in">
+  <h2>The idea</h2>
+  <p>Imagine it is 1977. You have an Atari and a television, and the television shows only what the Atari sends it. What would a film look like? These pages are a try at an answer. The picture keeps to what the console can really draw: its colours, its dots and its speed. The cartridges are the part we stretch. Nobody had one this big in 1977, and a MovieCart is a modern invention.</p>
+</div></section>
+
+<section id="files"><div class="in">
+  <h2>Two kinds of file</h2>
+  <p><b>A cartridge (.bin), for a short clip.</b> It holds the pictures, the sound and our program that plays them. What limits it is the room on the cartridge, called ROM. A picture and its sound take 2K, and the console can see only 4K of a cartridge at once, which is one picture and the program. Bigger cartridges use bank switching: the program swaps the next 2K into view when it is wanted. Ours go up to 512K that way, the most this kind can hold, which is 17 seconds. The looks with four tones or four colours need two pictures at a time, and last 8. The console's own memory for work in progress, called RAM, is only 128 bytes. The pictures never go there: they are read straight from the cartridge.</p>
+  <p><b>A MovieCart file (.mvc), for a whole film.</b> MovieCart is a real cartridge by Lodef Mode, with a memory card and a small processor of its own. Its file is only pictures and sound, as an MP3 is only music. The program that plays it is in the MovieCart, or in Stella. A second takes about 240K, so ten minutes is about 150 MB, far too big for an ordinary cartridge.</p>
+  <p>Our page writes both kinds with programs of our own. For the second we follow the way MovieCart lays out its files, so that they play there, and use none of its code.</p>
+  <p><b>On a real console</b>, a flash cartridge is enough for a few seconds. For a whole film, or for Fine cells, you need a MovieCart: an ordinary cartridge has neither the room nor the speed. <a href="compare.html#questions-a-newcomer-asks">Why, and other questions a newcomer asks</a>.</p>
 </div></section>
 
 <section id="play"><div class="in">
   <h2>Playing the file</h2>
-  <p>Open a saved file in <a href="https://stella-emu.github.io/">Stella</a>, the free Atari 2600 emulator. The film starts by itself. For a real console you need a flash cartridge that takes 3E files, and one with room: the sharp films are 256K or 512K.</p>
+  <p>Open a saved file of either kind in <a href="https://stella-emu.github.io/">Stella</a>, the free Atari 2600 emulator. The film starts by itself. On a real console, a <code>.mvc</code> file needs a MovieCart. For a <code>.bin</code> you need a flash cartridge that takes 3E files of that size. The sharp films are 256K or 512K, and many flash cartridges stop well below that, so check yours.</p>
 </div></section>
 
 <section id="before"><div class="in">

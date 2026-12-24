@@ -83,7 +83,18 @@ The steady kind puts half of the columns on one line and the rest on the line be
 
 A MovieCart shows five cells of 8 dots on a line, each with a colour of its own, because the processor in the cartridge hands the console its numbers ready to use. Here the console has to look each one up. Colour cells shares its colours to save time. Each of the two sprites has a colour and shows three cells, and the next TV frame has two more colours for the other six. So a line has four colours over black, and a dot is lit half of the time, as in the sharp kind.
 
-The biggest cartridge of this kind, 512K, holds 17 seconds at 15 pictures a second.
+The biggest cartridge of this kind, 512K, holds 17 seconds at 15 pictures a second. The limit is the cartridge's ROM. The console's 128 bytes of RAM never hold a picture.
+
+There are two kinds of file:
+
+| | Cartridge, `.bin` | MovieCart file, `.mvc` |
+| --- | --- | --- |
+| What is in it | Pictures, sound, and our program that plays them | Pictures and sound only |
+| What plays it | The console's own processor, with our program | A program in the MovieCart, or in Stella |
+| Longest | 17 seconds, in 512K | A whole film. Ten minutes is about 150 MB |
+| Real console | A flash cartridge that takes 3E files | A [MovieCart](https://github.com/lodefmode/moviecart), by Lodef Mode |
+
+We write both with programs of our own. The second follows the layout of MovieCart's files and uses none of its code.
 
 ## Credits
 

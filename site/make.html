@@ -29,9 +29,9 @@
     <legend class="away">The film</legend>
     <h2>What to make</h2>
     <div class="ways">
-      <label><input type="radio" name="out" id="one" value="one" checked><span><strong>One cartridge</strong> Up to 17 seconds. No extra chip.</span></label>
+      <label><input type="radio" name="out" id="one" value="one" checked><span><strong>One cartridge</strong> Up to 17 seconds, in a file of up to 512K. No extra chip.</span></label>
       <label><input type="radio" name="out" id="several" value="set"><span><strong>A set of cartridges</strong> Up to 5 minutes, 17 seconds on each.</span></label>
-      <label><input type="radio" name="out" id="film" value="film"><span><strong>The whole film</strong> Up to 10 minutes in one MovieCart file. It plays in Stella, or on a <a href="https://github.com/lodefmode/moviecart">MovieCart</a>, a cartridge by Lodef Mode with its own processor.</span></label>
+      <label><input type="radio" name="out" id="film" value="film"><span><strong>The whole film</strong> Up to 10 minutes in one MovieCart file (.mvc), which is too big for an ordinary cartridge. It plays in Stella, or on a <a href="https://github.com/lodefmode/moviecart">MovieCart</a>, a cartridge by Lodef Mode with a memory card and its own processor. <a href="index.html#files" target="_blank" rel="noopener">The two kinds of file</a> (opens a new tab).</span></label>
     </div>
     <h2>Which part</h2>
     <div class="row wide" id="yours"><canvas width="380" height="260" role="img" aria-label="Near the start"></canvas><canvas width="380" height="260" role="img" aria-label="In the middle"></canvas><canvas width="380" height="260" role="img" aria-label="Near the end"></canvas></div>
@@ -80,7 +80,7 @@
     <div class="do"><button type="button" id="hold">Pause</button><button type="button" id="mute" aria-pressed="true">Sound: on</button><button type="button" id="beside">Show the clip beside it</button><a class="btn" id="save" href="#">Save</a><button type="button" id="all" hidden>Save all</button></div>
     <p id="result"></p>
     <p id="plays-movie" hidden>This page draws the film from the file. To see it on a console, open the file in <a href="https://stella-emu.github.io/">Stella</a>, or copy it to a MovieCart. An ordinary cartridge cannot hold it. If you share it, use a clip that is yours or out of copyright.</p>
-    <p id="plays">Open the file in <a href="https://stella-emu.github.io/">Stella</a>, or put it on a flash cartridge that takes 3E files of that size. If you share it, use a clip that is yours or out of copyright.</p>
+    <p id="plays">Open the file in <a href="https://stella-emu.github.io/">Stella</a>, or put it on a flash cartridge that takes 3E files of that size. Many stop well below 512K. If you share it, use a clip that is yours or out of copyright.</p>
   </div>
 </main>
 <footer><div class="in">Made with the help of generative AI models: <a href="ai-use.html">how AI is used here</a>. A <a href="https://retroverse.studio/">RetroVerse Studios</a> project. Not made or approved by Atari. <a href="https://github.com/retroverse-studios/film-to-atari">Source on GitHub</a>.</div></footer>

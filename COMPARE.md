@@ -1,6 +1,25 @@
 # Film on a 2600, compared
 
-There are several ways to show a film on an Atari 2600, and this project uses most of them. This page says how they are alike, how they differ, and what each one costs.
+There are several ways to show a film on an Atari 2600, and this project uses most of them. This page says how they are alike, how they differ, and what each one costs. New to all this? Start with [the questions a newcomer asks](#questions-a-newcomer-asks).
+
+## Questions a newcomer asks
+
+**What are ROM and RAM?** ROM is the cartridge. It is like a printed book: the console can read it and not write in it. The pictures, the sound and the program that plays them are there. RAM is the console's scratchpad, for things like a score. It has 128 bytes, less than a tenth of one of our pictures. So a film is read straight from ROM, and never goes into RAM.
+
+**Why does a cartridge last only 17 seconds?** A picture and its sound take 2K, and we show 15 a second. That is 30K a second, and the biggest cartridge we can make is 512K. The looks with four tones or four colours need two pictures at a time, so they last 8 seconds.
+
+**Is 512K not a lot?** For a game it is. A plain 2600 cartridge is 4K, as the console cannot see more than that at once. Bigger ones use bank switching: the program swaps another piece of the ROM into view when it is wanted. The pieces do not have to follow one another. Ours use a kind called 3E, and 512K is the most it can hold.
+
+**What is a MovieCart file?** A film in the layout that Lodef Mode's MovieCart reads. Its name ends in `.mvc`. It has pictures and sound but no program, as an MP3 has music but no player. The player is in the MovieCart, or in Stella. A second takes about 240K, so 512K would last two seconds, and ten minutes takes about 150 MB.
+
+**Do you use MovieCart's code?** No. Our own program writes the files, and follows his layout so that they play. When you watch one, it is his cartridge, or Stella, that plays it.
+
+**Do I need a MovieCart?** In an emulator, no. Stella plays both kinds of file. On a real console, it depends on what you want to watch:
+
+- **A few seconds:** a flash cartridge will do, if it takes 3E files of that size. Many do not take 512K, and some stop at 32K, which is about one second. Check yours first.
+- **A whole film, or our best picture:** you need a MovieCart. An ordinary cartridge fails here twice over. It has no room: ten minutes at our 30K a second would be about 18 MB, some 35 times the biggest cartridge. And it is too slow: the 6507 has to look up every number itself, about ten for each line, and Fine cells needs more than that. A MovieCart has a memory card for the room, and a processor of its own that hands the 6507 each number ready to use.
+
+The console itself is not changed in either case. Its own TIA draws every line.
 
 ## The machine
 
@@ -90,7 +109,7 @@ A clip with no sound gives a silent film. So does one over 20 minutes or 600 MB,
 
 MovieCart, by Lodef Mode, has a processor and a memory card in the cartridge. It writes each number straight into the program the 6507 is running, just before it is needed. The 6507 no longer has to look anything up, which saves 2 ticks on every number. On one line it hands over 12 numbers, which is more than the 6507 could fetch alone.
 
-The card also has room for them. MovieCart uses about 150K a second. That would fill our biggest cartridge in about three and a half seconds.
+The card also has room for them. MovieCart uses about 150K a second, and the file takes 240K, as part of it is empty. Even the 150K would fill our biggest cartridge in about three and a half seconds.
 
 ## Where colour cells came from
 
