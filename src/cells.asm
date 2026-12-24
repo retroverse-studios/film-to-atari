@@ -1,5 +1,5 @@
 ; Film to Atari, colour cells: the program that plays a film with four colours on every pair of lines,
-; on black, and recorded sound. One copy, in the last 2K. Each other 2K slice holds a picture and its sound.
+; on black or another colour, and recorded sound. One copy, in the last 2K. Each other 2K slice holds a picture and its sound.
 ;
 ; Inspired by MovieCart, by Lodef Mode, whose cells of 8 dots by a line each have a colour. Its
 ; cartridge has a processor to feed the console. Here the console fetches everything itself. A first
@@ -135,6 +135,9 @@ L11     = $F7BE
         lda {14}-1,y    ; 59: for the next row
         dey             ; 61
         bpl .row        ; 64
+        lda #0          ; 65, or 67 with one more NOP
+        sta COLUBK      ; 70 at the latest: past the end of the picture again
+        sta WSYNC       ; 73. A jump first would be too late
         ENDM
 
         SEG CODE
@@ -274,18 +277,25 @@ Blank   ldy #LOT-1
         sta sound+1
         lda #0
         sta VBLANK      ; 37
-        ldy #ROWS-1
-        lda frame
-        lsr
-        bcs .odd
-        lda K0+ROWS-1
-        jmp Even
-.odd    lda K1+ROWS-1
-        jmp Odd
+        ldx Behind      ; 41
+        ldy #ROWS-1     ; 43
+        lda frame       ; 46
+        lsr             ; 48
+        bcs .odd        ; 50, or 51
+        lda K0+ROWS-1   ; 54
+        REPEAT 5
+        nop
+        REPEND
+        stx COLUBK      ; 67: past the end of the picture, where the playfield covers it
+        jmp Even        ; 70
+.odd    lda K1+ROWS-1   ; 55
+        REPEAT 5
+        nop
+        REPEND
+        stx COLUBK      ; 68
+        jmp Odd         ; 71
 
-Black   lda #0
-        sta WSYNC
-        sta GRP0
+Black   sta GRP0
         sta GRP1
         lda #2
         sta VBLANK
@@ -304,6 +314,7 @@ Odd     LINES U1,U3,U5,U7,U9,U11,L1,L3,L5,L7,L9,L11,2,K1,K3
 ; Written in by src/film.js
 Count   .byte 1         ; how many pictures
 Hold    .byte 5         ; how many TV frames each one stays
+Behind  .byte 0         ; the colour between the dots
 
         ORG $FFFA
         .word Start, Start, Start

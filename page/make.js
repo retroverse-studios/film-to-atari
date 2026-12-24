@@ -1,9 +1,10 @@
 // Turns a visitor's clip into a cartridge. Everything happens here in the browser: the clip is
 // never sent anywhere.
-import { buildLinesFilm, buildCellsFilm, buildSoundFilm, buildWideFilm, LOT, MOST, RATE, WIDE } from '../src/film.js';
+import { CELLS, buildLinesFilm, buildCellsFilm, buildSoundFilm, buildWideFilm, LOT, MOST, RATE, WIDE } from '../src/film.js';
 import { seen } from '../src/steady.js';
 import { WORK } from '../src/prepare.js';
-import { LOOKS, INKS, maker, TINTS, tint } from '../src/looks.js';
+import { BEHIND, INKS, isFour, LOOKS, maker, TINTS, tint } from '../src/looks.js';
+import { blend } from '../src/tones.js';
 import { cells } from '../src/cells.js';
 import { dots, theatre } from './theatre.js';
 import { MOVIE, movieField, spread } from '../src/moviecart.js';
@@ -27,8 +28,10 @@ let clip = null, look = 'bold', samples = [], turn = 0, busy = false, stop = fal
 
 const say = (text, bad) => { $('say').textContent = text; $('say').classList.toggle('bad', !!bad); };
 const num = (id) => Number($(id).value), clock = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
-const long = () => Math.min(Math.min(num('long'), MOSTLY[out()]), clip.long - num('from'));
-const count = () => Math.max(1, Math.min(out() === 'one' ? FULL : Infinity, Math.floor(long() * pace())));
+// Four-tone and four colours show two pictures for each one of the clip, so a cartridge holds half as much
+const turns = () => (isFour(look) ? 2 : 1), fits = () => FULL / turns();
+const long = () => Math.min(Math.min(num('long'), MOSTLY[out()] / (out() === 'one' ? turns() : 1)), clip.long - num('from'));
+const count = () => Math.max(1, Math.min(out() === 'one' ? fits() : Infinity, Math.floor(long() * pace())));
 
 // Goes to a moment in the clip, one at a time, and waits until its picture is there
 let queue = Promise.resolve();
@@ -48,18 +51,21 @@ async function frame(t, id) {
   const [wide, tall] = id === 'movie' ? [MOVIE.wide * 2, lines()] : [WORK.wide, WORK.lines]; if (work.width !== wide || work.height !== tall) { work.width = wide; work.height = tall; }
   await go(t); draw(pen, wide, tall, id); const d = pen.getImageData(0, 0, wide, tall).data, f = new Uint8Array(wide * tall * 3); for (let i = 0, j = 0; j < f.length; i += 4) { f[j++] = d[i]; f[j++] = d[i + 1]; f[j++] = d[i + 2]; } return f;
 }
-const how = () => ({ detail: num('detail'), round: $('round').checked });
+const how = () => ({ detail: num('detail'), round: $('round').checked, behind: BEHIND[num('behind')][1] });
 const looker = (id) => (id === 'movie' ? cells({ from: [MOVIE.wide * 2, lines()], to: [MOVIE.wide, lines()], ...how() }) : maker(id, samples.map((s) => dyed(s.plain, id)), { ...how(), ink: INKS[num('ink')], rows: steady(), film: film() }));
-// Two-tone, Colour cells, Blocks and Fine cells keep the clip's colours, and can be tinted instead
-const inked = (id) => ['bold', 'edges', 'shaded'].includes(id), dyed = (f, id) => (inked(id) ? f : tint(f, TINTS[num('tint')]));
-const plain = (id) => !['cells', 'blocks', 'movie'].includes(id), whole = (id) => id === 'movie' || id === 'blocks', steady = () => !film() && kind() === 'lines';
+// The other looks keep the clip's colours, and can be tinted instead
+const inked = (id) => ['bold', 'edges', 'shaded', 'four-tone'].includes(id), dyed = (f, id) => (inked(id) ? f : tint(f, TINTS[num('tint')]));
+const plain = (id) => !['cells', 'blocks', 'movie'].includes(id) && !isFour(id), whole = (id) => id === 'movie' || id === 'blocks', steady = () => !film() && kind() === 'lines';
 const kind = () => document.querySelector('[name=kind]:checked').value;
 // Half of the cells are lit in each TV frame
 function paint(canvas, pic, id) {
   const w = WIDE.wide;
-  if (film() || id === 'movie') { const p = whole(id) ? pic : spread(pic), h = p.bits.length / MOVIE.wide; dots(canvas, MOVIE.wide, h, (x, y) => seen(0, p.bits[y * MOVIE.wide + x] ? p.ink[y * MOVIE.cells + (x >> 3)] : (p.paper?.[y] ?? 0))); }
+  if (pic.halves) {
+    const dark = film(), [a, b] = (dark ? spread(pic) : pic).halves, W = dark ? MOVIE.wide : w, per = dark ? MOVIE.cells : 0, one = (p, x, y) => (p.bits[y * W + x] ? p.ink[per ? y * per + (x >> 3) : y >> 1] : p.paper[per ? y : y >> 1]);
+    dots(canvas, W, WIDE.lines, (x, y) => blend(a.paper[per ? y : y >> 1], one(a, x, y), one(b, x, y), dark));
+  } else if (film() || id === 'movie') { const p = whole(id) ? pic : spread(pic), h = p.bits.length / MOVIE.wide; dots(canvas, MOVIE.wide, h, (x, y) => seen(0, p.bits[y * MOVIE.wide + x] ? p.ink[y * MOVIE.cells + (x >> 3)] : (p.paper?.[y] ?? p.behind ?? 0))); }
   else if (id === 'blocks') dots(canvas, 40, 192, (x, y) => PALETTE[(pic.bits[y * 40 + x] ? pic.ink[y] : pic.paper[y]) >> 1]);
-  else if (id === 'cells') dots(canvas, w, WIDE.lines, (x, y) => seen(0, pic.bits[y * w + x] ? pic.ink[(y >> 1) * 4 + ((x >> 3) & 3)] : 0));
+  else if (id === 'cells') dots(canvas, w, WIDE.lines, (x, y) => { const back = y < CELLS.blank || y >= WIDE.lines - CELLS.blank ? 0 : pic.behind ?? 0; return seen(back, pic.bits[y * w + x] ? pic.ink[(y >> 1) * 4 + ((x >> 3) & 3)] : back); });
   else dots(canvas, w, WIDE.lines, (x, y) => { const r = y >> 1, on = pic.bits[y * w + x]; return steady() ? PALETTE[(on && ((x >> 3) & 1) === (y & 1) ? pic.ink[r] : pic.paper[r]) >> 1] : seen(pic.paper[r], on ? pic.ink[r] : pic.paper[r]); });
   const s = id === 'movie' ? movieShape() : film() && id !== 'blocks' ? SHAPE / 1.2 : SHAPE; canvas.style.aspectRatio = s; canvas.style.width = `${100 * Math.min(1, s / SHAPE)}%`;
 }
@@ -72,7 +78,7 @@ const cards = [...LOOKS, { id: 'movie', name: 'Fine cells', about: 'The most col
 });
 $('looks').append(...cards.map((c) => c.b));
 function marks() {
-  for (const c of cards) c.b.setAttribute('aria-pressed', c.id === look); $('inks').hidden = !inked(look); $('tints').hidden = inked(look); $('shapes').hidden = look !== 'movie';
+  for (const c of cards) c.b.setAttribute('aria-pressed', c.id === look); $('inks').hidden = !inked(look); $('tints').hidden = inked(look); $('shapes').hidden = look !== 'movie'; $('behinds').hidden = !['cells', 'movie'].includes(look); $('four').hidden = !isFour(look);
   $('ways').hidden = $('onscreen').hidden = film() || !plain(look); $('dark').hidden = film() || look !== 'cells'; $('big').hidden = film() || look !== 'blocks';
   for (const o of $('long').options) o.disabled = o.hidden = o.value > MOSTLY[out()];
   $('make').textContent = film() ? 'Make the film' : out() === 'set' ? 'Make the cartridges' : 'Make the cartridge';
@@ -80,8 +86,8 @@ function marks() {
 const mega = (b) => `${(b / 1048576).toFixed(b < 1e7 ? 1 : 0)} MB`;
 // How big it will be
 function note() {
-  const s = long(), n = count(), parts = Math.ceil(n / FULL); $('fromsay').textContent = `${clock(num('from'))} to ${clock(num('from') + s)}`;
-  $('size').textContent = film() ? `One file of ${mega(Math.floor(n / pace() * MOVIE.fields) * MOVIE.field)}` : parts > 1 ? `${parts} cartridges of up to 512K` : `One cartridge of ${romSize(n)}K`;
+  const s = long(), n = count(), parts = Math.ceil(n / fits()); $('fromsay').textContent = `${clock(num('from'))} to ${clock(num('from') + s)}`;
+  $('size').textContent = film() ? `One file of ${mega(Math.floor(n / pace() * MOVIE.fields) * MOVIE.field)}` : parts > 1 ? `${parts} cartridges of up to 512K` : `One cartridge of ${romSize(n * turns())}K`;
 }
 const romSize = (n) => { let k = 32; while (k < (n + 1) * 2) k *= 2; return k; };
 function looks() { for (const c of cards) samples.forEach((s, i) => { paint(c.views[i], looker(c.id)(dyed(c.id === 'movie' ? s.movie : s.plain, c.id)), c.id); }); }
@@ -105,8 +111,8 @@ function refit() { if (!film() && look === 'movie') look = 'cells'; if (num('lon
 let soon = 0; const later = (f) => () => { clearTimeout(soon); soon = setTimeout(f, 180); };
 for (const id of ['one', 'several', 'film']) $(id).addEventListener('input', refit);
 for (const id of ['from', 'long', 'shape', 'zoom', 'across', 'down']) $(id).addEventListener('input', later(refresh));
-for (const id of ['detail', 'ink', 'tint', 'round', 'flick', 'fine']) $(id).addEventListener('input', later(() => samples.length && looks()));
-$('ink').append(...INKS.map(([n], i) => new Option(n, i))); $('tint').append(...TINTS.map(([n], i) => new Option(n, i))); $('sound').append(...TUNES.map((t, i) => new Option(`Piano: ${t.name}`, i)));
+for (const id of ['detail', 'ink', 'tint', 'behind', 'round', 'flick', 'fine']) $(id).addEventListener('input', later(() => samples.length && looks()));
+$('behind').append(...BEHIND.map(([n], i) => new Option(n, i))); $('ink').append(...INKS.map(([n], i) => new Option(n, i))); $('tint').append(...TINTS.map(([n], i) => new Option(n, i))); $('sound').append(...TUNES.map((t, i) => new Option(`Piano: ${t.name}`, i)));
 
 async function open(file, sound = 'own') {
   if (!file || busy) return; reel.pause(); reel.removeAttribute('src'); shown = null; $('sound').value = sound; $('make').disabled = true; say(`Opening ${file.name}…`); clip = null; samples = []; turn++; $('work').hidden = $('done').hidden = true; tv?.pause?.(); show?.stop(); show = null; if (address) URL.revokeObjectURL(address);
@@ -118,7 +124,7 @@ async function open(file, sound = 'own') {
     if (!Number.isFinite(video.duration)) await new Promise((yes, no) => { const t = setTimeout(() => no(new Error('')), 15000); video.ondurationchange = () => { if (Number.isFinite(video.duration)) { clearTimeout(t); yes(); } }; video.currentTime = 1e7; });
   } catch { return say(`This browser cannot open ${file.name}. MP4 and WebM files usually work, but not some old ones.`, true); }
   clip = { file, long: video.duration, name: file.name.replace(/\.[^.]*$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'film' };
-  $('from').max = Math.max(0, clip.long - 1); $('from').value = 0; $('zoom').value = 1; $('across').value = $('down').value = 0.5; $('detail').value = $('tint').value = 0; $('round').checked = false;
+  $('from').max = Math.max(0, clip.long - 1); $('from').value = 0; $('zoom').value = 1; $('across').value = $('down').value = 0.5; $('detail').value = $('tint').value = $('behind').value = 0; $('round').checked = false;
   say(''); await refresh(); if (tooLong()) say('This clip is over 20 minutes or 600 MB, too big for this page to read its sound. The film will be silent unless you cut the clip down first, or choose a piano tune.');
 }
 $('file').onchange = () => open($('file').files[0]);
@@ -146,7 +152,7 @@ async function ownSound(from, length, to = RATE) {
 let files = [];
 function offer(i) { const f = files[i]; $('save').href = f.at; $('save').download = f.name; $('save').textContent = `Save ${f.name} (${f.rom ? `${f.blob.size / 1024}K` : mega(f.blob.size)})`; $('done').hidden = false; [...$('parts').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
 async function choose(i) {
-  offer(i); shown = { ...cast, from: cast.from + i * FULL / cast.every, long: Math.min(FULL, cast.n - i * FULL) / cast.every }; $('hold').hidden = false; $('hold').disabled = true;
+  offer(i); shown = { ...cast, from: cast.from + i * cast.fits / cast.every, long: Math.min(cast.fits, cast.n - i * cast.fits) / cast.every }; $('hold').hidden = false; $('hold').disabled = true;
   $('screen').classList.toggle('sharp', files[i].sharp);   // these leave the edges of the screen empty, so the middle is shown larger
   try { tv ||= mount($('live')); if (going) await tv.pause(); await run(tv, files[i].rom, files[i].flickers); tv.resize(); going = true; $('hold').textContent = 'Pause'; $('hold').disabled = false; return true; } catch { $('hold').hidden = true; return false; }
 }
@@ -189,28 +195,28 @@ async function make() {
   if (busy) { stop = true; return; }
   busy = true; stop = false; $('make').textContent = 'Stop'; $('set').disabled = $('file').disabled = $('ours').disabled = true; reel.pause(); shown = null; $('bar').hidden = false; $('done').hidden = true; for (const f of files) URL.revokeObjectURL(f.at); let note = '';
   try {
-    const n = count(), from = num('from'), every = pace(), all = film(), kept = look, next = looker(look), kindOf = look === 'cells' || look === 'blocks' ? look : steady() ? 'lines' : 'wide'; $('bar').max = n;
+    const n = count(), from = num('from'), every = pace(), all = film(), kept = look, next = looker(look), two = turns(), kindOf = two > 1 ? 'wide' : look === 'cells' || look === 'blocks' ? look : steady() ? 'lines' : 'wide'; $('bar').max = n;
     if (tv && going && !show) await tv.pause(); show?.stop(); show = null; going = false;
-    cast = { from, every, n, whole: all, box: part(kept), cut: all && !whole(kept) ? 1.2 : 1 };
+    cast = { from, every, n, fits: fits(), whole: all, box: part(kept), cut: all && !whole(kept) ? 1.2 : 1 };
     const each = MOVIE.fields / every, length = n * (all ? MOVIE.samples * each : HOLD * LOT), rate = all ? MOVIE.rate : RATE, want = $('sound').value; let wave = null;
     say('Making the sound…'); await breathe();
     if (want === 'own') [wave, note = ''] = await ownSound(from, length, rate); else if (want !== 'none') wave = play(TUNES[want], length, rate);
     const levels = wave ? toLevels(wave) : new Uint8Array(length), pics = [], fields = [], began = performance.now(); wave = null; say('Making the pictures…');
     for (let i = 0; i < n; i++) {
-      if (stop) throw 0; const pic = next(dyed(await frame(from + i / every + 0.001, kept), kept)), p = all && !whole(kept) ? spread(pic) : pic; cast.lines ??= p.bits.length / MOVIE.wide;
-      if (all) for (let k = i * each; k < (i + 1) * each; k++) fields.push(movieField(p, levels.subarray(k * MOVIE.samples), k)); if (!all || n < 400) pics.push(p);
+      if (stop) throw 0; const pic = next(dyed(await frame(from + i / every + 0.001, kept), kept)), p = all && !whole(kept) ? spread(pic) : pic, shows = p.halves ?? [p]; cast.lines ??= shows[0].bits.length / MOVIE.wide;
+      if (all) for (let k = i * each; k < (i + 1) * each; k++) fields.push(movieField(shows[Math.floor(((k % each) * two) / each)], levels.subarray(k * MOVIE.samples), k)); if (!all || n < 400) pics.push(...shows);
       $('bar').value = i + 1; if (i % 5 === 0) { const s = (performance.now() - began) / 1000; $('count').textContent = `Picture ${i + 1} of ${n}${s > 3 ? `, ${left((s / (i + 1)) * (n - i - 1))}` : ''}`; await breathe(); }
     }
     files = []; $('screen').hidden = all; $('theatre').hidden = !all; $('plays').hidden = all; $('plays-movie').hidden = !all;
     if (all) files.push({ name: `${clip.name}-${kept}.mvc`, blob: new Blob(fields, { type: 'application/octet-stream' }) });
-    else for (let a = 0, k = 1; a < n; a += FULL, k++) {
-      const rom = { blocks: buildSoundFilm, cells: buildCellsFilm, lines: buildLinesFilm, wide: buildWideFilm }[kindOf](pics.slice(a, a + FULL), levels.subarray(a * HOLD * LOT, (a + FULL) * HOLD * LOT), { hold: HOLD });
-      files.push({ name: `${clip.name}-${kept}${kindOf === 'lines' ? '-steady' : ''}${n > FULL ? `-${String(k).padStart(2, '0')}` : ''}.bin`, blob: new Blob([rom], { type: 'application/octet-stream' }), rom, flickers: kindOf !== 'lines' && kindOf !== 'blocks', sharp: kindOf !== 'blocks' });
+    else for (let a = 0, k = 1; a < n * two; a += FULL, k++) {
+      const rom = { blocks: buildSoundFilm, cells: buildCellsFilm, lines: buildLinesFilm, wide: buildWideFilm }[kindOf](pics.slice(a, a + FULL), levels.subarray(a * HOLD / two * LOT, (a + FULL) * HOLD / two * LOT), { hold: HOLD / two });
+      files.push({ name: `${clip.name}-${kept}${kindOf === 'lines' ? '-steady' : ''}${n * two > FULL ? `-${String(k).padStart(2, '0')}` : ''}.bin`, blob: new Blob([rom], { type: 'application/octet-stream' }), rom, flickers: kindOf !== 'lines' && kindOf !== 'blocks', sharp: kindOf !== 'blocks' });
     }
     for (const f of files) f.at = URL.createObjectURL(f.blob);
     $('yourfilm').textContent = all ? 'Your film' : files.length > 1 ? 'Your cartridges' : 'Your cartridge'; $('parts').hidden = $('all').hidden = files.length < 2; $('all').textContent = `Save all ${files.length}`;
     $('parts').replaceChildren(...files.map((f, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `Part ${i + 1}`; b.onclick = () => choose(i); return b; }));
-    window.made = { pics, levels, kind: all ? 'film' : kindOf, names: files.map((f) => f.name), each };   // for tools/test-make.mjs
+    window.made = { pics, levels, kind: all ? 'film' : kindOf, names: files.map((f) => f.name), each: each / two, hold: HOLD / two };   // for tools/test-make.mjs
     if (all) { offer(0); shown = { ...cast, long: n / every }; show = theatre($('stage'), fields, levels, () => ($('mute').getAttribute('aria-pressed') === 'true' ? LOUD / 2 : 0)); going = true; $('hold').hidden = false; $('hold').textContent = 'Pause'; } else if (!(await choose(0))) note += ' The emulator could not play it here, but you can save it and play it in Stella.';
     pair(); say(''); $('result').textContent = `${n} pictures, ${(n / every).toFixed(1)} seconds. ${note}`;
     $('done').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

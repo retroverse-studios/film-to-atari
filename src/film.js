@@ -19,14 +19,14 @@ export const MOST = 255;                                    // 512K, less the pr
 export const LOT = 131, RATE = 3579545 / 3 / 152;           // samples in a TV frame, and in a second
 export const ROWS = 96, LONGEST = Math.floor((SLICE - SOUND) / LOT);   // TV frames a picture with sound can stay
 
-function join(slices, hold, player) {
+function join(slices, hold, player, behind = 0) {
   if (!slices.length || slices.length > MOST) throw new Error(`1 to ${MOST} pictures, not ${slices.length}`);
   // Emulators only work out the type of a 3E cartridge from 32K up. Sizes double from there.
   let size = 16; while (size < slices.length + 1) size *= 2;
   const out = new Uint8Array(size * SLICE).fill(255), last = (size - 1) * SLICE;
   slices.forEach((s, i) => out.set(s, i * SLICE));
   out.set(Uint8Array.from(atob(player.code), (c) => c.charCodeAt(0)), last);
-  out[last + player.at.Count] = slices.length; out[last + player.at.Hold] = hold;
+  out[last + player.at.Count] = slices.length; out[last + player.at.Hold] = hold; if (player.at.Behind !== undefined) out[last + player.at.Behind] = behind;
   return out;
 }
 function check(pics, hold, most) {
@@ -114,7 +114,7 @@ export function buildLinesFilm(pics, sound, { hold = 4 } = {}) {
 }
 
 // Pictures from sharedCells() in cells.js: { ink: 4 colours for each of 58 rows, bits: 96 x 116 }. There is room for
-// 54 rows, so the first two and the last two are not used and must be black
+// 54 rows, so the first two and the last two are not used and must be black. `behind` is the colour between the dots, the same in every picture
 export const CELLS = { rows: 54, blank: 4 };
 const CELLED = Object.fromEntries([...[0, 1, 2, 3].map((c) => 'K' + c), ...['U', 'L'].flatMap((h) => Array.from({ length: 12 }, (_, c) => h + c))].map((n, i) => [n, 0x20c + i * CELLS.rows]));
 // settle() knows four tables of colours by these names
@@ -130,5 +130,5 @@ export function buildCellsFilm(pics, sound, { hold = 4 } = {}) {
     settle(rom, SETTLED, rows);
     for (let f = 0; f < hold; f++) for (let i = 0; i < LOT; i++) rom[f * LOT + (i < rows ? rows - 1 - i : LOT - 1 - (i - rows))] = level(sound[(k * hold + f) * LOT + i]);
     return rom;
-  }), hold, PLAYERS.cells);
+  }), hold, PLAYERS.cells, pics[0].behind ?? 0);
 }

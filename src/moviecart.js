@@ -25,15 +25,16 @@ export function movieField(pic, sound, number) {
     const [line, first] = place(n, row), y = line - top; if (y < 0 || y >= tall) continue;
     for (let k = 0; k < 5; k++) { const c = first + k * 2; let b = 0; for (let x = 0; x < 8; x++) b = (b << 1) | pic.bits[y * MOVIE.wide + c * 8 + x]; to[AT.dots + row * 5 + k] = b; to[AT.colours + row * 5 + k] = pic.ink[y * MOVIE.cells + c]; }
   }
-  if (pic.paper) to.set(pic.paper, AT.paper + top);
+  if (pic.paper) to.set(pic.paper, AT.paper + top); else if (pic.behind) to.fill(pic.behind, AT.paper + top, AT.paper + top + tall);
   return to;
 }
 // A picture of any other look, 96 x 116 from looks.js, made ready for
 // movieField(). It loses 8 dots at each side
 export function spread(pic) {
+  if (pic.halves) return { halves: pic.halves.map(spread) };
   const cells = !pic.paper, h = pic.bits.length / 96, to = { ink: new Uint8Array(h * MOVIE.cells), paper: new Uint8Array(h), bits: new Uint8Array(h * MOVIE.wide) };
   for (let y = 0; y < h; y++) {
-    const r = y >> 1, o = y * 96 + 8; to.bits.set(pic.bits.subarray(o, o + MOVIE.wide), y * MOVIE.wide); if (!cells) to.paper[y] = pic.paper[r];
+    const r = y >> 1, o = y * 96 + 8; to.bits.set(pic.bits.subarray(o, o + MOVIE.wide), y * MOVIE.wide); to.paper[y] = cells ? pic.behind ?? 0 : pic.paper[r];
     for (let c = 0; c < MOVIE.cells; c++) to.ink[y * MOVIE.cells + c] = cells ? pic.ink[y * 12 + c + 1] : pic.ink[r];
   }
   return to;

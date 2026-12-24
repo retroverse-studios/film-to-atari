@@ -4,6 +4,7 @@
 import { greyOf, preparer, WORK } from './prepare.js';
 import { steadier } from './steady.js';
 import { cells, edges, sharedCells, twoTone } from './cells.js';
+import { fourColours, fourTone, ownTones } from './tones.js';
 import { blocks } from './blocks.js';
 import { CELLS, WIDE } from './film.js';
 
@@ -11,12 +12,19 @@ export const LOOKS = [
   { id: 'bold', name: 'Bold', about: 'Two colours, big shapes' },
   { id: 'edges', name: 'Edges', about: 'Fine outlines, best for drawings' },
   { id: 'two-tone', name: 'Two-tone', about: 'The clip’s own light and dark colour on each line' },
+  { id: 'four-tone', name: 'Four-tone', about: 'Four shades of one colour. Flickers more' },
+  { id: 'four-own', name: 'Four-tone, own colours', about: 'Four tones in the clip’s colours. Flickers more' },
+  { id: 'four-colours', name: 'Four colours', about: 'Four for the whole picture. Flickers more' },
   { id: 'shaded', name: 'Shaded', about: 'One colour, with dots for the tones between' },
   { id: 'cells', name: 'Colour cells', about: 'Many colours, after MovieCart' },
   { id: 'blocks', name: 'Blocks', about: 'Big and plain, fills the screen, never flickers' },
 ];
 // Colours to choose from: [name, paper, ink], the console's own numbers
 export const INKS = [['Green on black', 0, 204], ['Yellow on black', 0, 30], ['White on black', 0, 14], ['Orange on black', 0, 42], ['Blue on black', 0, 156], ['Yellow on blue', 130, 30], ['Black on cream', 254, 240]];
+
+// What shows between the dots of Colour cells and Fine cells: [name, the console's number]
+export const BEHIND = [['Black', 0], ['Dark grey', 4], ['Grey', 8], ['Beige', 250]];
+export const isFour = (id) => id.startsWith('four-');      // two pictures shown in turn: see tones.js
 
 // For the looks that keep the clip's own colours: a black and white clip in one colour, light to dark, as old films
 // were often dyed. [name, the colour that white becomes]
@@ -56,6 +64,9 @@ export function maker(id, samples, { rows = false, film = false, ...how } = {}) 
   const size = { from: [WORK.wide, WORK.lines], to: [WIDE.wide, WIDE.lines] }, [, paper, ink] = how.ink ?? INKS[0];
   if (id === 'edges') return edges({ ...size, ...how, rows, paper, ink });
   if (id === 'two-tone') return twoTone({ ...size, ...how, rows });
+  if (id === 'four-tone') return fourTone({ ...size, ...how, paper, ink });
+  if (id === 'four-own') return ownTones({ ...size, ...how });
+  if (id === 'four-colours') return fourColours({ ...size, ...how });
   if (id === 'cells') return film ? cells({ ...size, ...how }) : sharedCells({ ...size, ...how, blank: CELLS.blank });
   if (id === 'blocks') return blocks({ ...size, ...how, samples, film });
   const s = setUp(id, samples, how), first = preparer(s.prepare), next = steadier({ ...s.look, rows }); return (f) => next(first(f));

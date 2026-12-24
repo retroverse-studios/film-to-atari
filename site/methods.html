@@ -17,7 +17,7 @@
 <h2 id="what-we-learned">What we learned</h2>
 <p>We wanted to get closer to MovieCart. It sends the console about 150K a second from its card. An ordinary cartridge runs out at 512K, so these films use about 30K a second and last 17 seconds at most.</p>
 <p>Bold shapes in few colours work best: the turtle, the dinosaur, the outlaw, the horse. Grain and fine shading get lost, so most of the work is preparing a film before it is converted.</p>
-<p>The page for <a href="https://film-to-atari.retroverse.studio/make.html">your own clips</a> comes from that. It shows your clip in seven looks, because no one look suits every film.</p>
+<p>The page for <a href="https://film-to-atari.retroverse.studio/make.html">your own clips</a> comes from that. It shows your clip in ten looks, because no one look suits every film.</p>
 <p>A look is one choice and what to make from it is another: one cartridge, a set of cartridges for a longer clip, or a whole film of up to 10 minutes. A whole film is a MovieCart file. It plays in Stella, or on a MovieCart, but not from an ordinary cartridge.</p>
 <h2 id="whose-methods-these-are">Whose methods these are</h2>
 <p>The looks rest on work that other people published. The program is ours, and the ideas in it are theirs.</p>
@@ -26,6 +26,7 @@
 <li><strong>Parting light from dark.</strong> Nobuyuki Otsu's method (1979), in Bold. Two-tone compares each dot with what is around it, which is known as adaptive thresholding.</li>
 <li><strong>Dots for the tones between.</strong> Robert Floyd and Louis Steinberg's error diffusion (1976), in Colour cells and Fine cells. Bryce Bayer's pattern (1973), in Shaded.</li>
 <li><strong>Choosing two colours for a line.</strong> Stuart Lloyd's method (1957), better known as k-means, comparing colours in Björn Ottosson's Oklab (2020).</li>
+<li><strong>Four from two.</strong> Showing two pictures in turn so that the eye adds them up is an old trick on this console, often called flicker blending. The three looks with four tones or colours use it. K-means picks the colours for Four colours.</li>
 <li><strong>A colour for every 8 dots.</strong> Lodef Mode's MovieCart, which inspired Colour cells and Fine cells.</li>
 <li><strong>Moving the sprites on every line.</strong> <a href="https://www.atarihq.com/danb/files/TIA_HW_Notes.txt">Andrew Towers's notes</a> on the console's video chip.</li>
 <li><strong>Sound.</strong> The filters are from Robert Bristow-Johnson's <em>Audio EQ Cookbook</em>. Setting the volume thousands of times a second to play a recording is an old trick on this console.</li>

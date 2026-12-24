@@ -49,11 +49,13 @@
       <label>Less or more detail<input type="range" id="detail" min="-2" max="2" step="0.5" value="0"></label>
       <label id="inks">Colours<select id="ink"></select></label>
       <label id="tints" hidden>Tint, for black and white clips<select id="tint"></select></label>
+      <label id="behinds" hidden>Behind the dots<select id="behind"></select></label>
       <label id="shapes" hidden>Shape<select id="shape"><option value="tall">Tall: fills the height, sides cut off</option><option value="wide">Wide: smaller on the screen</option></select></label>
       <label class="tick"><input type="checkbox" id="round"> Swap light and dark</label>
     </div>
     <h2 id="onscreen">On the screen</h2>
     <p id="dark" hidden>Colour cells flickers on a television, as Sharp does. It has no steady version. A cartridge gives it four colours on each pair of lines. A whole film gives every 8 dots a colour of their own.</p>
+    <p id="four" hidden>The console gives two colours to a line. This look shows two pictures in turn, and your eye adds them up to four. It flickers more on a television than the others do, and one cartridge holds 8 seconds, not 17. It has no steady version.</p>
     <p id="big" hidden>Blocks never flickers and fills the whole screen of a television. It has only 40 blocks across, where the other looks have 96 dots, so big simple shapes come out best.</p>
     <div class="ways" id="ways">
       <label><input type="radio" name="kind" id="flick" value="wide" checked><span><strong>Sharp</strong> Twice the dots, but it flickers on a television.</span></label>

@@ -106,12 +106,27 @@ At first every block had a colour of its own. The 6507 could then draw only thre
 
 The routine began in a web page demo from another session with a generative AI model. The demo had two versions of one method, "Colour cells" and "Fine colour cells". It was a simulation, with no program for the console. Fine cells is the fine version with its contrast and detail adjusted. We called it MovieCart until December 2026, and changed the name because the look is our own: `cells()` in [`src/cells.js`](src/cells.js). For the cartridge, `sharedCells()` in the same file prepares the light and shade the same way and then chooses the four colours. MovieCart's own encoder is not used.
 
+## Four tones from two
+
+The console gives a line of dots two colours: the dots' own, and the one behind them. Three looks show two such pictures in turn, both with the same colour behind. A dot can be lit in both, in the brighter, in the dimmer, or in neither. Your eye adds the two up, so it sees four steps.
+
+- **Four-tone** has four shades of one colour.
+- **Four-tone, own colours** starts where two-tone does, then parts the dark and the light once more. Each pair of lines has its own colours from the clip.
+- **Four colours** has four for the whole picture. The console has to add them up from three, so what you see is the nearest set that works, not always the clip's exact colours.
+
+They need no new cartridge program: the sharp one plays them, two TV frames for each picture. There are two costs. Everything comes round 15 times a second, not 30, so they flicker more. And they take twice the room, so one cartridge holds 8 seconds. The two pictures change places on every other row, so the flicker is fine lines and not the whole screen.
+
+## The colour behind the dots
+
+Colour cells and Fine cells draw on black. It is a choice, as the console can put any of its colours there, and the page also offers dark grey, grey and beige. On those, each block is drawn in light dots or in dark ones, whichever stands out more. Black gives the most contrast. A dot is lit half of the time, so on a light background nothing can get very dark, and pictures look pale. The black edges of the screen stay black.
+
 ## Flicker or no flicker
 
 | Look | Sharp, flickers | Steady, no flicker |
 | --- | --- | --- |
 | Blocks | No | Yes, always |
 | Bold, edges, two-tone, shaded | Yes | Yes |
+| Four-tone, both kinds, and four colours | Yes, more than the others | No |
 | Colour cells | Yes | No |
 | Fine cells, and any look saved as a whole film | Yes | No |
 
